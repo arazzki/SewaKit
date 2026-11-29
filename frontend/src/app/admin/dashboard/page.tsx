@@ -204,7 +204,6 @@ export default function AdminDashboardPage() {
       <PageHeader
         eyebrow="Moderasi Kampus"
         title="Dashboard Moderator SewaKit"
-        description="Pantau transaksi berjalan, dana rekber tertahan, titik COD kampus, dan laporan kendala pengguna."
         actions={
           <>
             <Link
@@ -225,7 +224,7 @@ export default function AdminDashboardPage() {
         }
       />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container space-y-6 py-8 sm:py-10">
         {/* High-Density KPI Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => {

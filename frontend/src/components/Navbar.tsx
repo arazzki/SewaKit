@@ -37,7 +37,7 @@ import { DUMMY_ITEMS, type CategorySlug } from "@/data/dummyItems";
 interface NavMenuItem {
   href: string;
   label: string;
-  desc: string;
+  desc?: string;
   icon: LucideIcon;
   badgeCount?: number;
 }
@@ -45,7 +45,7 @@ interface NavMenuItem {
 interface CatalogNavCategory {
   slug: CategorySlug;
   name: string;
-  desc: string;
+  desc?: string;
   icon: LucideIcon;
 }
 
@@ -142,7 +142,7 @@ function HeaderSearchInput({
     <form
       onSubmit={handleSubmit}
       role="search"
-      className={mobile ? "relative w-full" : "relative w-40 lg:w-44 xl:w-56"}
+      className={mobile ? "relative w-full" : "relative w-40 lg:w-48 xl:w-64 2xl:w-72"}
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
       <input
@@ -322,14 +322,14 @@ function NavDropdown({
                     key={item.href}
                     href={item.href}
                     onClick={onClose}
-                    className={`flex items-start gap-2.5 rounded-xl p-2.5 transition ${
+                    className={`flex items-center gap-2.5 rounded-xl p-2.5 transition ${
                       active
                         ? "bg-canvas text-ink"
                         : "text-ink-muted hover:bg-surface-subtle hover:text-ink"
                     }`}
                   >
                     <div
-                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                         active
                           ? "border-ink bg-ink text-canvas"
                           : "border-hairline bg-canvas text-ink"
@@ -349,9 +349,6 @@ function NavDropdown({
                             </span>
                           )}
                       </div>
-                      <p className="mt-0.5 text-xs leading-snug text-ink-subtle">
-                        {item.desc}
-                      </p>
                     </div>
                   </Link>
                 );
@@ -541,7 +538,7 @@ export default function Navbar() {
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-md"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div className="page-container flex items-center justify-between gap-3 py-3">
         <BrandLogo
           size="md"
           theme="light"
@@ -655,9 +652,9 @@ export default function Navbar() {
                             key={cat.slug}
                             href={`/catalog?category=${cat.slug}`}
                             onClick={closeAllMenus}
-                            className="group flex items-start gap-2.5 rounded-xl border border-transparent p-2.5 transition hover:border-hairline hover:bg-surface-subtle"
+                            className="group flex items-center gap-2.5 rounded-xl border border-transparent p-2.5 transition hover:border-hairline hover:bg-surface-subtle"
                           >
-                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
                               <Icon className="size-4" />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -669,19 +666,13 @@ export default function Navbar() {
                                   {count}
                                 </span>
                               </div>
-                              <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-ink-subtle">
-                                {cat.desc}
-                              </p>
                             </div>
                           </Link>
                         );
                       })}
                     </div>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t border-surface-muted px-1.5 pt-2.5">
-                      <span className="text-xs text-ink-muted">
-                        Semua pemilik terverifikasi NIM Tel-U
-                      </span>
+                    <div className="mt-2.5 flex items-center justify-end border-t border-surface-muted px-1.5 pt-2.5">
                       <Link
                         href="/catalog"
                         onClick={closeAllMenus}

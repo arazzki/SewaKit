@@ -37,14 +37,9 @@ export function AvailabilityCalendar({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface-muted pb-3.5">
         <div className="flex items-center gap-2">
           <Calendar className="size-4 text-accent" />
-          <div>
-            <h2 className="text-sm font-bold text-ink">
-              Matriks Kalender Anti-Bentrok - November 2026
-            </h2>
-            <p className="text-xs text-ink-subtle">
-              Klik tanggal untuk memeriksa status ketersediaan unit secara real-time
-            </p>
-          </div>
+          <h2 className="text-sm font-bold text-ink">
+            Kalender Ketersediaan - November 2026
+          </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
@@ -242,7 +237,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogItem }) {
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-forest/20 bg-forest-subtle/60 p-3 text-xs leading-relaxed text-forest">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" />
         <p>
-          Deposit <strong>{formatRupiah(item.deposit)}</strong> ditahan aman di rekening bersama SewaKit dan dikembalikan utuh setelah checklist pengembalian selesai.
+          Deposit <strong>{formatRupiah(item.deposit)}</strong> ditahan di rekber dan kembali 100% saat alat dikembalikan.
         </p>
       </div>
     </div>

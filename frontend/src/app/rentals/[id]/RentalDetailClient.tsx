@@ -93,7 +93,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
         }
       />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+      <main className="page-container flex-1 space-y-6 py-8 sm:py-10">
         <Stepper
           steps={ORDER_STEPS}
           currentIndex={getStepIndex(req.status)}
@@ -165,7 +165,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
             {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs text-warning-ink">
                 <span>
-                  Pemilik sudah menyetujui jadwalmu. Lunasi tagihan rekber untuk membuka nomor WhatsApp COD.
+                  Jadwal disetujui. Lunasi rekber untuk membuka kontak WhatsApp COD.
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <Button href="/payments" variant="accent" size="xs">
@@ -279,7 +279,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-hairline bg-canvas/60 p-5 text-center text-xs leading-relaxed text-ink-muted">
-                Nomor WhatsApp pemilik (<span className="font-mono font-semibold">08xx-xxxx-xxxx</span>) baru ditampilkan setelah pembayaran rekber selesai dikonfirmasi.
+                Nomor WhatsApp pemilik terbuka otomatis setelah pembayaran rekber lunas.
               </div>
             )}
           </Card>

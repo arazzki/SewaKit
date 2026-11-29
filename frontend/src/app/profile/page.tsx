@@ -41,10 +41,9 @@ export default function ProfilePage() {
       <PageHeader
         eyebrow="Pengaturan Akun"
         title="Profil & Keamanan"
-        description="Kelola data identitas mahasiswa dan nomor WhatsApp aktif untuk koordinasi serah terima COD."
       />
 
-      <div className="max-w-4xl mx-auto px-6 py-10 space-y-6">
+      <div className="page-container space-y-6 py-10">
         {savedAlert && (
           <div className="flex items-center justify-between rounded-xl border border-forest/25 bg-forest-subtle px-4 py-3 text-xs font-medium text-forest">
             <span className="flex items-center gap-2">

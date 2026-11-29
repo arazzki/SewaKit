@@ -172,11 +172,6 @@ export function Stepper({
             >
               {step.label}
             </p>
-            {step.description && (
-              <p className="mt-0.5 text-xs text-ink-subtle line-clamp-1">
-                {step.description}
-              </p>
-            )}
           </li>
         );
       })}

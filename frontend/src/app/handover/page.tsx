@@ -15,7 +15,7 @@ export default function HandoverPage() {
       <PageHeader
         eyebrow="Serah Terima COD"
         title="Pengambilan & Pengembalian Alat"
-        description={`Cocokkan kondisi fisik barang saat ketemuan di titik COD kampus. Tanggal simulasi: ${formatDate(DEMO_TODAY)}.`}
+        description={`Tanggal simulasi: ${formatDate(DEMO_TODAY)}`}
         actions={
           <Button href="/disputes" variant="outline" className="border-ink">
             Deposit &amp; Klaim →
@@ -23,7 +23,7 @@ export default function HandoverPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">
+      <main className="page-container flex-1 py-10">
         <HandoverView initialRentals={DUMMY_HANDOVERS} />
       </main>
     </div>

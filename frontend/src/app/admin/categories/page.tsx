@@ -42,7 +42,6 @@ export default function AdminCategoriesPage() {
       <PageHeader
         eyebrow="Moderasi Kampus"
         title="Kelola Kategori Alat"
-        description="Tambah atau atur kategori peralatan praktikum, multimedia, dan kepanitiaan kampus."
         actions={
           <Button href="/admin/dashboard" variant="outline" className="border-ink">
             ← Dashboard Admin
@@ -50,7 +49,7 @@ export default function AdminCategoriesPage() {
         }
       />
 
-      <div className="max-w-5xl mx-auto px-6 py-10 space-y-6">
+      <div className="page-container space-y-6 py-10">
         <Card className="p-5">
           <form onSubmit={handleAddCategory} className="flex flex-col sm:flex-row gap-3">
             <Input

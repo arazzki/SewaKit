@@ -58,11 +58,6 @@ function LoginFormContent() {
         <h1 className="text-xl font-bold tracking-tight text-ink">
           Masuk ke Akun SewaKit
         </h1>
-        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-          {redirectParam === '/owner/items'
-            ? 'Masuk dengan akun mahasiswa Tel-U untuk mulai mendaftarkan alat sewaanmu.'
-            : 'Masuk dengan email mahasiswa Telkom University atau akun moderator kampus.'}
-        </p>
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-hairline bg-canvas p-1 text-xs font-medium">

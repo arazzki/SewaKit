@@ -15,8 +15,8 @@ function CatalogSkeleton() {
   return (
     <div className="space-y-6">
       <div className="h-36 animate-pulse rounded-2xl border border-hairline bg-surface" />
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {[1, 2, 3, 4, 5, 6].map((n) => (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
           <div
             key={n}
             className="h-96 animate-pulse rounded-2xl border border-hairline bg-surface"
@@ -33,7 +33,6 @@ export default function CatalogPage() {
       <PageHeader
         eyebrow="Katalog Alat"
         title="Peralatan Praktikum & Kegiatan Kampus"
-        description="Cari dan sewa alat ukur laboratorium, kit IoT, kamera, hingga perlengkapan kepanitiaan langsung dari sesama mahasiswa Telkom University."
         actions={
           <Link
             href="/rentals/request"
@@ -45,7 +44,7 @@ export default function CatalogPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container flex-1 py-8 sm:py-10">
         <Suspense fallback={<CatalogSkeleton />}>
           <CatalogView items={DUMMY_ITEMS} />
         </Suspense>

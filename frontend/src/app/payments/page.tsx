@@ -35,7 +35,7 @@ const PAYMENT_CHANNELS: {
     id: "qris",
     label: "QRIS Instan Nasional",
     code: "QRIS",
-    subtitle: "GoPay, ShopeePay, OVO, DANA, BCA Mobile, Livin'",
+    subtitle: "GoPay, OVO, DANA, M-Banking",
     feeTag: "Rp 0 Biaya Kanal",
     icon: QrCode,
   },
@@ -43,7 +43,7 @@ const PAYMENT_CHANNELS: {
     id: "bca_va",
     label: "BCA Virtual Account",
     code: "BCA-VA",
-    subtitle: "Verifikasi webhook otomatis 24 jam",
+    subtitle: "Otomatis 24 jam",
     feeTag: "Auto-Callback",
     icon: Building2,
   },
@@ -51,7 +51,7 @@ const PAYMENT_CHANNELS: {
     id: "mandiri_va",
     label: "Mandiri Virtual Account",
     code: "MDR-VA",
-    subtitle: "Pembayaran via Livin' by Mandiri / ATM",
+    subtitle: "Livin' / ATM Mandiri",
     feeTag: "Auto-Callback",
     icon: Building2,
   },
@@ -59,7 +59,7 @@ const PAYMENT_CHANNELS: {
     id: "ewallet",
     label: "E-Wallet Direct Link",
     code: "EWALLET",
-    subtitle: "Otorisasi instan nomor ponsel terdaftar",
+    subtitle: "Instan",
     feeTag: "Instan",
     icon: Wallet,
   },
@@ -122,7 +122,6 @@ export default function PaymentPage() {
       <PageHeader
         eyebrow="Pembayaran Rekber"
         title="Selesaikan Pembayaran Sewa & Deposit"
-        description="Uang sewa beserta deposit jaminan disimpan di rekening bersama SewaKit sampai barang selesai dikembalikan."
         actions={
           <>
             <Link
@@ -152,7 +151,7 @@ export default function PaymentPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container flex-1 py-8 sm:py-10">
         {isPaid && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-forest/25 bg-forest-subtle p-5">
             <div className="flex items-start gap-3.5">
@@ -339,8 +338,7 @@ export default function PaymentPage() {
                 <div className="flex items-start gap-2.5 rounded-xl border border-hairline bg-canvas p-3.5 text-xs leading-relaxed text-ink-muted">
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-forest" />
                   <p>
-                    <strong className="text-ink">Proteksi Rekber SewaKit:</strong>{" "}
-                    Deposit {formatRupiah(billDetails.depositAmount)} dikunci pada rekening penampung dan dikembalikan utuh otomatis setelah checklist pengembalian disetujui.
+                    Deposit dikunci di rekber dan kembali 100% setelah pengembalian alat disetujui.
                   </p>
                 </div>
               </div>

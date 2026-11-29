@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "dotmira": {
+      "serverUrl": "https://dotmira.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_DOTMIRA_TOKEN"
+      }
+    }
+  }
+}

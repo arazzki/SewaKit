@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { User, ImagePlus, ThumbsUp, X, Loader2, CheckCircle2, Star, ShieldCheck, MessageSquare } from 'lucide-react';
+import { User, ImagePlus, ThumbsUp, X, Loader2, CheckCircle2, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RatingStars } from '@/components/foundations/rating-stars';
@@ -9,7 +9,6 @@ import { RatingBadge } from '@/components/foundations/rating-badge';
 import PageHeader from '@/components/PageHeader';
 import Button from '@/components/ui/button';
 import Card from '@/components/ui/card';
-import { Accordion, type AccordionItemData } from '@/components/ui/accordion';
 
 interface Review {
   id: number;
@@ -42,25 +41,6 @@ const initialReviews: Review[] = [
     image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=400&q=80',
     helpful: 3,
     ownerReply: null,
-  },
-];
-
-const REVIEW_PROTOCOL_ITEMS: AccordionItemData[] = [
-  {
-    id: 1,
-    title: 'Ulasan Terverifikasi Transaksi Selesai',
-    tag: 'VERIFIED REVIEW',
-    icon: <ShieldCheck className="size-4 text-forest" />,
-    content:
-      'Hanya mahasiswa yang telah menyelesaikan siklus serah terima pengembalian alat yang dapat memberikan rating bintang dan foto kondisi aktual.',
-  },
-  {
-    id: 2,
-    title: 'Hak Jawab & Balasan Pemilik Alat',
-    tag: 'TWO-WAY REPUTATION',
-    icon: <MessageSquare className="size-4 text-accent" />,
-    content:
-      'Pemilik barang dapat menanggapi ulasan penyewa secara terbuka untuk menjaga transparansi histori perawatan instrumen praktikum.',
   },
 ];
 
@@ -114,7 +94,6 @@ export default function ReviewsPage() {
       <PageHeader
         eyebrow="Ulasan Pengguna"
         title="Penilaian Penyewa & Pemilik Alat"
-        description="Ulasan jujur antar mahasiswa setelah serah terima pengembalian barang selesai."
         actions={
           <Button href="/catalog" variant="outline" className="border-ink">
             Eksplorasi Katalog →
@@ -122,7 +101,7 @@ export default function ReviewsPage() {
         }
       />
 
-      <div className="mx-auto max-w-7xl px-6 py-10">
+      <div className="page-container py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-4 space-y-6">
             <Card className="flex justify-center p-6">
@@ -216,10 +195,6 @@ export default function ReviewsPage() {
                   {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Terbitkan Ulasan'}
                 </Button>
               </form>
-            </Card>
-
-            <Card variant="muted" className="p-4">
-              <Accordion items={REVIEW_PROTOCOL_ITEMS} defaultOpenId={1} />
             </Card>
           </div>
 

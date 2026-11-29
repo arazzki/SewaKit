@@ -54,7 +54,6 @@ export default function OwnerIncomingRequestsPage() {
       <PageHeader
         eyebrow="Panel Pemilik"
         title="Permohonan Sewa Masuk"
-        description="Tinjau permintaan sewa untuk alat milikmu. Setujui jadwal jika barang siap, atau tolak disertai alasan agar slot tanggal kembali terbuka."
         actions={
           <>
             <Button href="/owner/items" variant="outline">
@@ -69,7 +68,7 @@ export default function OwnerIncomingRequestsPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6">
+      <main className="page-container flex-1 space-y-6 py-8">
         {/* Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
           <div className="flex flex-wrap gap-2">
@@ -222,7 +221,7 @@ export default function OwnerIncomingRequestsPage() {
                     {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
                       <div className="space-y-2.5">
                         <p className="rounded-xl border border-hairline bg-surface-subtle p-3 text-xs leading-relaxed text-ink-muted">
-                          Tagihan rekber sudah dikirim ke penyewa. Nomor WhatsApp penyewa akan terbuka otomatis setelah pembayaran lunas.
+                          Menunggu pembayaran penyewa. Kontak WA terbuka setelah lunas.
                         </p>
                         <Button
                           href={`/rentals/${req.id}`}

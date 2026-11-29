@@ -15,7 +15,7 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <div className="border-b border-hairline bg-surface">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-6 py-7">
+      <div className="page-container flex flex-wrap items-end justify-between gap-4 py-7">
         <div>
           {eyebrow && (
             <span className="text-xs font-semibold text-accent">

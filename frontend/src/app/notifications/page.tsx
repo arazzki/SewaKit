@@ -81,7 +81,6 @@ export default function NotificationsPage() {
       <PageHeader
         eyebrow="Notifikasi"
         title="Notifikasi Aktivitas & Pengingat Sewa"
-        description="Pantau status persetujuan pemilik, batas bayar 2 jam, hingga pengingat pengembalian alat."
         actions={
           unreadCount > 0 ? (
             <button
@@ -94,7 +93,7 @@ export default function NotificationsPage() {
         }
       />
 
-      <div className="mx-auto max-w-4xl px-6 py-10">
+      <div className="page-container py-10">
         <div className="mb-6 flex flex-wrap gap-2 border-b border-hairline pb-4">
           {(['semua', 'transaksi', 'pengingat', 'sistem'] as const).map((tab) => (
             <button

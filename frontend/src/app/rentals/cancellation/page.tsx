@@ -138,7 +138,7 @@ export default function CancellationAndNoShowPage() {
         refundRenter: 0,
         ownerComp: 0,
         ruleDesc:
-          "Pesanan belum dibayar. Pembatalan bebas biaya dan slot kalender langsung dibuka kembali.",
+          "Belum dibayar. Pembatalan bebas biaya & jadwal langsung terbuka kembali.",
       };
     }
 
@@ -148,7 +148,7 @@ export default function CancellationAndNoShowPage() {
         refundRenter: totalPaid,
         ownerComp: 0,
         ruleDesc:
-          "Pembatalan Penyewa > 24 jam sebelum jadwal COD: Pengembalian dana escrow 100% (Sewa + Deposit utuh).",
+          "Batal > 24 jam sebelum COD: Dana sewa + deposit kembali 100%.",
       };
     }
 
@@ -159,7 +159,7 @@ export default function CancellationAndNoShowPage() {
         refundRenter: order.depositAmount + (order.rentalCost - penalty),
         ownerComp: penalty,
         ruleDesc:
-          "Pembatalan mendadak Penyewa (< 12 jam sebelum COD): Deposit kembali 100%, tarif sewa dipotong 50% sebagai kompensasi jadwal pemilik.",
+          "Batal < 12 jam sebelum COD: Deposit kembali 100%, sewa dipotong 50% untuk pemilik.",
       };
     }
 
@@ -168,7 +168,7 @@ export default function CancellationAndNoShowPage() {
       refundRenter: totalPaid,
       ownerComp: 0,
       ruleDesc:
-        "Pembatalan sepihak Pemilik Barang: Penyewa menerima refund 100% (Sewa + Deposit) dan sistem mencatat penalti reputasi pemilik.",
+        "Dibatalkan pemilik: Dana kembali 100% ke penyewa & penalti reputasi pemilik.",
     };
   };
 
@@ -262,7 +262,6 @@ export default function CancellationAndNoShowPage() {
       <PageHeader
         eyebrow="Pembatalan Sewa"
         title="Pembatalan Pesanan & Laporan Tidak Hadir COD"
-        description="Cek perhitungan pengembalian dana rekber serta laporkan jika pihak lawan tidak hadir saat jadwal COD."
         actions={
           <>
             <Link
@@ -281,7 +280,7 @@ export default function CancellationAndNoShowPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-8">
+      <main className="page-container flex-1 py-8">
         {actionAlert && (
           <div className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-forest/25 bg-forest-subtle px-5 py-3.5 text-xs font-medium text-forest">
             <span className="inline-flex items-center gap-2">
@@ -310,7 +309,7 @@ export default function CancellationAndNoShowPage() {
             }`}
           >
             <RotateCcw className="size-3.5" />
-            <span>1. Kalkulator Pembatalan &amp; Refund</span>
+            <span>1. Kalkulator Refund</span>
           </button>
           <button
             type="button"
@@ -322,7 +321,7 @@ export default function CancellationAndNoShowPage() {
             }`}
           >
             <Timer className="size-3.5" />
-            <span>2. Auto-Cancel (Lewat 2 Jam / Hold 24 Jam)</span>
+            <span>2. Batal Otomatis</span>
           </button>
           <button
             type="button"
@@ -334,7 +333,7 @@ export default function CancellationAndNoShowPage() {
             }`}
           >
             <ShieldAlert className="size-3.5" />
-            <span>3. Laporan No-Show COD Kampus</span>
+            <span>3. Laporan No-Show COD</span>
           </button>
         </div>
 
@@ -342,12 +341,9 @@ export default function CancellationAndNoShowPage() {
         {activeTab === "manual" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="rounded-2xl border border-hairline bg-surface p-6 lg:col-span-8">
-              <h3 className="text-base font-bold text-ink">
-                Formulir Pembatalan &amp; Kalkulasi Pengembalian Dana
+              <h3 className="mb-5 text-base font-bold text-ink">
+                Formulir Pembatalan &amp; Kalkulasi Refund
               </h3>
-              <p className="mt-1 mb-6 text-xs text-ink-muted">
-                Sistem menghitung otomatis porsi pengembalian biaya sewa dan deposit escrow berdasarkan jarak waktu ke jadwal COD.
-              </p>
 
               <form onSubmit={handleConfirmManualCancel} className="space-y-5">
                 <div>
@@ -573,12 +569,9 @@ export default function CancellationAndNoShowPage() {
         {activeTab === "noshow" && (
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="rounded-2xl border border-hairline bg-surface p-6 lg:col-span-8">
-              <h3 className="text-base font-bold text-ink">
-                Formulir Klaim No-Show Titik COD Kampus
+              <h3 className="mb-5 text-base font-bold text-ink">
+                Formulir Klaim No-Show Titik COD
               </h3>
-              <p className="mt-1 mb-6 text-xs text-ink-muted">
-                Jika salah satu pihak tidak hadir di titik temu kampus setelah melewati toleransi tunggu 30 menit, transaksi dibatalkan dengan pembagian kompensasi otomatis.
-              </p>
 
               <form onSubmit={handleReportNoShow} className="space-y-5">
                 <div>
@@ -613,9 +606,9 @@ export default function CancellationAndNoShowPage() {
                       }`}
                     >
                       <span className="mb-1 block font-bold text-ink">
-                        Penyewa Tidak Hadir (Dilaporkan Pemilik)
+                        Penyewa Tidak Hadir
                       </span>
-                      Deposit dikembalikan ke Penyewa; biaya sewa diteruskan ke Pemilik sebagai kompensasi waktu tunggu.
+                      Deposit kembali ke penyewa; biaya sewa ke pemilik.
                     </button>
 
                     <button
@@ -628,9 +621,9 @@ export default function CancellationAndNoShowPage() {
                       }`}
                     >
                       <span className="mb-1 block font-bold text-ink">
-                        Pemilik Tidak Hadir (Dilaporkan Penyewa)
+                        Pemilik Tidak Hadir
                       </span>
-                      Dana Sewa + Deposit dikembalikan 100% utuh ke Penyewa &amp; akun Pemilik tercatat penalti SLA.
+                      Sewa + deposit kembali 100% ke penyewa.
                     </button>
                   </div>
                 </div>
@@ -723,7 +716,7 @@ export default function CancellationAndNoShowPage() {
               </dl>
 
               <p className="text-xs leading-relaxed text-ink-muted">
-                Klaim No-Show wajib melampirkan foto timestamp di lokasi CCTV kampus setelah menunggu minimal <strong>30 menit</strong> dari jam kesepakatan.
+                Wajib melampirkan foto lokasi COD setelah menunggu minimal <strong>30 menit</strong>.
               </p>
             </div>
           </div>

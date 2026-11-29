@@ -38,7 +38,7 @@ export async function generateMetadata({
 export default function ItemDetailPage({ params }: PageProps<"/catalog/[id]">) {
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">
+      <main className="page-container flex-1 py-8">
         <Link
           href="/catalog"
           className="inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-ink"
@@ -176,12 +176,9 @@ async function ItemDetail({
             <div className="flex items-center gap-2">
               <Cpu className="size-4 text-ink" />
               <h2 className="text-sm font-bold text-ink">
-                Lembar Spesifikasi Teknis &amp; Kelengkapan Paket
+                Spesifikasi &amp; Kelengkapan
               </h2>
             </div>
-            <span className="text-xs font-semibold text-ink-subtle">
-              HARDWARE DATASHEET
-            </span>
           </div>
 
           <dl className="divide-y divide-surface-muted">

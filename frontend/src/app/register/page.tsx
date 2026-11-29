@@ -39,9 +39,6 @@ export default function RegisterPage() {
           <h1 className="text-xl font-bold tracking-tight text-ink">
             Daftar Akun SewaKit
           </h1>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Gunakan NIM dan email kampus Telkom University untuk mulai menyewa atau menyewakan alat.
-          </p>
         </div>
 
         {registered && (

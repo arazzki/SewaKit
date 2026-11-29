@@ -265,7 +265,6 @@ export default function WalletPage() {
       <PageHeader
         eyebrow="Panel Pemilik"
         title="Dompet Pendapatan & Penarikan Dana"
-        description="Pantau pemasukan dari transaksi sewa yang sudah selesai dan tarik saldo ke rekening bankmu."
         actions={
           <Link
             href="/owner/items"
@@ -277,7 +276,7 @@ export default function WalletPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container flex-1 space-y-6 py-8 sm:py-10">
         {/* 4 Metric Cards */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-2xl border border-ink bg-ink p-5 text-canvas">
@@ -291,9 +290,6 @@ export default function WalletPage() {
             </div>
             <p className="mt-3 font-mono text-2xl font-bold sm:text-3xl">
               {formatRupiah(saldo)}
-            </p>
-            <p className="mt-1.5 text-xs text-ink-inverse-subtle">
-              Bebas ditarik kapan saja (Min. Rp10.000)
             </p>
           </div>
 
@@ -309,9 +305,6 @@ export default function WalletPage() {
             <p className="mt-3 font-mono text-2xl font-bold text-ink">
               {formatRupiah(totalPendapatan)}
             </p>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              Settlement sewa berstatus selesai
-            </p>
           </div>
 
           <div className="rounded-2xl border border-hairline bg-surface p-5">
@@ -326,9 +319,6 @@ export default function WalletPage() {
             <p className="mt-3 font-mono text-2xl font-bold text-warning-ink">
               {formatRupiah(totalDiproses)}
             </p>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              Estimasi masuk rekening 1×24 jam
-            </p>
           </div>
 
           <div className="rounded-2xl border border-hairline bg-surface p-5">
@@ -342,9 +332,6 @@ export default function WalletPage() {
             </div>
             <p className="mt-3 font-mono text-2xl font-bold text-ink">
               {formatRupiah(totalPenarikanBerhasil)}
-            </p>
-            <p className="mt-1.5 text-xs text-ink-muted">
-              Pencairan terkonfirmasi bank
             </p>
           </div>
         </section>
@@ -510,10 +497,6 @@ export default function WalletPage() {
                 ))}
               </div>
             </div>
-
-            <div className="mt-5 rounded-xl border border-surface-muted bg-surface-subtle p-3 text-xs leading-relaxed text-ink-muted">
-              Pendapatan masuk ke dompet pemilik secara instan begitu penyewa menyetujui checklist pengembalian barang.
-            </div>
           </aside>
         </div>
 
@@ -524,14 +507,9 @@ export default function WalletPage() {
           rowKey={(item) => item.id}
           toolbar={
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="text-sm font-bold text-ink">
-                  Buku Besar Mutasi Dompet Pemilik
-                </h2>
-                <p className="text-xs text-ink-muted">
-                  Catatan rilis Escrow sewa masuk dan penarikan dana keluar
-                </p>
-              </div>
+              <h2 className="text-sm font-bold text-ink">
+                Buku Besar Mutasi Dompet Pemilik
+              </h2>
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <SearchInput
                   value={kataKunci}
