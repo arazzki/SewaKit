@@ -273,5 +273,4 @@ export const Accordion: FC<AccordionProps> = ({
   );
 };
 
-export const AccordionApp = Accordion;
 export default Accordion;

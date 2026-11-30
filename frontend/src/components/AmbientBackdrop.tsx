@@ -1,5 +1,3 @@
-import React from "react";
-
 /**
  * High-clarity Warm Frosted Editorial ambient mesh backdrop.
  * Combines a subtle architectural dot-grid with vibrant brand-aligned orbs

@@ -33,7 +33,7 @@
  */
 
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
 import useMeasure from "react-use-measure";
 import { cn } from "@/lib/utils";

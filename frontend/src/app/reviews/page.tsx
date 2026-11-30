@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { User, ImagePlus, ThumbsUp, X, Loader2, CheckCircle2, Star } from 'lucide-react';
 import { toast } from 'sonner';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { RatingStars } from '@/components/foundations/rating-stars';
 import { RatingBadge } from '@/components/foundations/rating-badge';
 import PageHeader from '@/components/PageHeader';

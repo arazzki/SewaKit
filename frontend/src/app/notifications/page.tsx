@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Bell, CheckCheck, Trash2, Package, ShieldAlert, Monitor } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 import PageHeader from '@/components/PageHeader';
 
