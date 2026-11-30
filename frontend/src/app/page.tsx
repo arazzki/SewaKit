@@ -149,13 +149,13 @@ export default function HomePage() {
   const featuredItems = DUMMY_ITEMS.slice(0, 8);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen text-ink">
       {/* Hero */}
-      <section className="border-b border-hairline bg-canvas">
-        <div className="page-container py-10 lg:py-14">
+      <section className="border-b border-ink/8">
+        <div className="page-container py-8 lg:py-12">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <Card className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-7">
-              <div className="space-y-5">
+            <div className="glass-panel-hero flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-7">
+              <div className="relative z-10 space-y-5">
                 <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
                   Sewa alat praktikum &amp; kegiatan kampus,{" "}
                   <span className="underline decoration-accent decoration-2 underline-offset-6">
@@ -168,7 +168,7 @@ export default function HomePage() {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <Button href="/catalog" size="lg">
+                  <Button href="/catalog" size="lg" className="rounded-full px-6">
                     <span>Lihat Katalog Alat</span>
                     <ArrowUpRight className="size-4" />
                   </Button>
@@ -176,7 +176,7 @@ export default function HomePage() {
                     href="/rentals/request"
                     variant="outline"
                     size="lg"
-                    className="bg-surface-subtle hover:bg-surface"
+                    className="rounded-full px-5"
                   >
                     <Clock className="size-4 text-accent" />
                     <span>Ajukan Sewa</span>
@@ -190,8 +190,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="mt-8 grid grid-cols-2 gap-4 border-t border-surface-muted pt-6 sm:grid-cols-4">
-                <div>
+              <div className="relative z-10 mt-8 grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+                <div className="glass-panel-subtle rounded-2xl p-3.5">
                   <span className="flex items-center gap-1.5 text-xs text-ink-subtle">
                     <span>Tahan Jadwal</span>
                     <InfoHoverCard
@@ -207,7 +207,7 @@ export default function HomePage() {
                     <NumberTicker value={24} /> Jam
                   </span>
                 </div>
-                <div className="border-l border-surface-muted pl-4">
+                <div className="glass-panel-subtle rounded-2xl p-3.5">
                   <span className="flex items-center gap-1.5 text-xs text-ink-subtle">
                     <span>Batas Bayar</span>
                     <InfoHoverCard
@@ -223,7 +223,7 @@ export default function HomePage() {
                     <NumberTicker value={2} delay={0.1} /> Jam
                   </span>
                 </div>
-                <div className="border-t border-surface-muted pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <div className="glass-panel-subtle rounded-2xl p-3.5">
                   <span className="block text-xs text-ink-subtle">
                     Lokasi COD
                   </span>
@@ -235,7 +235,7 @@ export default function HomePage() {
                     Titik
                   </span>
                 </div>
-                <div className="border-l border-t border-surface-muted pl-4 pt-3 sm:border-t-0 sm:pt-0">
+                <div className="glass-panel-subtle rounded-2xl p-3.5">
                   <span className="block text-xs text-ink-subtle">
                     Total Koleksi
                   </span>
@@ -244,40 +244,42 @@ export default function HomePage() {
                   </span>
                 </div>
               </div>
-            </Card>
+            </div>
 
             <div className="flex flex-col gap-5 lg:col-span-5">
               {/* Spotlight Item */}
-              <Card className="group relative overflow-hidden">
-                <div className="relative h-48 w-full overflow-hidden border-b border-surface-muted bg-surface-muted">
-                  <img
-                    src={spotlightItem.imageUrl}
-                    alt={spotlightItem.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/15 to-transparent" />
-                  <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
-                    <Badge variant="dark">Pilihan Minggu Ini</Badge>
-                    <Badge variant="available" dot>
-                      Tersedia
-                    </Badge>
-                  </div>
-                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white">
-                    <div>
-                      <span className="text-xs text-ink-inverse-muted">
-                        <span className="font-mono">{spotlightItem.sku}</span> •{" "}
-                        {getCategoryName(spotlightItem.category)}
-                      </span>
-                      <h2 className="text-sm font-bold leading-snug sm:text-base">
-                        {spotlightItem.name}
-                      </h2>
+              <Card className="group relative rounded-3xl">
+                <div className="p-2.5 pb-0">
+                  <div className="relative h-48 w-full overflow-hidden rounded-2xl border border-white/75 bg-white/40">
+                    <img
+                      src={spotlightItem.imageUrl}
+                      alt={spotlightItem.name}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/15 to-transparent" />
+                    <div className="absolute left-3 top-3 flex items-center gap-2">
+                      <Badge variant="dark">Pilihan Minggu Ini</Badge>
+                      <Badge variant="available" dot>
+                        Tersedia
+                      </Badge>
                     </div>
-                    {spotlightItem.rating && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded bg-surface/95 px-2 py-0.5 font-mono text-xs font-bold text-ink">
-                        <Star className="size-3 fill-accent text-accent" />
-                        {spotlightItem.rating.toFixed(1)}
-                      </span>
-                    )}
+                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white">
+                      <div>
+                        <span className="text-xs text-ink-inverse-muted">
+                          <span className="font-mono">{spotlightItem.sku}</span> •{" "}
+                          {getCategoryName(spotlightItem.category)}
+                        </span>
+                        <h2 className="text-sm font-bold leading-snug sm:text-base">
+                          {spotlightItem.name}
+                        </h2>
+                      </div>
+                      {spotlightItem.rating && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/80 bg-white/80 px-2.5 py-0.5 font-mono text-xs font-bold text-ink backdrop-blur-md shadow-xs">
+                          <Star className="size-3 fill-accent text-accent" />
+                          {spotlightItem.rating.toFixed(1)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -291,7 +293,7 @@ export default function HomePage() {
                         {formatRupiah(spotlightItem.pricePerDay)}
                       </span>
                     </div>
-                    <div className="h-7 w-px bg-surface-muted" />
+                    <div className="h-7 w-px bg-ink/10" />
                     <div>
                       <span className="block text-xs text-ink-subtle">
                         Lokasi COD
@@ -302,7 +304,11 @@ export default function HomePage() {
                     </div>
                   </div>
 
-                  <Button href={`/catalog/${spotlightItem.id}`} size="sm">
+                  <Button
+                    href={`/catalog/${spotlightItem.id}`}
+                    size="sm"
+                    className="rounded-full px-4"
+                  >
                     <span>Lihat Detail</span>
                     <ArrowUpRight className="size-3.5" />
                   </Button>
@@ -310,7 +316,7 @@ export default function HomePage() {
               </Card>
 
               {/* Campus COD Locations */}
-              <Card className="flex-1 p-5">
+              <Card className="flex-1 rounded-3xl p-5">
                 <div className="mb-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <MapPin className="size-4 text-accent" />
@@ -326,11 +332,11 @@ export default function HomePage() {
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="flex flex-wrap gap-2">
                   {CAMPUS_COD_ZONES.map((zone) => (
                     <div
                       key={zone.name}
-                      className="rounded-xl border border-surface-muted bg-surface-subtle p-3"
+                      className="glass-pill rounded-full px-3.5 py-1.5"
                     >
                       <span className="block truncate text-xs font-semibold text-ink">
                         {zone.name}
@@ -345,7 +351,7 @@ export default function HomePage() {
       </section>
 
       {/* Kategori Alat */}
-      <section className="border-b border-hairline">
+      <section className="border-b border-ink/8">
         <div className="page-container py-14">
           <SectionHeading
             eyebrow="Kategori Alat"
@@ -371,14 +377,14 @@ export default function HomePage() {
                 <Link
                   key={cat.slug}
                   href={`/catalog?category=${cat.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 transition hover:border-ink hover:shadow-card"
+                  className="glass-panel-interactive group flex flex-col justify-between rounded-2xl border p-5"
                 >
                   <div>
                     <div className="mb-4 flex items-center justify-between">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-white/75 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
                         <IconComponent className="size-4.5" strokeWidth={1.6} />
                       </div>
-                      <span className="rounded-md border border-surface-muted bg-surface-subtle px-2 py-0.5 text-xs font-medium text-ink-muted">
+                      <span className="glass-pill rounded-full px-2.5 py-0.5 text-xs font-medium text-ink-muted">
                         <span className="font-mono font-semibold text-ink">{itemCount}</span> alat
                       </span>
                     </div>
@@ -387,7 +393,7 @@ export default function HomePage() {
                     </h3>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-surface-muted pt-3 text-xs font-medium text-ink">
+                  <div className="mt-5 flex items-center justify-between border-t border-ink/8 pt-3 text-xs font-medium text-ink">
                     <span>Lihat alat</span>
                     <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </div>
@@ -399,7 +405,7 @@ export default function HomePage() {
       </section>
 
       {/* Katalog Populer */}
-      <section className="border-b border-hairline">
+      <section className="border-b border-ink/8">
         <div className="page-container py-14">
           <SectionHeading
             eyebrow="Siap Disewa"

@@ -170,7 +170,7 @@ export function GlidePillTabs({
   return (
     <div
       className={cn(
-        "relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full border border-hairline bg-surface-subtle p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "glass-pill relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
       role="tablist"
@@ -178,7 +178,7 @@ export function GlidePillTabs({
       ref={trackRef}
     >
       <span
-        className="pointer-events-none absolute top-0 left-0 z-0 block size-0 rounded-full bg-surface-muted opacity-0 transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.32,.72,0,1)] data-[visible]:opacity-100 motion-reduce:transition-opacity"
+        className="pointer-events-none absolute top-0 left-0 z-0 block size-0 rounded-full bg-white/75 opacity-0 transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.32,.72,0,1)] data-[visible]:opacity-100 motion-reduce:transition-opacity"
         ref={glideRef}
         aria-hidden="true"
       />

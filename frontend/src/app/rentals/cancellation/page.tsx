@@ -258,7 +258,7 @@ export default function CancellationAndNoShowPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Pembatalan Sewa"
         title="Pembatalan Pesanan & Laporan Tidak Hadir COD"

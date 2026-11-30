@@ -202,7 +202,7 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[82vh] flex-col items-center justify-center bg-canvas px-4 py-12">
+    <div className="flex min-h-[82vh] flex-col items-center justify-center px-4 py-12">
       <Suspense
         fallback={
           <div className="h-[34rem] w-full max-w-md animate-pulse rounded-2xl border border-hairline bg-surface" />

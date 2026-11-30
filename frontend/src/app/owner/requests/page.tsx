@@ -50,7 +50,7 @@ export default function OwnerIncomingRequestsPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Panel Pemilik"
         title="Permohonan Sewa Masuk"

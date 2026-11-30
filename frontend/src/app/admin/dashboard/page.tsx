@@ -200,7 +200,7 @@ export default function AdminDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen">
       <PageHeader
         eyebrow="Moderasi Kampus"
         title="Dashboard Moderator SewaKit"

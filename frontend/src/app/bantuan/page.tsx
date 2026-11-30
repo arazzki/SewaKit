@@ -124,7 +124,7 @@ const QUICK_RULES = [
 
 export default function HelpCenterPage() {
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen text-ink">
       <PageHeader
         eyebrow="Pusat Bantuan"
         title="Aturan Sewa, Rekber, & Perlindungan Deposit"

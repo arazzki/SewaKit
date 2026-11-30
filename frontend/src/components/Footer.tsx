@@ -4,7 +4,7 @@ import BrandLogo from "@/components/BrandLogo";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-ink-border bg-ink text-ink-inverse-subtle">
+    <footer className="mt-auto border-t border-white/10 bg-ink/92 text-ink-inverse-subtle backdrop-blur-2xl">
       <div className="page-container py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 space-y-4">

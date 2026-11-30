@@ -38,7 +38,7 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen">
       <PageHeader
         eyebrow="Moderasi Kampus"
         title="Kelola Kategori Alat"

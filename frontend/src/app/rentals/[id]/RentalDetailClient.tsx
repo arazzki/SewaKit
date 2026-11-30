@@ -54,7 +54,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
 
   if (!req) {
     return (
-      <div className="flex min-h-screen flex-col bg-canvas">
+      <div className="flex min-h-screen flex-col">
         <PageHeader
           eyebrow="Detail Pesanan"
           title="Pesanan Tidak Ditemukan"
@@ -72,7 +72,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
   const isUnlocked = req.status === "SIAP_COD";
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Detail Pesanan"
         title={req.itemName}

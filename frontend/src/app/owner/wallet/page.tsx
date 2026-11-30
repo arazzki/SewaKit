@@ -261,7 +261,7 @@ export default function WalletPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col text-ink">
       <PageHeader
         eyebrow="Panel Pemilik"
         title="Dompet Pendapatan & Penarikan Dana"

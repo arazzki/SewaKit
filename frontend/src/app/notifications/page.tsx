@@ -77,7 +77,7 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen">
       <PageHeader
         eyebrow="Notifikasi"
         title="Notifikasi Aktivitas & Pengingat Sewa"

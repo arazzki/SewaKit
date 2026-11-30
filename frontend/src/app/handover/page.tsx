@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function HandoverPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Serah Terima COD"
         title="Pengambilan & Pengembalian Alat"

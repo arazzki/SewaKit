@@ -37,7 +37,7 @@ export async function generateMetadata({
 
 export default function ItemDetailPage({ params }: PageProps<"/catalog/[id]">) {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <main className="page-container flex-1 py-8">
         <Link
           href="/catalog"

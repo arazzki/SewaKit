@@ -29,7 +29,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-[82vh] items-center justify-center bg-canvas px-4 py-12">
+    <div className="flex min-h-[82vh] items-center justify-center px-4 py-12">
       <Card variant="elevated" className="w-full max-w-lg p-7 sm:p-8">
         <div className="mb-6 flex items-center justify-between border-b border-surface-muted pb-5">
           <BrandLogo size="lg" theme="light" showTagline />

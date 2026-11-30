@@ -14,7 +14,7 @@ export default function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="border-b border-hairline bg-surface">
+    <div className="border-b border-white/65 bg-white/28 backdrop-blur-xl shadow-[0_8px_24px_-16px_rgba(20,20,19,0.12),inset_0_1px_0_rgba(255,255,255,0.85)]">
       <div className="page-container flex flex-wrap items-end justify-between gap-4 py-7">
         <div>
           {eyebrow && (

@@ -118,7 +118,7 @@ export default function PaymentPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Pembayaran Rekber"
         title="Selesaikan Pembayaran Sewa & Deposit"

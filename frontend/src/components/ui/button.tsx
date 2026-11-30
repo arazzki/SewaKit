@@ -36,21 +36,21 @@ export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   default:
-    "border border-ink bg-ink text-canvas hover:bg-accent hover:border-accent shadow-2xs",
+    "border border-ink bg-ink text-canvas hover:bg-accent hover:border-accent shadow-[0_8px_20px_-10px_rgba(20,20,19,0.5)]",
   primary:
-    "border border-ink bg-ink text-canvas hover:bg-accent hover:border-accent shadow-2xs",
+    "border border-ink bg-ink text-canvas hover:bg-accent hover:border-accent shadow-[0_8px_20px_-10px_rgba(20,20,19,0.5)]",
   accent:
-    "border border-accent bg-accent text-white hover:bg-accent-hover hover:border-accent-hover shadow-2xs",
+    "border border-accent bg-accent text-white hover:bg-accent-hover hover:border-accent-hover shadow-[0_8px_22px_-8px_rgba(200,62,43,0.55)]",
   forest:
-    "border border-forest bg-forest text-white hover:bg-forest-hover hover:border-forest-hover shadow-2xs",
+    "border border-forest bg-forest text-white hover:bg-forest-hover hover:border-forest-hover shadow-[0_8px_20px_-10px_rgba(27,67,50,0.45)]",
   outline:
-    "border border-hairline bg-surface text-ink hover:border-ink hover:bg-surface-subtle",
+    "border border-ink/12 bg-white/60 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md hover:border-ink/35 hover:bg-white/85",
   secondary:
-    "border border-hairline bg-surface-muted text-ink hover:bg-surface-strong",
+    "border border-ink/10 bg-surface-muted/65 text-ink backdrop-blur-md hover:bg-surface-strong/80",
   ghost:
-    "border border-transparent bg-transparent text-ink-muted hover:bg-surface-muted hover:text-ink",
+    "border border-transparent bg-transparent text-ink-muted hover:bg-white/55 hover:text-ink hover:backdrop-blur-md",
   danger:
-    "border border-danger-border bg-danger-subtle text-danger hover:bg-danger hover:border-danger hover:text-white",
+    "border border-danger-border bg-danger-subtle/80 text-danger backdrop-blur-md hover:bg-danger hover:border-danger hover:text-white",
   "danger-solid":
     "border border-danger bg-danger text-white hover:bg-danger-hover hover:border-danger-hover shadow-2xs",
 };

@@ -57,7 +57,7 @@ export default function DisputesAndDepositPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Deposit & Sengketa"
         title="Pengembalian Deposit & Mediasi Klaim"

@@ -90,7 +90,7 @@ export default function ReviewsPage() {
       : '0.0';
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-screen">
       <PageHeader
         eyebrow="Ulasan Pengguna"
         title="Penilaian Penyewa & Pemilik Alat"

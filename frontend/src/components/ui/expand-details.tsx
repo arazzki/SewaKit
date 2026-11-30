@@ -80,8 +80,8 @@ export function ExpandDetails({
         height: SPRING_CONFIG,
       }}
       className={cn(
-        "overflow-hidden rounded-xl border border-surface-muted bg-surface-subtle transition-colors",
-        isOpen && "border-hairline",
+        "glass-panel-subtle overflow-hidden rounded-xl border transition-colors",
+        isOpen && "border-ink/20 bg-white/75",
         className,
       )}
     >

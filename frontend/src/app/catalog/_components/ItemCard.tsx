@@ -20,28 +20,30 @@ export default function ItemCard({ item }: { item: CatalogItem }) {
     >
       <Link
         href={`/catalog/${item.id}`}
-        className="relative block overflow-hidden rounded-t-2xl border-b border-surface-muted"
+        className="relative block p-2.5 pb-0"
       >
-        <ItemThumbnail
-          id={item.id}
-          name={item.name}
-          category={item.category}
-          imageUrl={item.imageUrl}
-          sku={item.sku}
-        />
+        <div className="relative overflow-hidden rounded-xl border border-white/70 bg-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+          <ItemThumbnail
+            id={item.id}
+            name={item.name}
+            category={item.category}
+            imageUrl={item.imageUrl}
+            sku={item.sku}
+          />
 
-        <div className="absolute left-3 top-3 z-10">
-          <Badge variant={isAvailable ? "available" : "rented"} dot>
-            {isAvailable ? `Tersedia (${item.unitsAvailable})` : "Disewa"}
-          </Badge>
-        </div>
-
-        {item.rating !== null && (
-          <div className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-md border border-hairline bg-surface/95 px-2 py-0.5 font-mono text-xs font-semibold text-ink backdrop-blur-xs">
-            <Star className="size-3 fill-accent text-accent" />
-            <span>{item.rating.toFixed(1)}</span>
+          <div className="absolute left-2.5 top-2.5 z-10">
+            <Badge variant={isAvailable ? "available" : "rented"} dot>
+              {isAvailable ? `Tersedia (${item.unitsAvailable})` : "Disewa"}
+            </Badge>
           </div>
-        )}
+
+          {item.rating !== null && (
+            <div className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1 rounded-full border border-white/80 bg-white/75 px-2.5 py-0.5 font-mono text-xs font-semibold text-ink backdrop-blur-md shadow-xs">
+              <Star className="size-3 fill-accent text-accent" />
+              <span>{item.rating.toFixed(1)}</span>
+            </div>
+          )}
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -113,14 +115,14 @@ export default function ItemCard({ item }: { item: CatalogItem }) {
               href={`/catalog/${item.id}`}
               variant="outline"
               size="sm"
-              className="rounded-lg px-2.5"
+              className="rounded-full px-3"
             >
               Detail
             </Button>
             <Button
               href={`/rentals/request?item=${item.id}`}
               size="sm"
-              className="rounded-lg px-3"
+              className="rounded-full px-3.5"
             >
               <span>Sewa</span>
               <ArrowUpRight className="size-3" />

@@ -253,7 +253,7 @@ export function ExpandableCard({
         layoutCrossfade={false}
         transition={morph}
         className={cn(
-          "group relative min-w-0 rounded-2xl border border-hairline bg-surface transition-all duration-200 hover:border-ink hover:shadow-card",
+          "glass-panel-interactive group relative min-w-0 rounded-2xl border",
           open && "invisible",
           className,
         )}
@@ -291,7 +291,7 @@ export function ExpandableCard({
               <div className="fixed inset-0 z-[1000] flex items-end justify-center font-sans sm:items-center sm:p-6">
                 <motion.div
                   aria-hidden
-                  className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
+                  className="absolute inset-0 bg-ink/25 backdrop-blur-sm"
                   initial={{ opacity: 0 }}
                   animate={{
                     opacity: 1,
@@ -308,7 +308,7 @@ export function ExpandableCard({
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby={layout("label")}
-                  className="relative flex max-h-[85dvh] w-full flex-col overflow-hidden border border-hairline bg-surface text-ink shadow-popover sm:max-h-[min(640px,85dvh)] sm:max-w-[520px]"
+                  className="glass-panel-strong relative flex max-h-[85dvh] w-full flex-col overflow-hidden border text-ink sm:max-h-[min(640px,85dvh)] sm:max-w-[520px]"
                   style={{ borderRadius: phone ? "16px 16px 0 0" : 16 }}
                   drag={phone && !reduce ? "y" : false}
                   dragControls={drag}

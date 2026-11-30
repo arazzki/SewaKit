@@ -126,7 +126,7 @@ function CatalogFilterContent({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-hairline bg-surface p-4 sm:p-5">
+      <div className="glass-panel rounded-2xl border p-4 sm:p-5">
         {/* Top Row: Search + Sort + COD Location */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="lg:col-span-6">
@@ -146,7 +146,7 @@ function CatalogFilterContent({
                 aria-label="Filter Titik COD"
                 value={codPoint}
                 onChange={(e) => setCodPoint(e.target.value)}
-                className="h-10 w-full rounded-xl border border-hairline bg-surface pl-9 pr-3 text-xs font-medium text-ink focus:border-ink focus:outline-none"
+                className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
                 {COD_FILTER_OPTIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -164,7 +164,7 @@ function CatalogFilterContent({
                 aria-label="Urutkan Katalog"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortOption)}
-                className="h-10 w-full rounded-xl border border-hairline bg-surface pl-9 pr-3 text-xs font-medium text-ink focus:border-ink focus:outline-none"
+                className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
                 <option value="rekomendasi">Urutan: Rekomendasi</option>
                 <option value="harga-terendah">Tarif: Terendah ke Tinggi</option>
@@ -263,7 +263,7 @@ function CatalogFilterContent({
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-hairline bg-surface p-12 text-center">
+        <div className="glass-panel rounded-2xl border border-dashed p-12 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-canvas text-ink-muted">
             <PackageSearch className="size-5" />
           </div>

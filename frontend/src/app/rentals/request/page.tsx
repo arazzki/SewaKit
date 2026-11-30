@@ -477,7 +477,7 @@ function RenterBookingContent() {
 
 export default function RentalRequestPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Penyewa"
         title="Ajukan Sewa & Jadwal Pengambilan"

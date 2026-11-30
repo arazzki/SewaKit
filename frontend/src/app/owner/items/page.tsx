@@ -344,7 +344,7 @@ export default function KelolaBarangPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col text-ink">
       <PageHeader
         eyebrow="Panel Pemilik"
         title="Kelola Barang Sewaan Saya"
