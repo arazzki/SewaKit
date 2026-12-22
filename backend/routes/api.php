@@ -29,6 +29,12 @@ Route::get('/health', function () {
 // Fitur 7 & 8 (Ariq): Pengajuan Sewa, Persetujuan, Pembatalan & No-Show
 // Route::prefix('rentals')->group(function () { ... });
 
+Route::prefix('payments')->group(function () {
+    Route::post('/invoices', [PaymentController::class, 'createInvoice']);
+    Route::get('/{paymentId}', [PaymentController::class, 'show']);
+    Route::post('/{paymentId}/refund', [PaymentController::class, 'refund']);
+    Route::post('/webhook/xendit', [PaymentController::class, 'handleWebhook']);
+}); 
 // Fitur 9 & 10 (Fiqri): Pembayaran Xendit, Deposit, Denda & Sengketa
 // Route::prefix('payments')->group(function () { ... });
 
