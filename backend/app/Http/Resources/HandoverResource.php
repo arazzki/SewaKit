@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\Handover;
+use App\Models\HandoverChecklist;
+use App\Models\HandoverPhoto;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Bentuk data mengikuti HandoverRental di frontend/src/data/dummyHandovers.ts.
+ *
+ * Kode serah terima hanya dikirim ke penyewa: pemilik harus memintanya
+ * langsung saat bertemu, itulah bukti barang benar-benar sudah diterima.
+ *
+ * @mixin Handover
+ */
+class HandoverResource extends JsonResource
+{
+    /** @return array<string, mixed> */
+    public function toArray(Request $request): array
+    {
+        $role = $this->roleOf($request->user());
+
+        return [
+            'id' => $this->id,
+            'rentalId' => $this->rental_id,
+            'itemId' => $this->item?->slug,
+            'itemName' => $this->item_name,
+            'myRole' => $role,
+            'renterName' => $this->renter?->name,
+            'renterNim' => $this->renter?->nim,
+            'ownerName' => $this->owner?->name,
+            'ownerNim' => $this->owner?->nim,
+            'startDate' => $this->start_date->toDateString(),
+            'endDate' => $this->end_date->toDateString(),
+            'codLocation' => $this->cod_location,
+            'codTime' => $this->cod_time,
+            'depositAmount' => $this->deposit_amount,
+            'handoverCode' => $role === Handover::ROLE_RENTER ? $this->code : null,
+            'components' => $this->components,
+            'status' => $this->status->value,
+            'statusLabel' => $this->status->label(),
+            'pickupChecklist' => $this->checklist($this->whenLoaded('pickupChecklist')),
+            'returnChecklist' => $this->checklist($this->whenLoaded('returnChecklist')),
+            'returnLateDays' => $this->late_days,
+            'disputeReason' => $this->dispute_reason,
+            'pickedUpAt' => $this->picked_up_at?->toIso8601String(),
+            'returnedAt' => $this->returned_at?->toIso8601String(),
+            'completedAt' => $this->completed_at?->toIso8601String(),
+            'disputedAt' => $this->disputed_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function checklist(mixed $checklist): ?array
+    {
+        if (! $checklist instanceof HandoverChecklist) {
+            return null;
+        }
+
+        return [
+            'filledBy' => $checklist->stage === HandoverChecklist::STAGE_PICKUP ? Handover::ROLE_RENTER : Handover::ROLE_OWNER,
+            'entries' => array_map(fn (array $entry) => [
+                'componentId' => $entry['component_id'],
+                'condition' => $entry['condition'],
+                'note' => $entry['note'] ?? '',
+            ], $checklist->entries ?? []),
+            'generalNote' => $checklist->general_note ?? '',
+            'photos' => $checklist->photos->map(fn (HandoverPhoto $photo) => [
+                'id' => $photo->id,
+                'name' => $photo->original_name,
+                'url' => route('handovers.photos.show', [$this->resource, $photo]),
+            ])->values()->all(),
+            'filledAt' => $checklist->created_at?->toIso8601String(),
+        ];
+    }
+}
