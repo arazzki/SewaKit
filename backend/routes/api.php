@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Owner\ItemController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CatalogController;
@@ -24,7 +25,9 @@ Route::get('/health', function () {
 // Route::prefix('auth')->group(function () { ... });
 
 // Fitur 3 & 4 (Triansyah): Kelola Barang, Paket, Saldo & Penarikan Dana
-// Route::prefix('owner')->group(function () { ... });
+Route::prefix('owner')->middleware('auth')->group(function () {
+    Route::apiResource('items', ItemController::class);
+});
 
 // Fitur 5 & 6 (Rayvan): Katalog, Pencarian, Serah Terima & Pengembalian
 Route::prefix('catalog')->group(function () {
