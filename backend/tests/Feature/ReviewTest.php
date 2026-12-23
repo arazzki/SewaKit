@@ -118,9 +118,13 @@ class ReviewTest extends TestCase
     {
         $review = $this->review($this->renter);
 
+        $this->getJson('/api/reviews')->assertJsonPath('data.0.canReply', false);
         $this->postJson("/api/reviews/{$review->id}/reply", ['reply' => 'Halo'])->assertForbidden();
-        $this->actingAs($this->owner)->postJson("/api/reviews/{$review->id}/reply", ['reply' => 'Makasih'])
-            ->assertOk()->assertJsonPath('data.ownerReply', 'Makasih');
+        $this->actingAs($this->owner)->getJson('/api/reviews')->assertJsonPath('data.0.canReply', true);
+        $this->postJson("/api/reviews/{$review->id}/reply", ['reply' => 'Makasih'])
+            ->assertOk()
+            ->assertJsonPath('data.ownerReply', 'Makasih')
+            ->assertJsonPath('data.canReply', false);
         $this->postJson("/api/reviews/{$review->id}/reply", ['reply' => 'Ubah'])->assertConflict();
     }
 

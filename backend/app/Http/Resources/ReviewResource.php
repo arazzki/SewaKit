@@ -27,6 +27,7 @@ class ReviewResource extends JsonResource
             'image' => $this->image_path ? Storage::disk('public')->url($this->image_path) : null,
             'helpful' => (int) $this->helpful_voters_count,
             'ownerReply' => $this->reply,
+            'canReply' => $this->reply === null && $request->user()?->id === $this->reviewee_id,
             'repliedAt' => $this->replied_at?->toIso8601String(),
         ];
     }
