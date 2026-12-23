@@ -1,11 +1,12 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Loader2,
   Lock,
   Calendar,
   ShieldCheck,
@@ -17,78 +18,100 @@ import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
-import {
-  BOOKABLE_ITEMS,
-  COD_LOCATIONS,
-  isDateOverlapping,
-} from "@/data/dummyRequests";
-import { DEMO_STUDENT_SESSION, useRentalSession } from "@/context/RentalSessionContext";
+import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
+import RentalOutcome from "@/components/rentals/RentalOutcome";
+import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
+import { useRentals } from "@/components/rentals/useRentals";
+import { toApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
+import {
+  COD_LOCATIONS,
+  RENTABLE_ITEMS,
+  createRental,
+  fetchBookedSlots,
+  formatDateTime,
+  jakartaDate,
+  type BookedSlot,
+} from "@/lib/rentals";
+
+const slotLabel = (slot: BookedSlot) =>
+  slot.status === "MENUNGGU_PERSETUJUAN" || slot.status === "DISETUJUI_MENUNGGU_BAYAR"
+    ? "ditahan sementara"
+    : "sudah disewa";
 
 function RenterBookingContent() {
   const searchParams = useSearchParams();
   const requestedSlug = searchParams.get("item");
-  const initialItem =
-    BOOKABLE_ITEMS.find((i) => i.id === requestedSlug) ?? BOOKABLE_ITEMS[0];
 
-  const { session, requests, createRequest } = useRentalSession();
-
-  const [selectedItemId, setSelectedItemId] = useState<string>(initialItem.id);
-  const [startDate, setStartDate] = useState<string>("2026-11-18");
-  const [endDate, setEndDate] = useState<string>("2026-11-19");
+  const [selectedItemId, setSelectedItemId] = useState<number>(
+    () => (RENTABLE_ITEMS.find((i) => i.slug === requestedSlug) ?? RENTABLE_ITEMS[0]).id,
+  );
+  const [startDate, setStartDate] = useState<string>(() => jakartaDate(1));
+  const [endDate, setEndDate] = useState<string>(() => jakartaDate(1));
   const [codLocation, setCodLocation] = useState<string>(COD_LOCATIONS[0]);
   const [codTime, setCodTime] = useState<string>("13:00");
   const [purposeNote, setPurposeNote] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formFeedback, setFormFeedback] = useState<{
     type: "error" | "success";
     message: string;
-    createdId?: string;
+    createdId?: number;
   } | null>(null);
 
+  // itemId ikut disimpan supaya jadwal barang sebelumnya tidak tampil untuk barang yang baru dipilih.
+  const [schedule, setSchedule] = useState<{
+    itemId: number;
+    slots: BookedSlot[];
+    error: string | null;
+  } | null>(null);
+  const [scheduleKey, setScheduleKey] = useState(0);
+
+  const myRentals = useRentals("RENTER");
+
+  useEffect(() => {
+    let isStale = false;
+
+    fetchBookedSlots(selectedItemId)
+      .then((slots) => {
+        if (!isStale) setSchedule({ itemId: selectedItemId, slots, error: null });
+      })
+      .catch((e: unknown) => {
+        if (!isStale) {
+          setSchedule({ itemId: selectedItemId, slots: [], error: toApiError(e).message });
+        }
+      });
+
+    return () => {
+      isStale = true;
+    };
+  }, [selectedItemId, scheduleKey]);
+
   const selectedItem =
-    BOOKABLE_ITEMS.find((item) => item.id === selectedItemId) ??
-    BOOKABLE_ITEMS[0];
+    RENTABLE_ITEMS.find((item) => item.id === selectedItemId) ??
+    RENTABLE_ITEMS[0];
+  const currentSchedule = schedule?.itemId === selectedItemId ? schedule : null;
 
   const totalDays = (() => {
     if (!startDate || !endDate) return 0;
-    const s = new Date(startDate);
-    const e = new Date(endDate);
     const diff =
-      Math.floor((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1;
     return diff > 0 ? diff : 0;
   })();
 
   const rentalCost = totalDays * selectedItem.pricePerDay;
   const totalPayable = rentalCost + selectedItem.deposit;
 
-  const conflictingRange = selectedItem.bookedRanges.find((range) =>
-    startDate && endDate && startDate <= endDate
-      ? isDateOverlapping(startDate, endDate, range.start, range.end)
-      : false,
-  );
+  const conflictingSlot =
+    totalDays > 0
+      ? currentSchedule?.slots.find(
+          (slot) => startDate <= slot.endDate && endDate >= slot.startDate,
+        )
+      : undefined;
 
-  const activeRenterNim = session.nim ?? DEMO_STUDENT_SESSION.nim!;
-  const myRequests = requests.filter((r) => r.renterNim === activeRenterNim);
-
-  const handleCreateRequest = (e: React.FormEvent) => {
+  const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setFormFeedback(null);
-
-    if (!startDate || !endDate || totalDays <= 0) {
-      setFormFeedback({
-        type: "error",
-        message: "Tanggal pengembalian harus sama atau setelah tanggal mulai sewa.",
-      });
-      return;
-    }
-
-    if (conflictingRange) {
-      setFormFeedback({
-        type: "error",
-        message: `Jadwal bentrok. Alat tidak tersedia pada ${conflictingRange.start} s/d ${conflictingRange.end} (${conflictingRange.reason}).`,
-      });
-      return;
-    }
 
     if (!purposeNote.trim()) {
       setFormFeedback({
@@ -98,36 +121,31 @@ function RenterBookingContent() {
       return;
     }
 
-    const created = createRequest({
-      itemId: selectedItem.id,
-      itemSku: selectedItem.sku,
-      itemName: selectedItem.name,
-      renterName:
-        session.role === "mahasiswa"
-          ? session.name
-          : DEMO_STUDENT_SESSION.name,
-      renterNim: activeRenterNim,
-      renterProdi: session.prodi ?? DEMO_STUDENT_SESSION.prodi!,
-      renterPhone: session.phone ?? DEMO_STUDENT_SESSION.phone!,
-      ownerName: selectedItem.ownerName,
-      ownerNim: selectedItem.ownerNim,
-      ownerPhone: selectedItem.ownerPhone,
-      startDate,
-      endDate,
-      totalDays,
-      rentalCost,
-      depositAmount: selectedItem.deposit,
-      codLocation,
-      codTime: `${codTime} WIB`,
-      purposeNote,
-    });
-
-    setPurposeNote("");
-    setFormFeedback({
-      type: "success",
-      message: `Pengajuan ${created.id} berhasil dikirim! Jadwal dikunci selama 24 jam sambil menunggu persetujuan pemilik alat.`,
-      createdId: created.id,
-    });
+    setIsSubmitting(true);
+    try {
+      const created = await createRental({
+        item_id: selectedItem.id,
+        start_date: startDate,
+        end_date: endDate,
+        cod_time: codTime,
+        cod_location: codLocation,
+        purpose_note: purposeNote,
+      });
+      setPurposeNote("");
+      setFormFeedback({
+        type: "success",
+        message: `Pengajuan #${created.id} berhasil dikirim! Jadwal ditahan sampai ${formatDateTime(created.holdExpiresAt)} sambil menunggu persetujuan pemilik alat.`,
+        createdId: created.id,
+      });
+      myRentals.refresh();
+    } catch (err) {
+      const error = toApiError(err);
+      setFormFeedback({ type: "error", message: error.message });
+    } finally {
+      setIsSubmitting(false);
+      // Juga setelah gagal: jadwalnya mungkin baru saja diambil orang lain.
+      setScheduleKey((key) => key + 1);
+    }
   };
 
   return (
@@ -143,6 +161,7 @@ function RenterBookingContent() {
 
           {formFeedback && (
             <div
+              role={formFeedback.type === "error" ? "alert" : "status"}
               className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 text-xs font-medium ${
                 formFeedback.type === "error"
                   ? "border-accent/30 bg-accent-subtle text-accent-ink"
@@ -172,18 +191,19 @@ function RenterBookingContent() {
 
           <form onSubmit={handleCreateRequest} className="space-y-5">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="item" className="mb-1.5 block text-xs font-medium text-ink">
                 Pilih Alat
               </label>
               <select
+                id="item"
                 value={selectedItemId}
                 onChange={(e) => {
-                  setSelectedItemId(e.target.value);
+                  setSelectedItemId(Number(e.target.value));
                   setFormFeedback(null);
                 }}
                 className="w-full rounded-xl border border-hairline bg-surface-subtle px-4 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
               >
-                {BOOKABLE_ITEMS.map((item) => (
+                {RENTABLE_ITEMS.map((item) => (
                   <option key={item.id} value={item.id}>
                     [{item.sku}] {item.name} - {formatRupiah(item.pricePerDay)}/hari
                   </option>
@@ -198,23 +218,28 @@ function RenterBookingContent() {
                   <Calendar className="size-3.5 text-accent" />
                   <span>Tanggal yang Sudah Terisi:</span>
                 </span>
-                <Badge variant="neutral">November 2026</Badge>
               </div>
 
-              {selectedItem.bookedRanges.length === 0 ? (
+              {!currentSchedule ? (
+                <p className="text-xs text-ink-subtle">Memuat jadwal...</p>
+              ) : currentSchedule.error ? (
+                <p className="text-xs text-accent-ink">
+                  Jadwal tidak bisa dimuat. {currentSchedule.error}
+                </p>
+              ) : currentSchedule.slots.length === 0 ? (
                 <p className="inline-flex items-center gap-1.5 text-xs font-medium text-forest">
                   <CheckCircle2 className="size-3.5" />
-                  <span>Semua tanggal bulan ini masih kosong.</span>
+                  <span>Belum ada tanggal yang terisi.</span>
                 </p>
               ) : (
                 <ul className="space-y-1.5 text-xs text-ink-muted">
-                  {selectedItem.bookedRanges.map((r, idx) => (
-                    <li key={idx} className="flex flex-wrap items-center gap-2">
+                  {currentSchedule.slots.map((slot) => (
+                    <li key={slot.startDate} className="flex flex-wrap items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                       <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink">
-                        {r.start} s/d {r.end}
+                        {slot.startDate} s/d {slot.endDate}
                       </span>
-                      <span className="text-ink-subtle">- {r.reason}</span>
+                      <span className="text-ink-subtle">- {slotLabel(slot)}</span>
                     </li>
                   ))}
                 </ul>
@@ -223,10 +248,11 @@ function RenterBookingContent() {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-ink">
+                <label htmlFor="start-date" className="mb-1.5 block text-xs font-medium text-ink">
                   Tanggal Mulai Sewa
                 </label>
                 <Input
+                  id="start-date"
                   type="date"
                   value={startDate}
                   onChange={(e) => {
@@ -237,10 +263,11 @@ function RenterBookingContent() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-ink">
+                <label htmlFor="end-date" className="mb-1.5 block text-xs font-medium text-ink">
                   Tanggal Pengembalian
                 </label>
                 <Input
+                  id="end-date"
                   type="date"
                   value={endDate}
                   onChange={(e) => {
@@ -252,25 +279,26 @@ function RenterBookingContent() {
               </div>
             </div>
 
-            {conflictingRange && (
+            {conflictingSlot && (
               <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs font-medium text-accent-ink">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-accent" />
                 <span>
                   Tanggal bentrok dengan jadwal{" "}
                   <span className="font-mono font-semibold underline">
-                    {conflictingRange.start} s/d {conflictingRange.end}
+                    {conflictingSlot.startDate} s/d {conflictingSlot.endDate}
                   </span>{" "}
-                  ({conflictingRange.reason}). Silakan pilih tanggal lain.
+                  ({slotLabel(conflictingSlot)}). Silakan pilih tanggal lain.
                 </span>
               </div>
             )}
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="md:col-span-2">
-                <label className="mb-1.5 block text-xs font-medium text-ink">
+                <label htmlFor="cod-location" className="mb-1.5 block text-xs font-medium text-ink">
                   Lokasi Ketemuan COD di Kampus
                 </label>
                 <select
+                  id="cod-location"
                   value={codLocation}
                   onChange={(e) => setCodLocation(e.target.value)}
                   className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
@@ -283,10 +311,11 @@ function RenterBookingContent() {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-ink">
+                <label htmlFor="cod-time" className="mb-1.5 block text-xs font-medium text-ink">
                   Jam Ketemuan
                 </label>
                 <Input
+                  id="cod-time"
                   type="time"
                   value={codTime}
                   onChange={(e) => setCodTime(e.target.value)}
@@ -296,10 +325,11 @@ function RenterBookingContent() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="purpose" className="mb-1.5 block text-xs font-medium text-ink">
                 Keperluan Pemakaian
               </label>
               <textarea
+                id="purpose"
                 rows={3}
                 value={purposeNote}
                 onChange={(e) => setPurposeNote(e.target.value)}
@@ -311,10 +341,14 @@ function RenterBookingContent() {
             <Button
               type="submit"
               size="lg"
-              disabled={Boolean(conflictingRange) || totalDays <= 0}
+              disabled={isSubmitting || Boolean(conflictingSlot) || totalDays <= 0}
               className="w-full text-xs font-semibold"
             >
-              <Clock className="size-4" />
+              {isSubmitting ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Clock className="size-4" />
+              )}
               <span>Kirim Pengajuan &amp; Tahan Jadwal 24 Jam</span>
             </Button>
           </form>
@@ -387,89 +421,97 @@ function RenterBookingContent() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-3">
           <h2 className="text-lg font-bold text-ink">Pengajuan Sewa Saya</h2>
-          <Badge variant="neutral">{myRequests.length} Pesanan</Badge>
+          {!myRentals.isLoading && !myRentals.error && (
+            <Badge variant="neutral">{myRentals.total} Pesanan</Badge>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {myRequests.map((req) => (
-            <Card key={req.id} className="flex flex-col justify-between p-5">
-              <div>
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs font-bold text-ink">
-                    {req.id}
-                  </span>
-                  {req.status === "MENUNGGU_PERSETUJUAN" && (
-                    <Badge variant="hold" dot>
-                      Menunggu Pemilik ({req.holdExpiresIn})
-                    </Badge>
-                  )}
-                  {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
-                    <Badge variant="accent" dot>
-                      Disetujui - Batas Bayar {req.paymentExpiresIn}
-                    </Badge>
-                  )}
-                  {req.status === "SIAP_COD" && (
-                    <Badge variant="available" dot>
-                      Lunas - Siap COD
-                    </Badge>
-                  )}
-                  {req.status === "DITOLAK" && (
-                    <Badge variant="rented" dot>
-                      Ditolak Pemilik
-                    </Badge>
-                  )}
+        {myRentals.isLoading && <RentalLoading />}
+
+        {myRentals.error && (
+          <RentalError
+            error={myRentals.error}
+            redirect="/rentals/request"
+            onRetry={myRentals.refresh}
+          />
+        )}
+
+        {!myRentals.isLoading && !myRentals.error && myRentals.rentals.length === 0 && (
+          <RentalEmpty title="Belum ada pengajuan sewa">
+            Pengajuan yang Anda kirim akan muncul di sini.
+          </RentalEmpty>
+        )}
+
+        {!myRentals.error && (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {myRentals.rentals.map((rental) => (
+              <Card key={rental.id} className="flex flex-col justify-between p-5">
+                <div>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs font-bold text-ink">
+                      #{rental.id}
+                    </span>
+                    <RentalStatusBadge rental={rental} />
+                  </div>
+
+                  <h3 className="text-sm font-bold text-ink">{rental.itemName}</h3>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    Pemilik: <strong className="text-ink">{rental.ownerName}</strong> •{" "}
+                    <span className="font-mono">
+                      {rental.startDate} s/d {rental.endDate} ({rental.totalDays} hari)
+                    </span>
+                  </p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink-subtle">
+                    <MapPin className="size-3.5 text-accent" />
+                    <span>
+                      {rental.codLocation} ({formatDateTime(rental.codAt)})
+                    </span>
+                  </p>
+
+                  <RentalOutcome rental={rental} />
                 </div>
 
-                <h3 className="text-sm font-bold text-ink">{req.itemName}</h3>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Pemilik: <strong className="text-ink">{req.ownerName}</strong> •{" "}
-                  <span className="font-mono">
-                    {req.startDate} s/d {req.endDate} ({req.totalDays} hari)
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-surface-muted pt-3.5">
+                  <span className="font-mono text-xs font-bold text-ink">
+                    Total {formatRupiah(rental.rentalCost + rental.depositAmount)}
                   </span>
-                </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink-subtle">
-                  <MapPin className="size-3.5 text-accent" />
-                  <span>
-                    {req.codLocation} ({req.codTime})
-                  </span>
-                </p>
 
-                {req.rejectReason && (
-                  <p className="mt-2 rounded-lg border border-accent/25 bg-accent-subtle px-3 py-2 text-xs text-accent-ink">
-                    Alasan penolakan: {req.rejectReason}
-                  </p>
-                )}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-surface-muted pt-3.5">
-                <span className="font-mono text-xs font-bold text-ink">
-                  Total {formatRupiah(req.rentalCost + req.depositAmount)}
-                </span>
-
-                <div className="flex items-center gap-2">
-                  {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
-                    <Button href="/payments" variant="accent" size="xs">
-                      <span>Bayar Rekber</span>
+                  <div className="flex items-center gap-2">
+                    {rental.status === "DISETUJUI_MENUNGGU_BAYAR" && (
+                      <Button href="/payments" variant="accent" size="xs">
+                        <span>Bayar Rekber</span>
+                        <ArrowRight className="size-3" />
+                      </Button>
+                    )}
+                    <Button
+                      href={`/rentals/${rental.id}`}
+                      variant={rental.status === "SIAP_COD" ? "forest" : "outline"}
+                      size="xs"
+                    >
+                      <span>
+                        {rental.status === "SIAP_COD" ? "Kontak COD" : "Detail Pesanan"}
+                      </span>
                       <ArrowRight className="size-3" />
                     </Button>
-                  )}
-                  <Button
-                    href={`/rentals/${req.id}`}
-                    variant={req.status === "SIAP_COD" ? "forest" : "outline"}
-                    size="xs"
-                  >
-                    <span>
-                      {req.status === "SIAP_COD"
-                        ? "Kontak COD"
-                        : "Detail Pesanan"}
-                    </span>
-                    <ArrowRight className="size-3" />
-                  </Button>
+                  </div>
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {myRentals.hasMore && (
+          <div className="flex justify-center">
+            <Button
+              onClick={myRentals.loadMore}
+              disabled={myRentals.isLoadingMore}
+              variant="outline"
+              size="sm"
+            >
+              Muat Lebih Banyak
+            </Button>
+          </div>
+        )}
       </section>
     </main>
   );

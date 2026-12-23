@@ -32,6 +32,8 @@ import {
 import BrandLogo from "@/components/BrandLogo";
 import Button from "@/components/ui/button";
 import { useRentalSession } from "@/context/RentalSessionContext";
+import { getToken } from "@/lib/api";
+import { fetchRentals } from "@/lib/rentals";
 import { DUMMY_ITEMS, type CategorySlug } from "@/data/dummyItems";
 
 interface NavMenuItem {
@@ -364,7 +366,7 @@ function NavDropdown({
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { session, logout, requests } = useRentalSession();
+  const { session, logout } = useRentalSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
@@ -374,9 +376,23 @@ export default function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const pendingOwnerCount = requests.filter(
-    (r) => r.status === "MENUNGGU_PERSETUJUAN",
-  ).length;
+  const [pendingOwnerCount, setPendingOwnerCount] = useState(0);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    let isStale = false;
+
+    fetchRentals("OWNER", ["MENUNGGU_PERSETUJUAN"])
+      .then((result) => {
+        if (!isStale) setPendingOwnerCount(result.meta.total);
+      })
+      // Hanya angka di menu; galatnya sudah tampil di halaman permohonan.
+      .catch(() => {});
+
+    return () => {
+      isStale = true;
+    };
+  }, [pathname]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};

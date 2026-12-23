@@ -1,10 +1,5 @@
 import { Suspense } from "react";
-import { INITIAL_REQUESTS } from "@/data/dummyRequests";
 import RentalDetailClient from "./RentalDetailClient";
-
-export async function generateStaticParams() {
-  return INITIAL_REQUESTS.map((r) => ({ id: r.id }));
-}
 
 async function RentalDetailLoader({
   params,

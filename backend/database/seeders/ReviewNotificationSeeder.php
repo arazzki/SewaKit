@@ -23,15 +23,15 @@ class ReviewNotificationSeeder extends Seeder
         $owner = $this->user('Siti Aminah', DummyItemDirectory::OWNER_EMAIL);
 
         $today = CarbonImmutable::today(NotificationService::TIMEZONE);
-        $reviewed = $this->rental($renter, $owner, 1, 'ESP32 DevKit V1', $today->subDays(7), RentalStatus::SELESAI);
+        $reviewed = $this->rental($renter, $owner, 2, 'ESP32 DevKit V1', $today->subDays(7), RentalStatus::SELESAI);
         // Sengaja belum diulas supaya form ulasan bisa dicoba.
-        $this->rental($renter, $owner, 2, 'Kamera Mirrorless', $today->subDays(3), RentalStatus::SELESAI);
+        $this->rental($renter, $owner, 3, 'Kamera Mirrorless', $today->subDays(3), RentalStatus::SELESAI);
         // Bahan pengingat H-1 dan pemberitahuan terlambat.
-        $this->rental($renter, $owner, 3, 'Multimeter Digital', $today->addDay(), RentalStatus::DISEWA);
-        $this->rental($renter, $owner, 4, 'Proyektor Mini', $today->subDay(), RentalStatus::DISEWA);
+        $this->rental($renter, $owner, 6, 'Multimeter Digital', $today->addDay(), RentalStatus::DISEWA);
+        $this->rental($renter, $owner, 10, 'Proyektor Mini', $today->subDay(), RentalStatus::DISEWA);
 
         Review::firstOrCreate(['rental_id' => $reviewed->id, 'reviewer_id' => $renter->id], [
-            'item_id' => 1,
+            'item_id' => 2,
             'reviewee_id' => $owner->id,
             'reviewer_role' => Review::ROLE_PENYEWA,
             'rating' => 5,
@@ -40,7 +40,7 @@ class ReviewNotificationSeeder extends Seeder
             'replied_at' => now(),
         ]);
         Review::firstOrCreate(['rental_id' => $reviewed->id, 'reviewer_id' => $owner->id], [
-            'item_id' => 1,
+            'item_id' => 2,
             'reviewee_id' => $renter->id,
             'reviewer_role' => Review::ROLE_PEMILIK,
             'rating' => 4,

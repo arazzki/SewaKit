@@ -197,6 +197,28 @@ class RentalRequestTest extends TestCase
         $this->getJson('/api/rentals?role=admin')->assertUnprocessable();
     }
 
+    public function test_index_filters_by_status(): void
+    {
+        $waiting = Rental::factory()->create(['renter_id' => $this->renter->id]);
+        $paid = Rental::factory()->paid()->create(['renter_id' => $this->renter->id]);
+        Rental::factory()->create(['renter_id' => $this->renter->id, 'status' => RentalStatus::DITOLAK]);
+        $this->actingAs($this->renter);
+
+        $this->assertEqualsCanonicalizing(
+            [$waiting->id, $paid->id],
+            $this->getJson('/api/rentals?status[]=MENUNGGU_PERSETUJUAN&status[]=SIAP_COD')->assertOk()->json('data.*.id'),
+        );
+        $this->getJson('/api/rentals?status[]=NGAWUR')->assertJsonValidationErrors('status.0');
+    }
+
+    public function test_response_tells_the_viewer_their_role(): void
+    {
+        $rental = Rental::factory()->create();
+
+        $this->actingAs($rental->renter)->getJson("/api/rentals/{$rental->id}")->assertJsonPath('data.viewerRole', 'RENTER');
+        $this->actingAs($rental->owner)->getJson("/api/rentals/{$rental->id}")->assertJsonPath('data.viewerRole', 'OWNER');
+    }
+
     public function test_availability_is_public_and_anonymous(): void
     {
         Rental::factory()->create(['item_id' => 7, 'start_date' => '2027-01-10', 'end_date' => '2027-01-12']);

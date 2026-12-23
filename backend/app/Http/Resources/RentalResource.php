@@ -30,6 +30,7 @@ class RentalResource extends JsonResource
             'ownerName' => $this->owner->name,
             'renterId' => $this->renter_id,
             'renterName' => $this->renter->name,
+            'viewerRole' => $this->partyOf($request->user()),
             'startDate' => $this->start_date->toDateString(),
             'endDate' => $this->end_date->toDateString(),
             'totalDays' => $this->total_days,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Lock,
   Unlock,
@@ -7,17 +8,23 @@ import {
   MessageSquare,
   ArrowLeft,
   ArrowRight,
-  Zap,
   CreditCard,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Stepper, { type StepItem } from "@/components/ui/stepper";
-import { useRentalSession } from "@/context/RentalSessionContext";
-import type { RentalRequestStatus } from "@/data/dummyRequests";
+import { RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
+import RentalOutcome from "@/components/rentals/RentalOutcome";
+import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
+import { toApiError, type ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
+import {
+  fetchRental,
+  formatDateTime,
+  type Rental,
+  type RentalStatus,
+} from "@/lib/rentals";
 
 const ORDER_STEPS: readonly StepItem[] = [
   {
@@ -40,49 +47,109 @@ const ORDER_STEPS: readonly StepItem[] = [
   },
 ];
 
-function getStepIndex(status: RentalRequestStatus): number {
-  if (status === "MENUNGGU_PERSETUJUAN") return 0;
-  if (status === "DISETUJUI_MENUNGGU_BAYAR") return 1;
-  if (status === "SIAP_COD") return 2;
-  return 0;
+/** Status setelah barang diserahkan; ketiga tahap di atas sudah lewat. */
+const AFTER_COD: readonly RentalStatus[] = [
+  "DISEWA",
+  "MENUNGGU_KONFIRMASI_PENGEMBALIAN",
+  "SELESAI",
+  "SENGKETA",
+];
+
+function getStepIndex(rental: Rental): number {
+  if (AFTER_COD.includes(rental.status)) return ORDER_STEPS.length;
+  if (rental.paidAt) return 2;
+  return rental.paymentExpiresAt ? 1 : 0;
 }
 
-export default function RentalDetailClient({ id }: { id: string }) {
-  const { requests, markPaid } = useRentalSession();
-  const req = requests.find((r) => r.id === id);
+const isCancellable = (rental: Rental) =>
+  rental.status === "DISETUJUI_MENUNGGU_BAYAR" ||
+  rental.status === "SIAP_COD" ||
+  (rental.status === "MENUNGGU_PERSETUJUAN" && rental.viewerRole === "RENTER");
 
-  if (!req) {
+/** 0812..., +62812..., atau 62812... menjadi 62812... */
+const whatsAppNumber = (phone: string) =>
+  phone.replace(/\D/g, "").replace(/^(0|62)?/, "62");
+
+export default function RentalDetailClient({ id }: { id: string }) {
+  const [rental, setRental] = useState<Rental | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let isStale = false;
+
+    fetchRental(id)
+      .then((result) => {
+        if (isStale) return;
+        setRental(result);
+        setError(null);
+      })
+      .catch((e: unknown) => {
+        if (!isStale) setError(toApiError(e));
+      });
+
+    return () => {
+      isStale = true;
+    };
+  }, [id, reloadKey]);
+
+  if (error || !rental) {
+    const isMissing = error?.status === 404;
     return (
       <div className="flex min-h-screen flex-col">
         <PageHeader
           eyebrow="Detail Pesanan"
-          title="Pesanan Tidak Ditemukan"
-          description={` Kode pesanan ${id} tidak ditemukan pada sesi saat ini.`}
+          title={isMissing ? "Pesanan Tidak Ditemukan" : `Pesanan #${id}`}
+          description={
+            isMissing ? `Pesanan #${id} tidak ada atau bukan milik Anda.` : undefined
+          }
           actions={
             <Button href="/rentals/request" variant="outline" className="border-ink">
               ← Kembali ke Pengajuan
             </Button>
           }
         />
+        {!isMissing && (
+          <main className="page-container flex-1 py-8">
+            {error ? (
+              <RentalError
+                error={error}
+                redirect={`/rentals/${id}`}
+                onRetry={() => setReloadKey((key) => key + 1)}
+              />
+            ) : (
+              <RentalLoading />
+            )}
+          </main>
+        )}
       </div>
     );
   }
 
-  const isUnlocked = req.status === "SIAP_COD";
+  const isRenter = rental.viewerRole === "RENTER";
+  const isWaitingPayment = rental.status === "DISETUJUI_MENUNGGU_BAYAR";
+  const isStopped = rental.status === "DITOLAK" || rental.cancelledBy !== null;
+  const { contact } = rental;
+  const counterpart = contact && (isRenter ? contact.owner : contact.renter);
 
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Detail Pesanan"
-        title={req.itemName}
-        description={`Kode pesanan ${req.id} • Diajukan ${req.createdAt}`}
+        title={rental.itemName}
+        description={`Pesanan #${rental.id} • Diajukan ${formatDateTime(rental.createdAt)}`}
         actions={
           <>
-            <Button href="/rentals/request" variant="outline">
+            <Button href={isRenter ? "/rentals/request" : "/owner/requests"} variant="outline">
               <ArrowLeft className="size-3.5" />
-              <span>Pengajuan Saya</span>
+              <span>{isRenter ? "Pengajuan Saya" : "Permohonan Masuk"}</span>
             </Button>
-            {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
+            {isCancellable(rental) && (
+              <Button href={`/rentals/cancellation?rental=${rental.id}`} variant="outline">
+                Batalkan Pesanan
+              </Button>
+            )}
+            {isRenter && isWaitingPayment && (
               <Button href="/payments" variant="accent">
                 <CreditCard className="size-3.5" />
                 <span>Bayar Rekber</span>
@@ -95,8 +162,8 @@ export default function RentalDetailClient({ id }: { id: string }) {
       <main className="page-container flex-1 space-y-6 py-8 sm:py-10">
         <Stepper
           steps={ORDER_STEPS}
-          currentIndex={getStepIndex(req.status)}
-          status={req.status === "DITOLAK" ? "dispute" : "normal"}
+          currentIndex={getStepIndex(rental)}
+          status={isStopped || rental.status === "SENGKETA" ? "dispute" : "normal"}
           className="sm:grid-cols-3"
         />
 
@@ -105,81 +172,58 @@ export default function RentalDetailClient({ id }: { id: string }) {
           <Card className="p-6 space-y-5 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-muted pb-4">
               <span className="font-mono text-xs font-bold text-ink">
-                {req.id} • SKU {req.itemSku}
+                #{rental.id}
               </span>
-              {req.status === "MENUNGGU_PERSETUJUAN" && (
-                <Badge variant="hold" dot>
-                  Menunggu Pemilik ({req.holdExpiresIn})
-                </Badge>
-              )}
-              {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
-                <Badge variant="accent" dot>
-                  Menunggu Pembayaran ({req.paymentExpiresIn})
-                </Badge>
-              )}
-              {req.status === "SIAP_COD" && (
-                <Badge variant="available" dot>
-                  Lunas - Siap COD
-                </Badge>
-              )}
-              {req.status === "DITOLAK" && (
-                <Badge variant="danger" dot>
-                  Ditolak Pemilik
-                </Badge>
-              )}
+              <RentalStatusBadge rental={rental} />
             </div>
 
             <dl className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
               <div>
                 <dt className="text-ink-subtle">Jadwal Sewa</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink">
-                  {req.startDate} s/d {req.endDate} ({req.totalDays} hari)
+                  {rental.startDate} s/d {rental.endDate} ({rental.totalDays} hari)
                 </dd>
               </div>
               <div>
                 <dt className="text-ink-subtle">Titik &amp; Jam COD</dt>
                 <dd className="mt-0.5 font-semibold text-ink">
-                  {req.codLocation} ({req.codTime})
+                  {rental.codLocation} ({formatDateTime(rental.codAt)})
                 </dd>
               </div>
               <div>
                 <dt className="text-ink-subtle">Biaya Sewa</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink">
-                  {formatRupiah(req.rentalCost)}
+                  {formatRupiah(rental.rentalCost)}
                 </dd>
               </div>
               <div>
                 <dt className="text-ink-subtle">Deposit Jaminan (Kembali 100%)</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink">
-                  {formatRupiah(req.depositAmount)}
+                  {formatRupiah(rental.depositAmount)}
                 </dd>
               </div>
             </dl>
 
             <div className="rounded-xl border border-surface-muted bg-surface-subtle p-3.5 text-xs text-ink-muted">
               <strong className="text-ink">Catatan keperluan:</strong>{" "}
-              &ldquo;{req.purposeNote}&rdquo;
+              &ldquo;{rental.purposeNote}&rdquo;
             </div>
 
-            {req.status === "DISETUJUI_MENUNGGU_BAYAR" && (
+            <RentalOutcome rental={rental} />
+
+            {isWaitingPayment && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs text-warning-ink">
                 <span>
-                  Jadwal disetujui. Lunasi rekber untuk membuka kontak WhatsApp COD.
+                  {isRenter
+                    ? "Jadwal disetujui. Lunasi rekber untuk membuka kontak COD."
+                    : "Menunggu pembayaran penyewa. Kontak COD terbuka setelah lunas."}
                 </span>
-                <div className="flex flex-wrap gap-2">
+                {isRenter && (
                   <Button href="/payments" variant="accent" size="xs">
                     <span>Halaman Pembayaran</span>
                     <ArrowRight className="size-3" />
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    onClick={() => markPaid(req.id)}
-                  >
-                    <Zap className="size-3" />
-                    <span>Simulasi Lunas</span>
-                  </Button>
-                </div>
+                )}
               </div>
             )}
           </Card>
@@ -187,21 +231,21 @@ export default function RentalDetailClient({ id }: { id: string }) {
           {/* Panel Kontak WhatsApp & COD */}
           <Card
             className={`p-6 space-y-4 lg:col-span-5 ${
-              isUnlocked ? "border-forest/35" : ""
+              contact ? "border-forest/35" : ""
             }`}
           >
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-ink">
-                Kontak WhatsApp &amp; COD
+                Kontak &amp; Titik COD
               </h2>
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  isUnlocked
+                  contact
                     ? "bg-forest-subtle text-forest"
                     : "bg-surface-muted text-ink-muted"
                 }`}
               >
-                {isUnlocked ? (
+                {contact ? (
                   <>
                     <Unlock className="size-3" />
                     <span>Terbuka</span>
@@ -218,67 +262,62 @@ export default function RentalDetailClient({ id }: { id: string }) {
             <div className="rounded-xl border border-surface-muted bg-surface-subtle p-3.5 text-xs">
               <div className="flex items-center gap-1.5 text-ink">
                 <MapPin className="size-3.5 shrink-0 text-accent" />
-                <strong>{req.codLocation}</strong>
+                <strong>{rental.codLocation}</strong>
               </div>
               <p className="mt-1 font-mono text-ink-muted">
-                {req.startDate} • Pukul {req.codTime}
+                {formatDateTime(rental.codAt)}
               </p>
             </div>
 
-            {isUnlocked ? (
+            {contact && counterpart ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2 lg:grid-cols-1">
-                  <div className="rounded-xl border border-forest/20 bg-forest-subtle/50 p-3.5">
-                    <span className="block text-xs text-ink-muted">
-                      Pemilik Alat
-                    </span>
-                    <strong className="mt-0.5 block text-ink">
-                      {req.ownerName}
-                    </strong>
-                    <span className="block font-mono text-xs text-ink-muted">
-                      NIM {req.ownerNim}
-                    </span>
-                    <span className="mt-1 block font-mono font-bold text-forest">
-                      {req.ownerPhone}
-                    </span>
-                  </div>
-
-                  <div className="rounded-xl border border-forest/20 bg-forest-subtle/50 p-3.5">
-                    <span className="block text-xs text-ink-muted">Penyewa</span>
-                    <strong className="mt-0.5 block text-ink">
-                      {req.renterName}
-                    </strong>
-                    <span className="block font-mono text-xs text-ink-muted">
-                      NIM {req.renterNim}
-                    </span>
-                    <span className="mt-1 block font-mono font-bold text-forest">
-                      {req.renterPhone}
-                    </span>
-                  </div>
+                  {[
+                    { label: "Pemilik Alat", person: contact.owner },
+                    { label: "Penyewa", person: contact.renter },
+                  ].map(({ label, person }) => (
+                    <div
+                      key={label}
+                      className="rounded-xl border border-forest/20 bg-forest-subtle/50 p-3.5"
+                    >
+                      <span className="block text-xs text-ink-muted">{label}</span>
+                      <strong className="mt-0.5 block text-ink">{person.name}</strong>
+                      <span className="block break-all text-xs text-ink-muted">{person.email}</span>
+                      <span className="mt-1 block font-mono font-bold text-forest">
+                        {person.phone ?? "Nomor belum diisi"}
+                      </span>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="flex flex-col gap-2 pt-1">
                   <a
-                    href={`https://wa.me/62${req.ownerPhone.replace(/[^0-9]/g, "").replace(/^0/, "")}`}
+                    href={
+                      counterpart.phone
+                        ? `https://wa.me/${whatsAppNumber(counterpart.phone)}`
+                        : `mailto:${counterpart.email}`
+                    }
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-forest px-4 text-xs font-semibold text-white transition hover:bg-forest-hover"
                   >
                     <MessageSquare className="size-3.5" />
-                    <span>Hubungi via WhatsApp</span>
+                    <span>
+                      Hubungi {counterpart.name} via {counterpart.phone ? "WhatsApp" : "Email"}
+                    </span>
                   </a>
-                  <Button
-                    href="/handover"
-                    variant="outline"
-                    className="w-full border-ink"
-                  >
-                    <span>Lanjut ke Checklist Serah Terima COD →</span>
-                  </Button>
+                  {rental.status === "SIAP_COD" && (
+                    <Button href="/handover" variant="outline" className="w-full border-ink">
+                      <span>Lanjut ke Checklist Serah Terima COD →</span>
+                    </Button>
+                  )}
                 </div>
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-hairline bg-canvas/60 p-5 text-center text-xs leading-relaxed text-ink-muted">
-                Nomor WhatsApp pemilik terbuka otomatis setelah pembayaran rekber lunas.
+                {isStopped
+                  ? "Pesanan sudah berakhir, jadi kontak COD tidak ditampilkan."
+                  : "Kontak kedua pihak terbuka otomatis setelah pembayaran rekber lunas."}
               </div>
             )}
           </Card>

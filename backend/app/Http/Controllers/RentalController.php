@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RentalStatus;
 use App\Http\Requests\StoreRentalRequest;
 use App\Http\Resources\RentalResource;
 use App\Models\Rental;
 use App\Services\RentalBookingService;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,12 +23,17 @@ class RentalController extends Controller
     /** Sewa milik pengguna, sebagai penyewa (default) atau pemilik. */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $filters = $request->validate(['role' => ['nullable', Rule::in(['renter', 'owner'])]]);
+        $filters = $request->validate([
+            'role' => ['nullable', Rule::in(['renter', 'owner'])],
+            'status' => ['nullable', 'array'],
+            'status.*' => [Rule::enum(RentalStatus::class)],
+        ]);
         $column = ($filters['role'] ?? 'renter') === 'owner' ? 'owner_id' : 'renter_id';
 
         return RentalResource::collection(
             Rental::with(['owner', 'renter'])
                 ->where($column, $request->user()->id)
+                ->when($filters['status'] ?? null, fn (Builder $query, array $statuses) => $query->whereIn('status', $statuses))
                 ->latest()
                 ->latest('id')
                 ->paginate(15)
