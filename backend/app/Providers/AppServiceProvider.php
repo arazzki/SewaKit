@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\ItemDirectory;
+use App\Services\DummyItemDirectory;
+use App\Services\EmptyItemDirectory;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +14,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // SEMENTARA (fitur 7): ganti dengan implementasi yang membaca tabel barang (fitur 3).
+        $this->app->bind(ItemDirectory::class, $this->app->environment('local')
+            ? DummyItemDirectory::class
+            : EmptyItemDirectory::class);
     }
 
     /**
