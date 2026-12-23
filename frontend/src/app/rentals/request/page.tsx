@@ -429,6 +429,10 @@ function BookingForm({
 
 function RenterBookingContent() {
   const requestedSlug = useSearchParams().get("item");
+  // Barang yang dipilih tamu ikut dibawa supaya tidak hilang setelah masuk.
+  const loginRedirect = requestedSlug
+    ? `/rentals/request?item=${encodeURIComponent(requestedSlug)}`
+    : "/rentals/request";
   const [items, setItems] = useState<RentableItem[] | null>(null);
   const [itemsError, setItemsError] = useState<ApiError | null>(null);
   const [itemsKey, setItemsKey] = useState(0);
@@ -458,7 +462,7 @@ function RenterBookingContent() {
       {itemsError ? (
         <RentalError
           error={itemsError}
-          redirect="/rentals/request"
+          redirect={loginRedirect}
           onRetry={() => setItemsKey((key) => key + 1)}
         />
       ) : !items ? (
@@ -490,7 +494,7 @@ function RenterBookingContent() {
         {myRentals.error && (
           <RentalError
             error={myRentals.error}
-            redirect="/rentals/request"
+            redirect={loginRedirect}
             onRetry={myRentals.refresh}
           />
         )}

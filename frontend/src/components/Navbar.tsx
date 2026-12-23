@@ -392,7 +392,7 @@ export default function Navbar() {
     return () => {
       isStale = true;
     };
-  }, [pathname]);
+  }, [pathname, session.id]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};

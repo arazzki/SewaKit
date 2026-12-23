@@ -144,7 +144,11 @@ function CancellationContent() {
 
       {isLoading && <RentalLoading />}
       {!isLoading && error && (
-        <RentalError error={error} redirect="/rentals/cancellation" onRetry={refresh} />
+        <RentalError
+          error={error}
+          redirect={requestedId ? `/rentals/cancellation?rental=${requestedId}` : "/rentals/cancellation"}
+          onRetry={refresh}
+        />
       )}
 
       {!isLoading && !error && (
