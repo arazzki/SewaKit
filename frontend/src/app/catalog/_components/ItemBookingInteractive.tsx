@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -10,27 +10,86 @@ import {
   CreditCard,
   Minus,
   Plus,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-import type { BookedSlot, CatalogItem } from "@/data/dummyItems";
+import {
+  getItemAvailability,
+  offlineAvailability,
+  toMonthKey,
+  type AvailabilityDay,
+  type CatalogListItem,
+} from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
 
 const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-// Nov 2026 starts on Sunday (1 Nov 2026 is Sunday!)
-const TOTAL_DAYS_NOV = 30;
+const MONTH_NAMES = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+/** Berapa bulan ke depan yang bisa dilihat di kalender. */
+const MONTHS_AHEAD = 5;
 
-export function AvailabilityCalendar({
-  bookedSlots,
-}: {
-  bookedSlots: BookedSlot[];
-}) {
-  const [selectedDay, setSelectedDay] = useState<number>(12);
+function shiftMonth(month: string, delta: number): string {
+  const [year, monthIndex] = month.split("-").map(Number);
+  return toMonthKey(new Date(year, monthIndex - 1 + delta, 1));
+}
 
-  const slotMap = new Map<number, BookedSlot>();
-  for (const s of bookedSlots) {
-    slotMap.set(s.day, s);
-  }
+function monthLabel(month: string): string {
+  const [year, monthIndex] = month.split("-").map(Number);
+  return `${MONTH_NAMES[monthIndex - 1]} ${year}`;
+}
 
-  const selectedSlot = slotMap.get(selectedDay);
+type CalendarState = {
+  month: string;
+  days: AvailabilityDay[];
+  source: "api" | "offline";
+};
+
+/**
+ * Kalender ketersediaan per bulan dari GET /api/catalog/items/{id}/availability.
+ * Kalau backend tidak bisa dihubungi, jadwal contoh dari dummyItems yang dipakai.
+ */
+export function AvailabilityCalendar({ itemId }: { itemId: string }) {
+  // Tanggal hari ini baru diketahui di browser, jadi bulan awal diisi setelah komponen tampil.
+  const [currentMonth, setCurrentMonth] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
+  const [calendar, setCalendar] = useState<CalendarState | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  useEffect(() => {
+    const thisMonth = toMonthKey(new Date());
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tanggal hanya tersedia di browser
+    setCurrentMonth(thisMonth);
+    setMonth(thisMonth);
+  }, []);
+
+  useEffect(() => {
+    if (!month) return;
+    let cancelled = false;
+    getItemAvailability(itemId, month)
+      .then((days) => {
+        if (!cancelled) setCalendar({ month, days, source: "api" });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCalendar({ month, days: offlineAvailability(itemId, month, new Date()), source: "offline" });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [itemId, month]);
+
+  const isLoading = !calendar || calendar.month !== month;
+  const days = calendar?.days ?? [];
+  const firstDate = days[0]?.date;
+  const leadingBlanks = firstDate ? new Date(`${firstDate}T00:00:00`).getDay() : 0;
+  const selectedDay = days.find((d) => d.date === selectedDate) ?? null;
+
+  const canGoBack = !!month && !!currentMonth && month > currentMonth;
+  const canGoForward =
+    !!month && !!currentMonth && month < shiftMonth(currentMonth, MONTHS_AHEAD);
 
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-5">
@@ -38,8 +97,28 @@ export function AvailabilityCalendar({
         <div className="flex items-center gap-2">
           <Calendar className="size-4 text-accent" />
           <h2 className="text-sm font-bold text-ink">
-            Kalender Ketersediaan - November 2026
+            Kalender Ketersediaan{month ? ` - ${monthLabel(month)}` : ""}
           </h2>
+          <div className="ml-1 flex items-center gap-1">
+            <button
+              type="button"
+              aria-label="Bulan sebelumnya"
+              disabled={!canGoBack}
+              onClick={() => month && setMonth(shiftMonth(month, -1))}
+              className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-hairline text-ink transition hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Bulan berikutnya"
+              disabled={!canGoForward}
+              onClick={() => month && setMonth(shiftMonth(month, 1))}
+              className="flex size-7 cursor-pointer items-center justify-center rounded-lg border border-hairline text-ink transition hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronRight className="size-3.5" />
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
@@ -68,65 +147,86 @@ export function AvailabilityCalendar({
       </div>
 
       {/* Days Matrix */}
-      <div className="grid grid-cols-7 gap-1.5">
-        {Array.from({ length: TOTAL_DAYS_NOV }, (_, idx) => {
-          const day = idx + 1;
-          const slot = slotMap.get(day);
-          const isPast = day < 8; // DEMO_TODAY = 8 Nov 2026
-          const isSelected = selectedDay === day;
+      {isLoading && days.length === 0 ? (
+        <div className="h-64 animate-pulse rounded-xl bg-surface-subtle" />
+      ) : (
+        <div
+          className={`grid grid-cols-7 gap-1.5 transition-opacity ${isLoading ? "opacity-50" : ""}`}
+        >
+          {Array.from({ length: leadingBlanks }, (_, idx) => (
+            <div key={`blank-${idx}`} aria-hidden />
+          ))}
+          {days.map((day) => {
+            const isPast = day.status === "past";
+            const isSelected = selectedDate === day.date;
 
-          let toneClass =
-            "border-hairline bg-surface text-ink hover:border-ink";
-          if (isPast) {
-            toneClass =
-              "border-surface-muted bg-canvas/60 text-ink-inverse-subtle cursor-default";
-          } else if (slot?.status === "booked") {
-            toneClass =
-              "border-hairline bg-surface-muted text-ink-subtle line-through";
-          } else if (slot?.status === "hold") {
-            toneClass = "border-warning-border bg-warning-subtle text-warning-ink";
-          } else {
-            toneClass =
+            let toneClass =
               "border-forest/20 bg-forest-subtle/60 text-forest hover:border-forest";
-          }
+            if (isPast) {
+              toneClass =
+                "border-surface-muted bg-canvas/60 text-ink-inverse-subtle cursor-default";
+            } else if (day.status === "booked") {
+              toneClass =
+                "border-hairline bg-surface-muted text-ink-subtle line-through";
+            } else if (day.status === "hold") {
+              toneClass = "border-warning-border bg-warning-subtle text-warning-ink";
+            }
 
-          if (isSelected && !isPast) {
-            toneClass += " ring-2 ring-ink font-bold";
-          }
+            if (isSelected && !isPast) {
+              toneClass += " ring-2 ring-ink font-bold";
+            }
 
-          return (
-            <button
-              key={day}
-              type="button"
-              disabled={isPast}
-              onClick={() => setSelectedDay(day)}
-              className={`flex h-10 flex-col items-center justify-center rounded-lg border font-mono text-xs transition ${toneClass}`}
-            >
-              <span>{day.toString().padStart(2, "0")}</span>
-            </button>
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={day.date}
+                type="button"
+                disabled={isPast}
+                onClick={() => setSelectedDate(day.date)}
+                className={`flex h-10 flex-col items-center justify-center rounded-lg border font-mono text-xs transition ${toneClass}`}
+              >
+                <span>{String(day.day).padStart(2, "0")}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <div className="mt-4 flex items-center justify-between rounded-xl border border-surface-muted bg-surface-subtle px-3.5 py-2.5 text-xs">
-        <span className="font-mono text-ink-muted">
-          Tanggal dipilih: <strong className="text-ink">{selectedDay} Nov 2026</strong>
-        </span>
-        {selectedSlot ? (
-          <span className="font-mono font-semibold text-accent">
-            Status: {selectedSlot.note} (Tidak Tersedia)
-          </span>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-surface-muted bg-surface-subtle px-3.5 py-2.5 text-xs">
+        {selectedDay && month ? (
+          <>
+            <span className="font-mono text-ink-muted">
+              Tanggal dipilih:{" "}
+              <strong className="text-ink">
+                {selectedDay.day} {monthLabel(month)}
+              </strong>
+            </span>
+            {selectedDay.status === "available" ? (
+              <span className="font-mono font-semibold text-forest">
+                Status: Siap Dibooking (Hold 24J Tersedia)
+              </span>
+            ) : (
+              <span className="font-mono font-semibold text-accent">
+                Status: {selectedDay.note ?? (selectedDay.status === "hold" ? "Hold 24 Jam" : "Disewa")} (Tidak Tersedia)
+              </span>
+            )}
+          </>
         ) : (
-          <span className="font-mono font-semibold text-forest">
-            Status: Siap Dibooking (Hold 24J Tersedia)
+          <span className="font-mono text-ink-muted">
+            Pilih tanggal untuk melihat statusnya.
           </span>
         )}
       </div>
+
+      {calendar?.source === "offline" && (
+        <p className="mt-2 text-xs text-ink-subtle">
+          Server tidak bisa dihubungi, jadwal yang tampil adalah data contoh.
+        </p>
+      )}
     </div>
   );
 }
 
-export function StickyEscrowCheckoutCard({ item }: { item: CatalogItem }) {
+export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
   const [days, setDays] = useState<number>(2);
   const serviceFee = 2500;
   const rentalSubtotal = item.pricePerDay * days;

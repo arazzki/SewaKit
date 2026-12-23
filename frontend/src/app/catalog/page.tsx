@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { DUMMY_ITEMS } from "@/data/dummyItems";
 import CatalogView from "./_components/CatalogView";
 import PageHeader from "@/components/PageHeader";
 
@@ -46,7 +45,7 @@ export default function CatalogPage() {
 
       <main className="page-container flex-1 py-8 sm:py-10">
         <Suspense fallback={<CatalogSkeleton />}>
-          <CatalogView items={DUMMY_ITEMS} />
+          <CatalogView />
         </Suspense>
       </main>
     </div>
