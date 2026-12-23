@@ -9,6 +9,7 @@ import {
   KeyRound,
   ArrowRight,
   Lock,
+  AlertCircle,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import Button from '@/components/ui/button';
@@ -27,24 +28,44 @@ function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectParam = searchParams.get('redirect');
-  const { loginAsStudent, loginAsModerator } = useRentalSession();
+  const { loginWithApi, logout } = useRentalSession();
 
   const [roleTab, setRoleTab] = useState<'mahasiswa' | 'admin'>('mahasiswa');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [adminUsername, setAdminUsername] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [adminOtp, setAdminOtp] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const studentDestination = sanitizeRedirect(redirectParam, '/catalog');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (roleTab === 'mahasiswa') {
-      loginAsStudent(email);
+    setError(null);
+    setLoading(true);
+
+    try {
+      const identifier = (roleTab === 'mahasiswa' ? email : adminEmail).trim();
+      const user = await loginWithApi(identifier, password);
+
+      if (roleTab === 'admin') {
+        if (user.role !== 'moderator') {
+          await logout();
+          setError('Akun ini tidak memiliki akses moderator.');
+          return;
+        }
+        router.push('/admin/dashboard');
+        return;
+      }
+
       router.push(studentDestination);
-    } else {
-      loginAsModerator(adminUsername);
-      router.push('/admin/dashboard');
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Email/NIM atau kata sandi salah.',
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -63,7 +84,10 @@ function LoginFormContent() {
       <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-hairline bg-canvas p-1 text-xs font-medium">
         <button
           type="button"
-          onClick={() => setRoleTab('mahasiswa')}
+          onClick={() => {
+            setRoleTab('mahasiswa');
+            setError(null);
+          }}
           className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition ${
             roleTab === 'mahasiswa'
               ? 'bg-ink text-canvas font-semibold'
@@ -75,7 +99,10 @@ function LoginFormContent() {
         </button>
         <button
           type="button"
-          onClick={() => setRoleTab('admin')}
+          onClick={() => {
+            setRoleTab('admin');
+            setError(null);
+          }}
           className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition ${
             roleTab === 'admin'
               ? 'bg-ink text-canvas font-semibold'
@@ -86,6 +113,13 @@ function LoginFormContent() {
           <span>Moderator</span>
         </button>
       </div>
+
+      {error && (
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {roleTab === 'mahasiswa' ? (
@@ -105,14 +139,14 @@ function LoginFormContent() {
         ) : (
           <div>
             <label className="mb-1.5 block text-xs font-medium text-ink">
-              Username Moderator
+              Email Moderator
             </label>
             <Input
-              type="text"
+              type="email"
               required
-              placeholder="admin.sewakit"
-              value={adminUsername}
-              onChange={(e) => setAdminUsername(e.target.value)}
+              placeholder="admin.sewakit@telkomuniversity.ac.id"
+              value={adminEmail}
+              onChange={(e) => setAdminEmail(e.target.value)}
               className="bg-surface-subtle font-mono focus:bg-surface"
             />
           </div>
@@ -136,11 +170,10 @@ function LoginFormContent() {
         {roleTab === 'admin' && (
           <div>
             <label className="mb-1.5 block text-xs font-medium text-ink">
-              Kode OTP (6 Digit)
+              Kode OTP (Opsional sementara)
             </label>
             <Input
               type="text"
-              required
               maxLength={6}
               placeholder="849201"
               value={adminOtp}
@@ -151,44 +184,22 @@ function LoginFormContent() {
           </div>
         )}
 
-        <Button type="submit" size="lg" className="w-full text-xs font-semibold">
-          <span>{roleTab === 'mahasiswa' ? 'Masuk' : 'Verifikasi & Masuk'}</span>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={loading}
+          className="w-full text-xs font-semibold"
+        >
+          <span>
+            {loading
+              ? 'Memproses...'
+              : roleTab === 'mahasiswa'
+                ? 'Masuk'
+                : 'Verifikasi & Masuk'}
+          </span>
           <ArrowRight className="size-3.5" />
         </Button>
       </form>
-
-      {/* Demo Quick Login (selama backend belum terhubung) */}
-      <div className="mt-5 rounded-xl border border-hairline bg-surface-subtle p-3.5">
-        <p className="text-xs font-medium text-ink-muted">
-          Simulasi cepat tanpa isi form:
-        </p>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          <Button
-            variant="outline"
-            size="xs"
-            className="text-xs"
-            onClick={() => {
-              loginAsStudent();
-              router.push(
-                sanitizeRedirect(redirectParam, '/rentals/request'),
-              );
-            }}
-          >
-            Akun Mahasiswa
-          </Button>
-          <Button
-            variant="outline"
-            size="xs"
-            className="text-xs"
-            onClick={() => {
-              loginAsModerator();
-              router.push('/admin/dashboard');
-            }}
-          >
-            Akun Moderator
-          </Button>
-        </div>
-      </div>
 
       <div className="mt-5 flex items-center justify-between border-t border-surface-muted pt-4 text-xs text-ink-muted">
         <span>Belum punya akun?</span>
