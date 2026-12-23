@@ -10,9 +10,7 @@ use App\Models\User;
 use App\Services\NotificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /**
  * Data contoh Fitur 6, sama dengan frontend/src/data/dummyHandovers.ts.
@@ -114,7 +112,8 @@ class HandoverSeeder extends Seeder
         return User::firstOrCreate(['email' => $email], [
             'name' => $name,
             'nim' => User::where('nim', $nim)->exists() ? null : $nim,
-            'password' => Hash::make(Str::random(32)),
+            // Sama dengan ReviewNotificationSeeder, supaya akunnya bisa dipakai masuk apa pun urutan seedernya.
+            'password' => 'password',
         ]);
     }
 

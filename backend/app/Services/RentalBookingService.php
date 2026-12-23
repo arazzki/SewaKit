@@ -26,6 +26,7 @@ class RentalBookingService
     public function __construct(
         private readonly RentalTransition $transition,
         private readonly RentalItemSchedule $schedule,
+        private readonly HandoverService $handovers,
     ) {}
 
     /** Tanggal memakai format Y-m-d. */
@@ -119,6 +120,8 @@ class RentalBookingService
                     throw new RentalConflictException('Batas waktu pembayaran sudah lewat.');
                 }
 
+                $this->openHandover($rental);
+
                 return ['status' => RentalStatus::SIAP_COD, 'paid_at' => now()];
             }));
         } catch (RentalConflictException $e) {
@@ -127,6 +130,24 @@ class RentalBookingService
 
             return $rental->paid_at !== null ? $rental : throw $e;
         }
+    }
+
+    /** Dipanggil di dalam transaksi pelunasan: sewa lunas selalu punya serah terima (fitur 6). */
+    private function openHandover(Rental $rental): void
+    {
+        $this->handovers->open(
+            rentalId: $rental->id,
+            owner: $rental->owner,
+            renter: $rental->renter,
+            itemName: $rental->item_name,
+            startDate: $rental->start_date->toImmutable(),
+            endDate: $rental->end_date->toImmutable(),
+            codLocation: $rental->cod_location,
+            depositAmount: $rental->deposit_amount,
+            // Barangnya mungkin sudah dihapus pemilik; riwayat sewa tidak ikut hilang.
+            itemId: Item::whereKey($rental->item_id)->value('id'),
+            codTime: $rental->cod_at->setTimezone(NotificationService::TIMEZONE)->format('H:i').' WIB',
+        );
     }
 
     /**
