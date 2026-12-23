@@ -9,6 +9,7 @@ use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 /** Fitur 8: pembatalan dan no-show. */
 class RentalCancellationService
@@ -96,5 +97,38 @@ class RentalCancellationService
 
             throw $e;
         }
+    }
+
+    /** Batalkan semua sewa yang batas waktunya lewat. Mengembalikan jumlah yang dibatalkan. */
+    public function cancelExpired(): int
+    {
+        return $this->expire(RentalStatus::MENUNGGU_PERSETUJUAN, 'hold_expires_at', 'Pemilik tidak merespons dalam 24 jam.')
+            + $this->expire(RentalStatus::DISETUJUI_MENUNGGU_BAYAR, 'payment_expires_at', 'Batas waktu pembayaran terlewati.');
+    }
+
+    private function expire(RentalStatus $status, string $deadline, string $reason): int
+    {
+        $cancelled = 0;
+
+        foreach (Rental::where('status', $status)->where($deadline, '<=', now())->pluck('id') as $id) {
+            try {
+                $this->transition->apply($id, [$status], fn (): array => [
+                    'status' => RentalStatus::BATAL_OTOMATIS_SISTEM,
+                    'cancelled_by' => Rental::SYSTEM,
+                    'cancel_reason' => $reason,
+                    'cancelled_at' => now(),
+                    'refund_amount' => 0,
+                    'owner_compensation' => 0,
+                ]);
+                $cancelled++;
+            } catch (RentalConflictException) {
+                // Baru saja dibayar, ditanggapi, atau dibatalkan pengguna.
+            } catch (Throwable $e) {
+                // Satu sewa bermasalah tidak boleh menahan yang lain.
+                report($e);
+            }
+        }
+
+        return $cancelled;
     }
 }
