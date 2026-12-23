@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\RentalStatus;
+use App\Events\RentalStatusChanged;
+use App\Exceptions\RentalConflictException;
+use App\Models\Rental;
+use Closure;
+use Illuminate\Support\Facades\DB;
+
+/** Satu-satunya jalan untuk mengubah status sewa. */
+class RentalTransition
+{
+    /**
+     * @param  list<RentalStatus>  $allowedFrom
+     * @param  Closure(Rental): array<string, mixed>  $changes  Menerima baris yang sudah terkunci. Lempar
+     *                                                          RentalConflictException untuk membatalkan.
+     */
+    public function apply(int $rentalId, array $allowedFrom, Closure $changes): Rental
+    {
+        return DB::transaction(function () use ($rentalId, $allowedFrom, $changes): Rental {
+            $rental = Rental::lockForUpdate()->findOrFail($rentalId);
+            $from = $rental->status;
+
+            if (! in_array($from, $allowedFrom, true)) {
+                throw new RentalConflictException('Status sewa sudah berubah. Muat ulang halaman.');
+            }
+
+            $rental->update($changes($rental));
+            RentalStatusChanged::dispatch($rental, $from);
+
+            return $rental;
+        });
+    }
+}

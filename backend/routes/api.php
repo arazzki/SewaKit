@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RentalController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,7 +28,15 @@ Route::get('/health', function () {
 // Route::prefix('catalog')->group(function () { ... });
 
 // Fitur 7 & 8 (Ariq): Pengajuan Sewa, Persetujuan, Pembatalan & No-Show
-// Route::prefix('rentals')->group(function () { ... });
+Route::prefix('rentals')->group(function () {
+    Route::get('/availability', [RentalController::class, 'availability']);
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/', [RentalController::class, 'index']);
+        Route::post('/', [RentalController::class, 'store']);
+        Route::get('/{rental}', [RentalController::class, 'show'])->whereNumber('rental');
+    });
+});
 
 // Fitur 9 & 10 (Fiqri): Pembayaran Xendit, Deposit, Denda & Sengketa
 // Route::prefix('payments')->group(function () { ... });

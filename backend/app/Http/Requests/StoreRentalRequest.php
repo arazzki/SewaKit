@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Contracts\ItemDirectory;
+use App\Data\ItemInfo;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+
+class StoreRentalRequest extends FormRequest
+{
+    /** Tanggal dan jam dari klien selalu waktu kampus. */
+    public const TIMEZONE = 'Asia/Jakarta';
+
+    private ?ItemInfo $item = null;
+
+    public function rules(): array
+    {
+        $today = CarbonImmutable::today(self::TIMEZONE)->toDateString();
+
+        return [
+            'item_id' => ['required', 'integer', 'min:1'],
+            'start_date' => ['required', 'date_format:Y-m-d', "after_or_equal:{$today}"],
+            'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
+            'cod_time' => ['required', 'date_format:H:i'],
+            'cod_location' => ['required', 'string', 'max:255'],
+            'purpose_note' => ['required', 'string', 'max:1000'],
+        ];
+    }
+
+    /** @return list<callable> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $this->item = app(ItemDirectory::class)->find($this->integer('item_id'));
+
+            if ($this->item === null) {
+                $validator->errors()->add('item_id', 'Barang tidak ditemukan.');
+            } elseif ($this->item->ownerId === $this->user()->id) {
+                $validator->errors()->add('item_id', 'Anda tidak bisa menyewa barang sendiri.');
+            }
+
+            if ($this->codAt()->isPast()) {
+                $validator->errors()->add('cod_time', 'Waktu COD sudah lewat.');
+            }
+        }];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'item_id.required' => 'Pilih barang terlebih dahulu.',
+            'start_date.required' => 'Tanggal mulai wajib diisi.',
+            'start_date.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
+            'end_date.required' => 'Tanggal pengembalian wajib diisi.',
+            'end_date.after_or_equal' => 'Tanggal pengembalian harus sama atau setelah tanggal mulai sewa.',
+            'cod_time.required' => 'Waktu COD wajib diisi.',
+            'cod_time.date_format' => 'Waktu COD harus berformat JJ:MM.',
+            'cod_location.required' => 'Lokasi COD wajib diisi.',
+            'purpose_note.required' => 'Mohon isi catatan keperluan pemakaian alat terlebih dahulu.',
+            'purpose_note.max' => 'Catatan keperluan maksimal 1000 karakter.',
+        ];
+    }
+
+    public function item(): ItemInfo
+    {
+        return $this->item;
+    }
+
+    public function codAt(): CarbonImmutable
+    {
+        return CarbonImmutable::parse("{$this->input('start_date')} {$this->input('cod_time')}", self::TIMEZONE);
+    }
+}
