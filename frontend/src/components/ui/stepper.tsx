@@ -1,4 +1,3 @@
-import React from "react";
 import { Check, AlertTriangle } from "lucide-react";
 import { cx } from "@/utils/cx";
 
@@ -114,14 +113,14 @@ export function Stepper({
           <li
             key={step.key}
             className={cx(
-              "rounded-xl border p-3 transition",
+              "rounded-xl border p-3 backdrop-blur-md transition",
               isDisputeStep
-                ? "border-danger-border bg-danger-subtle"
+                ? "border-danger-border bg-danger-subtle/80"
                 : isActive
-                  ? "border-accent bg-surface-subtle"
+                  ? "border-accent/45 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
                   : isDone
-                    ? "border-ink/25 bg-surface"
-                    : "border-hairline bg-canvas/70",
+                    ? "border-white/80 bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]"
+                    : "border-white/60 bg-white/25",
             )}
           >
             <div className="flex items-center justify-between gap-2">
@@ -172,11 +171,6 @@ export function Stepper({
             >
               {step.label}
             </p>
-            {step.description && (
-              <p className="mt-0.5 text-xs text-ink-subtle line-clamp-1">
-                {step.description}
-              </p>
-            )}
           </li>
         );
       })}

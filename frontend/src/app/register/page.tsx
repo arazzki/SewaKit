@@ -29,7 +29,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-[82vh] items-center justify-center bg-canvas px-4 py-12">
+    <div className="flex min-h-[82vh] items-center justify-center px-4 py-12">
       <Card variant="elevated" className="w-full max-w-lg p-7 sm:p-8">
         <div className="mb-6 flex items-center justify-between border-b border-surface-muted pb-5">
           <BrandLogo size="lg" theme="light" showTagline />
@@ -39,9 +39,6 @@ export default function RegisterPage() {
           <h1 className="text-xl font-bold tracking-tight text-ink">
             Daftar Akun SewaKit
           </h1>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Gunakan NIM dan email kampus Telkom University untuk mulai menyewa atau menyewakan alat.
-          </p>
         </div>
 
         {registered && (

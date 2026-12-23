@@ -57,11 +57,10 @@ export default function DisputesAndDepositPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Deposit & Sengketa"
         title="Pengembalian Deposit & Mediasi Klaim"
-        description="Rincian pengembalian uang jaminan penyewa, perhitungan denda keterlambatan, dan pengajuan klaim kerusakan ke moderator."
         actions={
           <Button href="/handover" variant="outline" className="border-ink">
             <ArrowLeft className="size-3.5" />
@@ -70,7 +69,7 @@ export default function DisputesAndDepositPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container flex-1 space-y-6 py-8 sm:py-10">
         {alertMsg && (
           <div className="flex items-center justify-between gap-4 rounded-xl border border-forest/25 bg-forest-subtle px-4 py-3 text-xs font-medium text-forest">
             <span className="flex items-center gap-2">
@@ -94,7 +93,7 @@ export default function DisputesAndDepositPage() {
             className="font-semibold"
           >
             <ShieldCheck className="size-3.5" />
-            <span>01. Buku Besar Penahanan Deposit</span>
+            <span>01. Status Deposit</span>
           </Button>
           <Button
             variant={activeTab === "sengketa" ? "primary" : "outline"}
@@ -102,7 +101,7 @@ export default function DisputesAndDepositPage() {
             className="font-semibold"
           >
             <Scale className="size-3.5" />
-            <span>02. Pusat Mediasi Sengketa &amp; Klaim</span>
+            <span>02. Mediasi Klaim</span>
           </Button>
         </div>
 
@@ -193,15 +192,15 @@ export default function DisputesAndDepositPage() {
               <ol className="space-y-2.5 text-ink-muted leading-relaxed">
                 <li>
                   <strong className="font-mono text-ink">01.</strong>{" "}
-                  Dana jaminan dibekukan pada rekening penampung selama masa sewa aktif.
+                  Deposit ditahan di rekber selama masa sewa.
                 </li>
                 <li>
                   <strong className="font-mono text-ink">02.</strong>{" "}
-                  Apabila checklist pengembalian cocok dengan kondisi awal, dana kembali 100% tanpa potongan.
+                  Kembali 100% jika kondisi alat sesuai checklist awal.
                 </li>
                 <li>
                   <strong className="font-mono text-ink">03.</strong>{" "}
-                  Plafon maksimal klaim denda dibatasi sebesar nilai deposit ({formatRupiah(depositData.totalHeld)}).
+                  Maksimal klaim denda sebesar nilai deposit ({formatRupiah(depositData.totalHeld)}).
                 </li>
               </ol>
             </Card>
@@ -211,14 +210,9 @@ export default function DisputesAndDepositPage() {
         {activeTab === "sengketa" && (
           <Card className="p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-base font-bold text-ink">
-                  Antrian Mediasi Sengketa Aktif
-                </h2>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Keputusan akhir ditetapkan oleh Moderator berdasarkan bukti foto timestamp saat pengambilan vs pengembalian COD.
-                </p>
-              </div>
+              <h2 className="text-base font-bold text-ink">
+                Antrian Mediasi Sengketa Aktif
+              </h2>
               <Button
                 variant="accent"
                 onClick={() => setShowClaimModal(true)}
@@ -233,9 +227,6 @@ export default function DisputesAndDepositPage() {
               <Scale className="mx-auto mb-2 size-6 text-ink-subtle" />
               <p className="text-xs font-semibold text-ink">
                 Tidak ada tiket sengketa yang sedang terbuka
-              </p>
-              <p className="mt-1 text-xs text-ink-subtle">
-                Seluruh transaksi aktif berjalan normal sesuai protokol serah terima.
               </p>
             </div>
           </Card>

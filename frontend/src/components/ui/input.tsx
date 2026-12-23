@@ -13,7 +13,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={cx(
-            "h-10 w-full rounded-xl border border-hairline bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-faint transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle",
+            "h-10 w-full rounded-xl border border-ink/12 bg-white/65 px-3.5 py-2 text-sm text-ink placeholder:text-ink-faint shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/45 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-surface-muted/60 disabled:text-ink-subtle",
             className,
           )}
           {...props}
@@ -31,7 +31,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={cx(
-            "h-10 w-full rounded-xl border border-hairline bg-surface py-2 text-sm text-ink placeholder:text-ink-faint transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle",
+            "h-10 w-full rounded-xl border border-ink/12 bg-white/65 py-2 text-sm text-ink placeholder:text-ink-faint shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/45 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-surface-muted/60 disabled:text-ink-subtle",
             leftIcon ? "pl-10" : "px-3.5",
             rightSlot ? "pr-16" : "pr-3.5",
             className,

@@ -30,7 +30,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Bagaimana sistem tahan jadwal 24 jam bekerja?",
     icon: <Clock className="size-4 text-accent" strokeWidth={1.75} />,
     content:
-      "Begitu kamu mengirim pengajuan sewa, tanggal yang kamu pilih langsung ditahan selama 24 jam agar tidak bisa dipesan mahasiswa lain. Jika pemilik belum merespons dalam 24 jam, pengajuan otomatis batal tanpa biaya apa pun.",
+      "Tanggal yang diajukan dikunci 24 jam; jika pemilik belum merespons, pengajuan otomatis batal tanpa biaya.",
     links: [
       { label: "Cari Alat di Katalog", href: "/catalog" },
       { label: "Ajukan Sewa", href: "/rentals/request" },
@@ -42,7 +42,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Berapa lama batas waktu pembayaran setelah disetujui pemilik?",
     icon: <CreditCard className="size-4 text-forest" strokeWidth={1.75} />,
     content:
-      "Setelah pemilik menyetujui pengajuanmu, kamu punya waktu 2 jam untuk melunasi biaya sewa beserta uang deposit melalui QRIS atau Virtual Account. Dana ditahan di rekening bersama (rekber) SewaKit sampai masa sewa selesai.",
+      "Setelah disetujui, pelunasan sewa dan deposit lewat QRIS/VA berlaku maksimal 2 jam dan ditahan aman di rekber.",
     links: [{ label: "Simulasi Pembayaran", href: "/payments" }],
   },
   {
@@ -51,7 +51,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Di mana lokasi ketemuan COD dan kapan nomor WhatsApp terbuka?",
     icon: <MapPin className="size-4 text-accent" strokeWidth={1.75} />,
     content:
-      "Demi privasi, nomor WhatsApp penyewa dan pemilik baru terbuka setelah pembayaran rekber terverifikasi lunas. Serah terima wajib dilakukan di 4 titik kampus resmi (Lobi Gedung TULT, Selasar GKU, Open Library Lt. 5, atau Student Center) sambil mengisi daftar cek fisik dan foto kondisi awal.",
+      "Nomor WhatsApp terbuka setelah pembayaran lunas, dan serah terima dilakukan di Lobi TULT, Selasar GKU, Open Library Lt. 5, atau Student Center.",
     links: [{ label: "Panduan Serah Terima COD", href: "/handover" }],
   },
   {
@@ -60,7 +60,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Kapan uang deposit saya dikembalikan?",
     icon: <ShieldCheck className="size-4 text-forest" strokeWidth={1.75} />,
     content:
-      "Saat barang dikembalikan tepat waktu dan pemilik mengonfirmasi kondisi fisik sesuai foto awal, 100% uang deposit otomatis dikembalikan ke saldo penyewa dan biaya sewa diteruskan ke dompet pemilik.",
+      "Deposit kembali 100% ke penyewa segera setelah barang dikembalikan dalam kondisi sesuai foto awal.",
     links: [{ label: "Info Deposit & Klaim", href: "/disputes" }],
   },
   {
@@ -69,7 +69,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Bagaimana jika saya membatalkan sewa atau pemilik tidak hadir saat COD?",
     icon: <RotateCcw className="size-4 text-ink" strokeWidth={1.75} />,
     content:
-      "Pembatalan sebelum pembayaran bebas potongan. Pembatalan setelah bayar mengikuti batas waktu sebelum jam COD. Jika pemilik tidak hadir lebih dari 30 menit di titik COD yang disepakati, kamu dapat mengirim laporan absen agar dana sewa dan deposit dikembalikan penuh.",
+      "Batal sebelum bayar bebas potongan; jika pemilik tidak hadir > 30 menit saat COD, ajukan laporan untuk refund 100%.",
     links: [{ label: "Aturan Pembatalan & Refund", href: "/rentals/cancellation" }],
   },
 ];
@@ -81,7 +81,7 @@ const OWNER_DISPUTE_FAQ_ITEMS: AccordionItemData[] = [
     title: "Siapa saja yang boleh menyewakan alat di SewaKit?",
     icon: <Package className="size-4 text-ink" strokeWidth={1.75} />,
     content:
-      "Seluruh mahasiswa aktif Telkom University yang akunnya sudah terverifikasi email kampus dan NIM dapat menyewakan alat praktikum, kamera, perangkat IoT, maupun perlengkapan kepanitiaan dari satu akun yang sama.",
+      "Semua mahasiswa aktif Tel-U yang terverifikasi NIM dan email kampus dapat menyewakan alat dari akun yang sama.",
     links: [{ label: "Mulai Sewakan Alat", href: "/login?redirect=/owner/items" }],
   },
   {
@@ -90,7 +90,7 @@ const OWNER_DISPUTE_FAQ_ITEMS: AccordionItemData[] = [
     title: "Kapan pendapatan sewa bisa ditarik ke rekening bank?",
     icon: <Wallet className="size-4 text-forest" strokeWidth={1.75} />,
     content:
-      "Dana sewa langsung masuk ke Dompet Pemilik segera setelah proses pengembalian COD diselesaikan tanpa klaim kerusakan. Kamu bisa menarik saldo kapan saja ke rekening bank atau e-wallet terdaftar.",
+      "Dana masuk ke Dompet Pemilik setelah pengembalian COD dikonfirmasi selesai dan bisa ditarik kapan saja.",
     links: [{ label: "Dompet & Penarikan", href: "/owner/wallet" }],
   },
   {
@@ -99,7 +99,7 @@ const OWNER_DISPUTE_FAQ_ITEMS: AccordionItemData[] = [
     title: "Apa yang terjadi jika alat kembali dalam kondisi rusak atau komponen kurang?",
     icon: <Scale className="size-4 text-accent" strokeWidth={1.75} />,
     content:
-      "Jangan selesaikan konfirmasi pengembalian lebih dulu - ajukan klaim langsung dari halaman serah terima dengan mengunggah foto pembanding sebelum dan sesudah sewa. Deposit akan dibekukan sementara dan Moderator Kampus akan meninjau bukti kedua pihak secara objektif.",
+      "Ajukan klaim dari halaman serah terima dengan foto pembanding agar deposit ditahan dan dimediasi Moderator Kampus.",
     links: [{ label: "Halaman Mediasi Sengketa", href: "/disputes" }],
   },
 ];
@@ -124,11 +124,10 @@ const QUICK_RULES = [
 
 export default function HelpCenterPage() {
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="min-h-screen text-ink">
       <PageHeader
         eyebrow="Pusat Bantuan"
         title="Aturan Sewa, Rekber, & Perlindungan Deposit"
-        description="Pelajari cara kerja peminjaman alat antar mahasiswa Telkom University supaya transaksi aman bagi penyewa maupun pemilik barang."
         actions={
           <>
             <Button href="/catalog" variant="outline">
@@ -142,7 +141,7 @@ export default function HelpCenterPage() {
         }
       />
 
-      <main className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container space-y-10 py-8 sm:py-10">
         {/* Ringkasan Aturan Utama */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {QUICK_RULES.map((rule) => (
@@ -188,7 +187,7 @@ export default function HelpCenterPage() {
                 Butuh bantuan mediasi transaksi berjalan?
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                Jika terjadi selisih kondisi fisik saat serah terima COD atau keterlambatan pengembalian, buka halaman klaim deposit agar ditinjau oleh Moderator Kampus.
+                Ajukan klaim deposit jika terjadi kendala kondisi alat atau keterlambatan COD.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Button href="/disputes" size="sm">

@@ -50,7 +50,7 @@ export function SearchInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-10 w-full rounded-xl border border-hairline bg-surface pl-10 pr-20 text-sm text-ink placeholder:text-ink-faint transition focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10"
+        className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-10 pr-20 text-sm text-ink placeholder:text-ink-faint shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/45 focus:bg-white/90 focus:outline-none focus:ring-2 focus:ring-ink/10"
         {...props}
       />
       <div className="absolute right-2.5 flex items-center gap-1.5">

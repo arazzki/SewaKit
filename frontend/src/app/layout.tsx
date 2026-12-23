@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import AmbientBackdrop from "@/components/AmbientBackdrop";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { RentalSessionProvider } from "@/context/RentalSessionContext";
@@ -30,12 +31,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-canvas text-ink antialiased">
-        <RentalSessionProvider>
-          <Navbar />
-          <div className="flex-1 flex flex-col">{children}</div>
-          <Footer />
-        </RentalSessionProvider>
+      <body className="relative min-h-full flex flex-col bg-canvas text-ink antialiased">
+        <AmbientBackdrop />
+        <div className="relative z-10 flex min-h-full flex-1 flex-col">
+          <RentalSessionProvider>
+            <Navbar />
+            <div className="flex-1 flex flex-col">{children}</div>
+            <Footer />
+          </RentalSessionProvider>
+        </div>
         <Toaster position="top-center" richColors />
       </body>
     </html>

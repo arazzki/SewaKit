@@ -131,7 +131,7 @@ function RenterBookingContent() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 space-y-10 px-4 py-8 sm:px-6">
+    <main className="page-container flex-1 space-y-10 py-8">
       {/* Formulir Pengajuan & Ringkasan Biaya */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-8">
@@ -139,9 +139,6 @@ function RenterBookingContent() {
             <h2 className="text-base font-bold text-ink">
               Formulir Pengajuan Sewa
             </h2>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Pilih alat, cek tanggal yang masih kosong, lalu tentukan titik ketemuan COD di kampus.
-            </p>
           </div>
 
           {formFeedback && (
@@ -379,8 +376,7 @@ function RenterBookingContent() {
             <div className="flex items-start gap-2.5 rounded-xl border border-hairline bg-surface-subtle p-3.5 text-xs leading-relaxed text-ink-muted">
               <Lock className="mt-0.5 size-4 shrink-0 text-ink" />
               <span>
-                Kamu belum ditagih saat mengajukan. Tagihan rekber baru dibuka selama{" "}
-                <strong className="text-ink">2 jam</strong> setelah pemilik menyetujui jadwalmu.
+                Tagihan rekber (batas <strong className="text-ink">2 jam</strong>) baru dibuka setelah pemilik menyetujui jadwal.
               </span>
             </div>
           </Card>
@@ -390,12 +386,7 @@ function RenterBookingContent() {
       {/* Daftar Pengajuan Milik Penyewa Sendiri (Tanpa Tombol Pemilik!) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-hairline pb-3">
-          <div>
-            <h2 className="text-lg font-bold text-ink">Pengajuan Sewa Saya</h2>
-            <p className="text-xs text-ink-muted">
-              Pantau status persetujuan pemilik, lanjutkan pembayaran rekber, atau buka kontak COD.
-            </p>
-          </div>
+          <h2 className="text-lg font-bold text-ink">Pengajuan Sewa Saya</h2>
           <Badge variant="neutral">{myRequests.length} Pesanan</Badge>
         </div>
 
@@ -486,11 +477,10 @@ function RenterBookingContent() {
 
 export default function RentalRequestPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
+    <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Penyewa"
         title="Ajukan Sewa & Jadwal Pengambilan"
-        description="Pilih tanggal sewa yang tersedia, tentukan titik ketemuan COD di kampus, dan pantau konfirmasi dari pemilik alat."
         actions={
           <>
             <Button href="/rentals/cancellation" variant="outline">
@@ -505,7 +495,7 @@ export default function RentalRequestPage() {
 
       <Suspense
         fallback={
-          <div className="mx-auto w-full max-w-7xl flex-1 px-6 py-12 text-xs text-ink-subtle">
+          <div className="page-container flex-1 py-12 text-xs text-ink-subtle">
             Memuat formulir pengajuan sewa...
           </div>
         }

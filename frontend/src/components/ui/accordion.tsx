@@ -164,8 +164,8 @@ const AccordionItem: FC<AccordionItemProps> = ({
           }}
           className={`overflow-hidden border-solid transition-colors will-change-transform ${
             isOpen
-              ? "border-ink bg-surface shadow-card"
-              : "border-hairline bg-surface-subtle hover:bg-surface"
+              ? "glass-panel-strong border-white/90"
+              : "glass-panel-subtle border-white/70 hover:bg-white/55"
           }`}
           style={{
             borderTopWidth,
@@ -273,5 +273,4 @@ export const Accordion: FC<AccordionProps> = ({
   );
 };
 
-export const AccordionApp = Accordion;
 export default Accordion;

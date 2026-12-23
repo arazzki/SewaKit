@@ -18,35 +18,43 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 const VARIANT_MAP: Record<BadgeVariant, { badge: string; dot: string }> = {
   available: {
-    badge: "border-forest/25 bg-forest-subtle text-forest",
+    badge:
+      "border-forest/20 bg-forest-subtle/80 text-forest backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]",
     dot: "bg-forest",
   },
   rented: {
-    badge: "border-hairline bg-surface-muted text-ink-muted",
+    badge:
+      "border-ink/12 bg-white/70 text-ink-muted backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]",
     dot: "bg-ink-subtle",
   },
   hold: {
-    badge: "border-warning-border bg-warning-subtle text-warning-ink",
+    badge:
+      "border-warning-border bg-warning-subtle/85 text-warning-ink backdrop-blur-md",
     dot: "bg-warning",
   },
   accent: {
-    badge: "border-accent/25 bg-accent/10 text-accent",
+    badge:
+      "border-accent/25 bg-accent-subtle/85 text-accent backdrop-blur-md",
     dot: "bg-accent",
   },
   danger: {
-    badge: "border-danger-border bg-danger-subtle text-danger",
+    badge:
+      "border-danger-border bg-danger-subtle/85 text-danger backdrop-blur-md",
     dot: "bg-danger",
   },
   neutral: {
-    badge: "border-hairline bg-canvas text-ink-muted",
+    badge:
+      "border-ink/10 bg-white/65 text-ink-muted backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]",
     dot: "bg-ink-subtle",
   },
   outline: {
-    badge: "border-hairline bg-surface text-ink",
+    badge:
+      "border-ink/12 bg-white/70 text-ink backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]",
     dot: "bg-ink",
   },
   dark: {
-    badge: "border-ink bg-ink text-canvas",
+    badge:
+      "border-white/15 bg-ink/80 text-canvas backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]",
     dot: "bg-accent",
   },
 };
@@ -62,7 +70,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap",
         style.badge,
         className,
       )}

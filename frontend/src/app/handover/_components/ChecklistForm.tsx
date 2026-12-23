@@ -187,14 +187,9 @@ export default function ChecklistForm({
       {/* Origin UI-Style Dropzone for Inspection Photos */}
       <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold text-ink">
-              Dokumentasi Foto Inspeksi Fisik (Wajib)
-            </p>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              Ambil foto kondisi unit dan kelengkapan kabel di titik temu COD kampus.
-            </p>
-          </div>
+          <p className="text-xs font-bold text-ink">
+            Dokumentasi Foto Inspeksi Fisik (Wajib)
+          </p>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3.5 py-2 text-xs font-medium text-ink transition hover:border-ink">
             <Camera className="size-3.5 text-accent" />
             <span>Unggah Foto Bukti</span>
