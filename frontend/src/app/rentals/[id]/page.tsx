@@ -21,7 +21,7 @@ export default function RentalDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-12 text-xs text-ink-subtle">
+        <div className="page-container flex-1 py-12 text-xs text-ink-subtle">
           Memuat detail pesanan...
         </div>
       }

@@ -82,7 +82,7 @@ export function PickupPanel({ rental, role, onUpdate }: PanelProps) {
       return (
         <Section title="Langkah 1 - Inspeksi Fisik Komponen Saat Pengambilan COD">
           <InfoBox icon={<ShieldCheck className="size-4 text-ink" />}>
-            Saat bertemu Pemilik di titik COD kampus, periksa setiap komponen lalu isi checklist kondisi awal di bawah. Dokumentasi ini menjadi acuan sah jika terjadi klaim sengketa.
+            Periksa setiap komponen di titik COD lalu isi checklist kondisi awal.
           </InfoBox>
           <ChecklistForm
             components={rental.components}
@@ -124,7 +124,7 @@ export function PickupPanel({ rental, role, onUpdate }: PanelProps) {
           </div>
 
           <p className="mx-auto mt-3 max-w-md text-xs text-ink-muted">
-            Berikan kode 6 digit ini kepada <strong>{rental.ownerName}</strong> hanya setelah unit fisik Anda terima secara langsung di lokasi COD.
+            Berikan kode 6 digit ini ke <strong>{rental.ownerName}</strong> setelah unit diterima.
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export function PickupPanel({ rental, role, onUpdate }: PanelProps) {
     return (
       <Section title="Menunggu Penyewa Menyelesaikan Inspeksi Awal">
         <InfoBox icon={<Clock className="size-4 text-ink-muted" />}>
-          Serahkan instrumen kepada <strong>{rental.renterName}</strong> untuk diperiksa. Setelah Penyewa menyimpan checklist dan foto bukti awal, ia akan memberikan Token OTP 6-digit kepada Anda.
+          Serahkan unit ke <strong>{rental.renterName}</strong> untuk diperiksa agar Token OTP terbit.
         </InfoBox>
         <div className="rounded-xl border border-hairline bg-surface-subtle p-4">
           <span className="block text-xs font-semibold text-ink-subtle">
@@ -247,25 +247,19 @@ export function ActiveRentalPanel({ rental, role, onUpdate }: PanelProps) {
           tone="rose"
           icon={<AlertTriangle className="size-4 text-danger" />}
         >
-          Masa sewa melewati jatuh tempo selama{" "}
-          <strong>{lateDays} hari</strong> ({formatDate(rental.endDate)}).
-          Sistem akan menghitung denda proporsional saat checklist pengembalian disimpan.
+          Terlambat <strong>{lateDays} hari</strong> (jatuh tempo {formatDate(rental.endDate)}).
         </InfoBox>
       ) : (
         <InfoBox
           tone="emerald"
           icon={<CheckCircle2 className="size-4 text-forest" />}
         >
-          Masa sewa berjalan aktif. Batas pengembalian COD tanpa denda:{" "}
-          <strong>{formatDate(rental.endDate)}</strong>.
+          Masa sewa aktif. Batas pengembalian: <strong>{formatDate(rental.endDate)}</strong>.
         </InfoBox>
       )}
 
       {role === "PEMILIK" ? (
         <Section title="Inspeksi Pengembalian Alat oleh Pemilik">
-          <p className="text-xs text-ink-muted">
-            Periksa kondisi setiap komponen saat dikembalikan oleh Penyewa dan lampirkan foto bukti akhir.
-          </p>
           <ChecklistForm
             components={rental.components}
             filledBy="PEMILIK"
@@ -281,8 +275,7 @@ export function ActiveRentalPanel({ rental, role, onUpdate }: PanelProps) {
         </Section>
       ) : (
         <InfoBox icon={<Clock className="size-4 text-ink-muted" />}>
-          Kembalikan instrumen kepada <strong>{rental.ownerName}</strong> di{" "}
-          <strong>{rental.codLocation}</strong>. Setelah Pemilik mengisi checklist pengembalian, Anda dapat menyetujui atau mengajukan keberatan di layar ini.
+          Kembalikan unit ke <strong>{rental.ownerName}</strong> di <strong>{rental.codLocation}</strong>.
         </InfoBox>
       )}
 
@@ -440,8 +433,7 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
             tone="rose"
             icon={<AlertTriangle className="size-4 text-danger" />}
           >
-            <strong>Eskalasi Mediasi Admin Aktif.</strong> Alasan keberatan
-            Penyewa: &ldquo;{rental.disputeReason}&rdquo;. Deposit dibekukan sementara hingga keputusan moderator keluar.
+            <strong>Mediasi Admin Aktif.</strong> Keberatan: &ldquo;{rental.disputeReason}&rdquo;.
           </InfoBox>
           <div className="flex flex-wrap gap-2.5">
             <Link
@@ -459,7 +451,7 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
             tone="emerald"
             icon={<CheckCircle2 className="size-4 text-forest" />}
           >
-            Protokol serah terima pengembalian selesai dan disahkan kedua pihak. Pencairan pendapatan pemilik serta pengembalian deposit telah diteruskan otomatis oleh sistem Escrow.
+            Serah terima selesai. Dana sewa &amp; deposit telah diproses otomatis oleh Escrow.
           </InfoBox>
           <div className="flex flex-wrap gap-2.5">
             <Link

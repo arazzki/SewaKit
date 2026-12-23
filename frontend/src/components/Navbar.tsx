@@ -37,7 +37,7 @@ import { DUMMY_ITEMS, type CategorySlug } from "@/data/dummyItems";
 interface NavMenuItem {
   href: string;
   label: string;
-  desc: string;
+  desc?: string;
   icon: LucideIcon;
   badgeCount?: number;
 }
@@ -45,7 +45,7 @@ interface NavMenuItem {
 interface CatalogNavCategory {
   slug: CategorySlug;
   name: string;
-  desc: string;
+  desc?: string;
   icon: LucideIcon;
 }
 
@@ -142,7 +142,7 @@ function HeaderSearchInput({
     <form
       onSubmit={handleSubmit}
       role="search"
-      className={mobile ? "relative w-full" : "relative w-40 lg:w-44 xl:w-56"}
+      className={mobile ? "relative w-full" : "relative w-40 lg:w-48 xl:w-64 2xl:w-72"}
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
       <input
@@ -151,7 +151,7 @@ function HeaderSearchInput({
         onChange={(e) => setText(e.target.value)}
         placeholder="Cari alat, SKU..."
         aria-label="Cari alat di katalog"
-        className="h-9 w-full rounded-xl border border-hairline bg-surface pl-8 pr-7 text-xs text-ink placeholder:text-ink-subtle transition focus:border-ink focus:outline-none"
+        className="h-9 w-full rounded-full border border-ink/10 bg-white/60 pl-8 pr-7 text-xs text-ink placeholder:text-ink-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/40 focus:bg-white/90 focus:outline-none"
       />
       {text.length > 0 && (
         <button
@@ -225,14 +225,14 @@ function NavPillSurface({
         <motion.span
           layoutId="navbar-active-pill"
           transition={PILL_SPRING}
-          className="pointer-events-none absolute inset-0 rounded-lg bg-ink shadow-2xs"
+          className="pointer-events-none absolute inset-0 rounded-full bg-ink shadow-2xs"
         />
       )}
       {!isActive && isHovered && (
         <motion.span
           layoutId="navbar-hover-pill"
           transition={PILL_SPRING}
-          className="pointer-events-none absolute inset-0 rounded-lg border border-hairline/80 bg-surface shadow-2xs"
+          className="pointer-events-none absolute inset-0 rounded-full border border-white/80 bg-white/80 shadow-2xs"
         />
       )}
     </>
@@ -309,7 +309,7 @@ function NavDropdown({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          <div className="rounded-2xl border border-hairline bg-surface p-2 shadow-popover">
+          <div className="glass-panel-strong rounded-2xl border p-2">
             <div className="px-2.5 py-1.5 text-xs font-semibold text-ink-subtle">
               {heading}
             </div>
@@ -322,14 +322,14 @@ function NavDropdown({
                     key={item.href}
                     href={item.href}
                     onClick={onClose}
-                    className={`flex items-start gap-2.5 rounded-xl p-2.5 transition ${
+                    className={`flex items-center gap-2.5 rounded-xl p-2.5 transition ${
                       active
                         ? "bg-canvas text-ink"
                         : "text-ink-muted hover:bg-surface-subtle hover:text-ink"
                     }`}
                   >
                     <div
-                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
                         active
                           ? "border-ink bg-ink text-canvas"
                           : "border-hairline bg-canvas text-ink"
@@ -349,9 +349,6 @@ function NavDropdown({
                             </span>
                           )}
                       </div>
-                      <p className="mt-0.5 text-xs leading-snug text-ink-subtle">
-                        {item.desc}
-                      </p>
                     </div>
                   </Link>
                 );
@@ -537,11 +534,9 @@ export default function Navbar() {
     : "/login?redirect=/owner/items";
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur-md"
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header ref={headerRef} className="sticky top-0 z-40 pt-3 pb-1">
+      <div className="page-container">
+        <div className="glass-nav flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 sm:px-5">
         <BrandLogo
           size="md"
           theme="light"
@@ -560,7 +555,7 @@ export default function Navbar() {
             setHoveredNav(null);
             scheduleCloseNavDropdown();
           }}
-          className="hidden lg:flex items-center gap-0.5 rounded-xl border border-hairline bg-surface-muted/80 p-1"
+          className="hidden lg:flex items-center gap-0.5 rounded-full border border-ink/8 bg-white/45 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md"
         >
           {/* 1. Beranda */}
           <Link
@@ -633,7 +628,7 @@ export default function Navbar() {
                   }}
                   onMouseLeave={scheduleCloseNavDropdown}
                 >
-                  <div className="rounded-2xl border border-hairline bg-surface p-3 shadow-popover">
+                  <div className="glass-panel-strong rounded-2xl border p-3">
                     <div className="mb-2 flex items-center justify-between px-1.5">
                       <span className="text-xs font-semibold text-ink-subtle">
                         Kategori Peralatan Kampus
@@ -655,9 +650,9 @@ export default function Navbar() {
                             key={cat.slug}
                             href={`/catalog?category=${cat.slug}`}
                             onClick={closeAllMenus}
-                            className="group flex items-start gap-2.5 rounded-xl border border-transparent p-2.5 transition hover:border-hairline hover:bg-surface-subtle"
+                            className="group flex items-center gap-2.5 rounded-xl border border-transparent p-2.5 transition hover:border-hairline hover:bg-surface-subtle"
                           >
-                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-canvas">
                               <Icon className="size-4" />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -669,19 +664,13 @@ export default function Navbar() {
                                   {count}
                                 </span>
                               </div>
-                              <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-ink-subtle">
-                                {cat.desc}
-                              </p>
                             </div>
                           </Link>
                         );
                       })}
                     </div>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t border-surface-muted px-1.5 pt-2.5">
-                      <span className="text-xs text-ink-muted">
-                        Semua pemilik terverifikasi NIM Tel-U
-                      </span>
+                    <div className="mt-2.5 flex items-center justify-end border-t border-surface-muted px-1.5 pt-2.5">
                       <Link
                         href="/catalog"
                         onClick={closeAllMenus}
@@ -883,10 +872,10 @@ export default function Navbar() {
           <div className="hidden sm:flex items-center gap-2">
             {isGuest ? (
               <>
-                <Button href="/login" variant="outline" size="sm">
+                <Button href="/login" variant="outline" size="sm" className="rounded-full px-4">
                   Masuk
                 </Button>
-                <Button href="/register" variant="accent" size="sm">
+                <Button href="/register" variant="accent" size="sm" className="rounded-full px-4">
                   <span>Daftar</span>
                   <ArrowUpRight className="size-3.5" />
                 </Button>
@@ -922,10 +911,10 @@ export default function Navbar() {
                       )
                     }
                     aria-expanded={openDropdown === "akun"}
-                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition ${
+                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${
                       isUserMenuActive || openDropdown === "akun"
                         ? "border-ink bg-ink text-canvas"
-                        : "border-hairline bg-surface text-ink hover:border-ink"
+                        : "border-ink/12 bg-white/60 text-ink backdrop-blur-md hover:border-ink/35 hover:bg-white/85"
                     }`}
                   >
                     {isModerator ? (
@@ -944,7 +933,7 @@ export default function Navbar() {
                   </button>
 
                   {openDropdown === "akun" && (
-                    <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-hairline bg-surface p-2 shadow-popover">
+                    <div className="glass-panel-strong absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border p-2">
                       <div className="border-b border-surface-muted px-3 py-2.5">
                         <p className="truncate text-xs font-bold text-ink">
                           {session.name}
@@ -1027,11 +1016,13 @@ export default function Navbar() {
             )}
           </Button>
         </div>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-hairline bg-canvas px-4 py-4 space-y-4">
+        <div className="page-container lg:hidden mt-2">
+          <div className="glass-panel-strong rounded-2xl border px-4 py-4 space-y-4">
           <div className="md:hidden">
             <HeaderSearch
               mobile
@@ -1266,6 +1257,7 @@ export default function Navbar() {
                 </Button>
               </>
             )}
+          </div>
           </div>
         </div>
       )}

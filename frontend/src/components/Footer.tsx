@@ -4,18 +4,18 @@ import BrandLogo from "@/components/BrandLogo";
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-ink-border bg-ink text-ink-inverse-subtle">
-      <div className="mx-auto max-w-7xl px-6 py-14">
+    <footer className="mt-auto border-t border-white/10 bg-ink/92 text-ink-inverse-subtle backdrop-blur-2xl">
+      <div className="page-container py-14">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 space-y-4">
             <BrandLogo size="md" theme="dark" showTagline />
             <p className="max-w-sm text-sm leading-relaxed text-ink-inverse-subtle">
-              Platform sewa-menyewa alat praktikum, kamera, perangkat IoT, dan perlengkapan kepanitiaan antar mahasiswa Telkom University dengan jaminan rekber.
+              Platform sewa alat praktikum, kamera, dan perlengkapan kegiatan mahasiswa Telkom University.
             </p>
             <div className="flex flex-wrap gap-2 pt-1 text-xs">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-ink-border bg-ink-elevated px-2.5 py-1 text-ink-inverse-muted">
                 <MapPin className="size-3.5 text-accent" />
-                Titik COD: TULT • GKU • Open Library • Student Center
+                COD: TULT • GKU • Open Library • Student Center
               </span>
             </div>
           </div>

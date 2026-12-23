@@ -14,12 +14,11 @@ export interface CardProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const CARD_VARIANTS: Record<CardVariant, string> = {
-  default: "border-hairline bg-surface",
-  subtle: "border-hairline bg-surface-subtle",
-  muted: "border-hairline bg-surface-muted/70",
-  elevated: "border-hairline bg-surface shadow-card",
-  interactive:
-    "border-hairline bg-surface transition-all duration-200 hover:border-ink hover:shadow-card",
+  default: "glass-panel",
+  subtle: "glass-panel-subtle",
+  muted: "glass-panel-muted",
+  elevated: "glass-panel-strong",
+  interactive: "glass-panel-interactive",
 };
 
 export function Card({

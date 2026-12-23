@@ -256,9 +256,6 @@ export default function KelolaBarangPage() {
             <p className="truncate text-xs font-bold text-ink">
               {item.nama}
             </p>
-            <p className="mt-0.5 line-clamp-1 text-xs text-ink-muted">
-              {item.spesifikasi}
-            </p>
           </div>
         </div>
       ),
@@ -347,11 +344,10 @@ export default function KelolaBarangPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col text-ink">
       <PageHeader
         eyebrow="Panel Pemilik"
         title="Kelola Barang Sewaan Saya"
-        description="Atur stok alat, tarif sewa harian, besaran deposit, dan daftar kelengkapan barang untuk COD."
         actions={
           <>
             <Link
@@ -382,7 +378,7 @@ export default function KelolaBarangPage() {
         }
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="page-container flex-1 space-y-6 py-8 sm:py-10">
         {/* High-Density Console Metrics */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="flex items-center justify-between rounded-2xl border border-hairline bg-surface p-5">

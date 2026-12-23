@@ -17,6 +17,7 @@ import {
 } from "@/data/dummyItems";
 import { formatRupiah } from "@/lib/format";
 import SearchInput from "@/components/ui/search-input";
+import GlidePillTabs from "@/components/ui/glide-pill-tabs";
 import ItemCard from "./ItemCard";
 
 type SortOption =
@@ -125,7 +126,7 @@ function CatalogFilterContent({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-hairline bg-surface p-4 sm:p-5">
+      <div className="glass-panel rounded-2xl border p-4 sm:p-5">
         {/* Top Row: Search + Sort + COD Location */}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="lg:col-span-6">
@@ -134,7 +135,7 @@ function CatalogFilterContent({
               onChange={setQuery}
               enableSlashFocus
               shortcut="/"
-              placeholder="Cari nama alat, kode SKU (LAB-OSC), pemilik, atau modul..."
+              placeholder="Cari nama alat, kode SKU, atau pemilik..."
             />
           </div>
 
@@ -145,7 +146,7 @@ function CatalogFilterContent({
                 aria-label="Filter Titik COD"
                 value={codPoint}
                 onChange={(e) => setCodPoint(e.target.value)}
-                className="h-10 w-full rounded-xl border border-hairline bg-surface pl-9 pr-3 text-xs font-medium text-ink focus:border-ink focus:outline-none"
+                className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
                 {COD_FILTER_OPTIONS.map((loc) => (
                   <option key={loc} value={loc}>
@@ -163,7 +164,7 @@ function CatalogFilterContent({
                 aria-label="Urutkan Katalog"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortOption)}
-                className="h-10 w-full rounded-xl border border-hairline bg-surface pl-9 pr-3 text-xs font-medium text-ink focus:border-ink focus:outline-none"
+                className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
                 <option value="rekomendasi">Urutan: Rekomendasi</option>
                 <option value="harga-terendah">Tarif: Terendah ke Tinggi</option>
@@ -175,55 +176,25 @@ function CatalogFilterContent({
           </div>
         </div>
 
-        {/* Middle Row: Category Chips */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-surface-muted pt-4">
-          <button
-            type="button"
-            onClick={() => setCategory("semua")}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-              category === "semua"
-                ? "border-ink bg-ink text-canvas"
-                : "border-hairline bg-surface-subtle text-ink-muted hover:border-ink hover:text-ink"
-            }`}
-          >
-            <span>Semua Kategori</span>
-            <span
-              className={`rounded px-1.5 py-0.2 font-mono text-xs ${
-                category === "semua"
-                  ? "bg-surface/15 text-canvas"
-                  : "bg-surface-muted text-ink-muted"
-              }`}
-            >
-              {categoryCounts.semua}
-            </span>
-          </button>
-
-          {CATEGORIES.map((option) => {
-            const active = category === option.slug;
-            return (
-              <button
-                key={option.slug}
-                type="button"
-                onClick={() => setCategory(option.slug)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? "border-ink bg-ink text-canvas"
-                    : "border-hairline bg-surface-subtle text-ink-muted hover:border-ink hover:text-ink"
-                }`}
-              >
-                <span>{option.name}</span>
-                <span
-                  className={`rounded px-1.5 py-0.2 font-mono text-xs ${
-                    active
-                      ? "bg-surface/15 text-canvas"
-                      : "bg-surface-muted text-ink-muted"
-                  }`}
-                >
-                  {categoryCounts[option.slug] ?? 0}
-                </span>
-              </button>
-            );
-          })}
+        {/* Middle Row: Animated Glide Pill Category Tabs */}
+        <div className="mt-4 border-t border-surface-muted pt-4">
+          <GlidePillTabs
+            ariaLabel="Filter Kategori Alat"
+            value={category}
+            onChange={(key) => setCategory(key as CategorySlug | "semua")}
+            options={[
+              {
+                key: "semua",
+                label: "Semua Kategori",
+                count: categoryCounts.semua,
+              },
+              ...CATEGORIES.map((option) => ({
+                key: option.slug,
+                label: option.name,
+                count: categoryCounts[option.slug] ?? 0,
+              })),
+            ]}
+          />
         </div>
 
         {/* Bottom Row: Price Ceiling Slider + Ready COD Switch */}
@@ -282,20 +253,17 @@ function CatalogFilterContent({
           </span>{" "}
           dari <span className="font-mono">{items.length}</span> alat terdaftar
         </p>
-        <span className="hidden sm:inline font-mono text-xs text-ink-subtle">
-          Tekan tombol [ / ] untuk fokus pencarian cepat
-        </span>
       </div>
 
       {/* Equipment Grid */}
       {filteredItems.length > 0 ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredItems.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-hairline bg-surface p-12 text-center">
+        <div className="glass-panel rounded-2xl border border-dashed p-12 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-canvas text-ink-muted">
             <PackageSearch className="size-5" />
           </div>
@@ -303,7 +271,7 @@ function CatalogFilterContent({
             Tidak ditemukan alat yang sesuai
           </p>
           <p className="mt-1 text-xs text-ink-muted">
-            Ubah kata kunci pencarian, naikkan batas harga sewa, atau pilih semua titik COD.
+            Coba ubah kata kunci atau reset filter pencarian.
           </p>
           <button
             type="button"

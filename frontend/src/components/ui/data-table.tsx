@@ -33,18 +33,18 @@ export function DataTable<T>({
   return (
     <div
       className={cx(
-        "overflow-hidden rounded-2xl border border-hairline bg-surface",
+        "glass-panel overflow-hidden rounded-2xl border",
         className,
       )}
     >
       {toolbar && (
-        <div className="border-b border-surface-muted px-5 py-4">{toolbar}</div>
+        <div className="border-b border-ink/8 px-5 py-4">{toolbar}</div>
       )}
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-hairline bg-canvas text-xs font-semibold text-ink-subtle">
+            <tr className="border-b border-ink/8 bg-white/35 text-xs font-semibold text-ink-subtle backdrop-blur-md">
               {columns.map((col) => (
                 <th
                   key={col.key}
@@ -60,12 +60,12 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-muted">
+          <tbody className="divide-y divide-ink/8">
             {data.length > 0 ? (
               data.map((row, index) => (
                 <tr
                   key={rowKey(row, index)}
-                  className="transition-colors hover:bg-surface-subtle"
+                  className="transition-colors hover:bg-white/40"
                 >
                   {columns.map((col) => (
                     <td
@@ -102,7 +102,7 @@ export function DataTable<T>({
       </div>
 
       {footer && (
-        <div className="border-t border-surface-muted bg-surface-subtle px-5 py-3 text-xs text-ink-subtle">
+        <div className="border-t border-ink/8 bg-white/30 px-5 py-3 text-xs text-ink-subtle">
           {footer}
         </div>
       )}
