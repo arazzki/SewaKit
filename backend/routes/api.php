@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Owner\WalletController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReviewController;
@@ -24,7 +25,11 @@ Route::get('/health', function () {
 // Route::prefix('auth')->group(function () { ... });
 
 // Fitur 3 & 4 (Triansyah): Kelola Barang, Paket, Saldo & Penarikan Dana
-// Route::prefix('owner')->group(function () { ... });
+Route::prefix('owner')->middleware('auth')->group(function () {
+    Route::get('wallet', [WalletController::class, 'show']);
+    Route::get('withdrawals', [WalletController::class, 'withdrawals']);
+    Route::post('withdrawals', [WalletController::class, 'requestWithdrawal']);
+});
 
 // Fitur 5 & 6 (Rayvan): Katalog, Pencarian, Serah Terima & Pengembalian
 Route::prefix('catalog')->group(function () {
