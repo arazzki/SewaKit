@@ -82,9 +82,6 @@ class ItemController extends Controller
             'is_active'       => ['sometimes', 'boolean'],
         ]);
 
-        if (isset($validated['name'])) {
-            $validated['slug'] = Str::slug($validated['name']) . '-' . Str::lower(Str::random(6));
-        }
 
         $item->update($validated);
 
