@@ -2,13 +2,18 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, ArrowRight, AlertCircle } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import Button from '@/components/ui/button';
 import Card from '@/components/ui/card';
 import Input from '@/components/ui/input';
+import { useRentalSession } from '@/context/RentalSessionContext';
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { registerWithApi } = useRentalSession();
+
   const [formData, setFormData] = useState({
     name: '',
     nim: '',
@@ -17,15 +22,32 @@ export default function RegisterPage() {
     password: '',
     password_confirmation: '',
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setRegistered(true);
+    setError(null);
+    setLoading(true);
+
+    try {
+      await registerWithApi(formData);
+      setRegistered(true);
+      setTimeout(() => {
+        router.push('/catalog');
+      }, 1000);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Gagal mendaftarkan akun.',
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -41,12 +63,19 @@ export default function RegisterPage() {
           </h1>
         </div>
 
+        {error && (
+          <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-medium text-red-700">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
         {registered && (
           <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-forest/25 bg-forest-subtle p-3.5 text-xs font-medium text-forest">
             <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
             <span>
               Pendaftaran berhasil untuk <strong>{formData.name}</strong> (NIM:{' '}
-              <span className="font-mono">{formData.nim}</span>).
+              <span className="font-mono">{formData.nim}</span>). Mengalihkan ke katalog...
             </span>
           </div>
         )}
@@ -148,8 +177,13 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <Button type="submit" size="lg" className="w-full text-xs font-semibold">
-            <span>Daftar Akun</span>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={loading}
+            className="w-full text-xs font-semibold"
+          >
+            <span>{loading ? 'Mendaftarkan...' : 'Daftar Akun'}</span>
             <ArrowRight className="size-3.5" />
           </Button>
         </form>
