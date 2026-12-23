@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\Contracts\ItemDirectory;
 use App\Contracts\RentalDirectory;
+use App\Models\User;
 use App\Services\DummyItemDirectory;
 use App\Services\DummyRentalDirectory;
 use App\Services\EmptyItemDirectory;
 use App\Services\EmptyRentalDirectory;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -33,6 +35,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('admin', fn (User $user) => $user->role === 'admin');
     }
 }
