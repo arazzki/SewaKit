@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   SlidersHorizontal,
@@ -8,13 +8,21 @@ import {
   MapPin,
   ArrowUpDown,
   PackageSearch,
+  WifiOff,
+  Loader2,
 } from "lucide-react";
+import { CATEGORIES, type CategorySlug } from "@/data/dummyItems";
+import { toApiError } from "@/lib/api";
 import {
-  CATEGORIES,
-  getCategoryName,
-  type CatalogItem,
-  type CategorySlug,
-} from "@/data/dummyItems";
+  getCatalogCategories,
+  offlineCategories,
+  searchCatalog,
+  searchOfflineCatalog,
+  type CatalogCategory,
+  type CatalogListItem,
+  type CatalogQuery,
+  type CatalogSort,
+} from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
 import SearchInput from "@/components/ui/search-input";
 import GlidePillTabs from "@/components/ui/glide-pill-tabs";
@@ -27,6 +35,27 @@ type SortOption =
   | "rating-tertinggi"
   | "nama";
 
+const SORT_TO_API: Record<SortOption, CatalogSort> = {
+  rekomendasi: "recommended",
+  "harga-terendah": "price_asc",
+  "harga-tertinggi": "price_desc",
+  "rating-tertinggi": "rating",
+  nama: "name",
+};
+
+const PRICE_CEILING = 100000;
+const PAGE_SIZE = 24;
+
+type SearchResult = {
+  key: string;
+  items: CatalogListItem[];
+  total: number;
+  page: number;
+  lastPage: number;
+  /** "offline" = backend tidak bisa dihubungi, data contoh yang ditampilkan. */
+  source: "api" | "offline";
+};
+
 const COD_FILTER_OPTIONS = [
   "Semua titik COD",
   "Gedung Selaru (TULT)",
@@ -35,12 +64,10 @@ const COD_FILTER_OPTIONS = [
 ];
 
 function CatalogFilterContent({
-  items,
   initialCategory,
   initialQuery,
   hasUrlParams,
 }: {
-  items: CatalogItem[];
   initialCategory: CategorySlug | "semua";
   initialQuery: string;
   hasUrlParams: boolean;
@@ -55,67 +82,106 @@ function CatalogFilterContent({
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
   const [sort, setSort] = useState<SortOption>("rekomendasi");
 
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const apiQuery = useMemo<CatalogQuery>(
+    () => ({
+      q: debouncedQuery,
+      category: category === "semua" ? undefined : category,
+      location: codPoint === "Semua titik COD" ? undefined : codPoint,
+      maxPrice: maxPrice < PRICE_CEILING ? maxPrice : undefined,
+      available: onlyAvailable,
+      sort: SORT_TO_API[sort],
+      perPage: PAGE_SIZE,
+    }),
+    [debouncedQuery, category, codPoint, maxPrice, onlyAvailable, sort],
+  );
+  const queryKey = JSON.stringify(apiQuery);
+
+  const [result, setResult] = useState<SearchResult | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const latestKey = useRef(queryKey);
+
+  // Ambil hasil dari API setiap filter berubah; kalau backend mati, pakai data contoh.
+  useEffect(() => {
+    latestKey.current = queryKey;
+    searchCatalog({ ...apiQuery, page: 1 })
+      .then((page) => {
+        if (latestKey.current !== queryKey) return;
+        setResult({
+          key: queryKey,
+          items: page.data,
+          total: page.meta.total,
+          page: page.meta.current_page,
+          lastPage: page.meta.last_page,
+          source: "api",
+        });
+      })
+      .catch((error) => {
+        if (latestKey.current !== queryKey) return;
+        // Error validasi (422) tetap error; selain itu anggap backend tidak tersedia.
+        if (toApiError(error).status === 422) {
+          setResult({ key: queryKey, items: [], total: 0, page: 1, lastPage: 1, source: "api" });
+          return;
+        }
+        const items = searchOfflineCatalog(apiQuery);
+        setResult({ key: queryKey, items, total: items.length, page: 1, lastPage: 1, source: "offline" });
+      });
+  }, [apiQuery, queryKey]);
+
+  const [categories, setCategories] = useState<CatalogCategory[] | null>(null);
+  useEffect(() => {
+    getCatalogCategories()
+      .then(setCategories)
+      .catch(() => setCategories(offlineCategories()));
+  }, []);
+
+  const isLoading = result === null || result.key !== queryKey;
+  const filteredItems = result?.items ?? [];
+  const isOffline = result?.source === "offline";
+
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { semua: items.length };
-    for (const cat of CATEGORIES) {
-      counts[cat.slug] = items.filter((i) => i.category === cat.slug).length;
-    }
+    const list = categories ?? offlineCategories();
+    const counts: Record<string, number> = {};
+    for (const cat of list) counts[cat.slug] = cat.itemCount;
+    counts.semua = list.reduce((sum, cat) => sum + cat.itemCount, 0);
     return counts;
-  }, [items]);
+  }, [categories]);
 
-  const filteredItems = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
-
-    const result = items.filter((item) => {
-      const matchesKeyword =
-        keyword === "" ||
-        item.name.toLowerCase().includes(keyword) ||
-        item.sku.toLowerCase().includes(keyword) ||
-        item.description.toLowerCase().includes(keyword) ||
-        item.ownerName.toLowerCase().includes(keyword) ||
-        getCategoryName(item.category).toLowerCase().includes(keyword);
-
-      const matchesCategory = category === "semua" || item.category === category;
-      const matchesPrice = item.pricePerDay <= maxPrice;
-      const matchesCod =
-        codPoint === "Semua titik COD" || item.codLocation === codPoint;
-      const matchesAvail = !onlyAvailable || item.unitsAvailable > 0;
-
-      return (
-        matchesKeyword &&
-        matchesCategory &&
-        matchesPrice &&
-        matchesCod &&
-        matchesAvail
-      );
-    });
-
-    if (sort === "harga-terendah") {
-      return [...result].sort((a, b) => a.pricePerDay - b.pricePerDay);
+  async function loadMore() {
+    if (!result || result.page >= result.lastPage) return;
+    setLoadingMore(true);
+    try {
+      const page = await searchCatalog({ ...apiQuery, page: result.page + 1 });
+      if (latestKey.current !== result.key) return;
+      setResult({
+        ...result,
+        items: [...result.items, ...page.data],
+        page: page.meta.current_page,
+        lastPage: page.meta.last_page,
+      });
+    } catch {
+      // Biarkan hasil yang sudah ada; pengguna bisa mencoba lagi.
+    } finally {
+      setLoadingMore(false);
     }
-    if (sort === "harga-tertinggi") {
-      return [...result].sort((a, b) => b.pricePerDay - a.pricePerDay);
-    }
-    if (sort === "rating-tertinggi") {
-      return [...result].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    }
-    if (sort === "nama") {
-      return [...result].sort((a, b) => a.name.localeCompare(b.name));
-    }
-    return result;
-  }, [items, query, category, maxPrice, codPoint, onlyAvailable, sort]);
+  }
 
   const isFiltered =
     query !== "" ||
     category !== "semua" ||
-    maxPrice < 100000 ||
+    maxPrice < PRICE_CEILING ||
     codPoint !== "Semua titik COD" ||
     onlyAvailable;
 
   function resetFilters() {
     setQuery("");
     setCategory("semua");
-    setMaxPrice(100000);
+    setMaxPrice(PRICE_CEILING);
     setCodPoint("Semua titik COD");
     setOnlyAvailable(false);
     setSort("rekomendasi");
@@ -244,24 +310,77 @@ function CatalogFilterContent({
         </div>
       </div>
 
+      {isOffline && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-warning-border bg-warning-subtle px-4 py-3 text-xs text-warning-ink"
+        >
+          <WifiOff className="mt-0.5 size-4 shrink-0" />
+          <p>
+            <strong>Server katalog tidak bisa dihubungi.</strong> Sementara ini
+            yang tampil adalah data contoh. Pastikan backend menyala, lalu muat
+            ulang halaman.
+          </p>
+        </div>
+      )}
+
       {/* Results Meta Bar */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs text-ink-muted">
-          Menampilkan{" "}
-          <span className="font-mono font-bold text-ink">
-            {filteredItems.length}
-          </span>{" "}
-          dari <span className="font-mono">{items.length}</span> alat terdaftar
+        <p className="text-xs text-ink-muted" aria-live="polite">
+          {isLoading && result === null ? (
+            "Memuat katalog..."
+          ) : (
+            <>
+              Menampilkan{" "}
+              <span className="font-mono font-bold text-ink">
+                {result?.total ?? 0}
+              </span>{" "}
+              dari <span className="font-mono">{categoryCounts.semua}</span> alat
+              terdaftar
+            </>
+          )}
         </p>
+        {isLoading && result !== null && (
+          <Loader2 className="size-4 animate-spin text-ink-subtle" aria-label="Memuat" />
+        )}
       </div>
 
       {/* Equipment Grid */}
-      {filteredItems.length > 0 ? (
+      {result === null ? (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredItems.map((item) => (
-            <ItemCard key={item.id} item={item} />
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-96 animate-pulse rounded-2xl border border-hairline bg-surface"
+            />
           ))}
         </div>
+      ) : filteredItems.length > 0 ? (
+        <>
+          <div
+            className={`grid grid-cols-1 gap-5 transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${
+              isLoading ? "opacity-60" : ""
+            }`}
+          >
+            {filteredItems.map((item) => (
+              <ItemCard key={item.id} item={item} />
+            ))}
+          </div>
+
+          {result.page < result.lastPage && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:border-ink disabled:cursor-wait disabled:opacity-60"
+              >
+                {loadingMore && <Loader2 className="size-3.5 animate-spin" />}
+                <span>Tampilkan lebih banyak</span>
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="glass-panel rounded-2xl border border-dashed p-12 text-center">
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-canvas text-ink-muted">
@@ -287,7 +406,7 @@ function CatalogFilterContent({
   );
 }
 
-export default function CatalogView({ items }: { items: CatalogItem[] }) {
+export default function CatalogView() {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category") as CategorySlug | null;
   const urlQuery = searchParams.get("q") ?? "";
@@ -302,7 +421,6 @@ export default function CatalogView({ items }: { items: CatalogItem[] }) {
   return (
     <CatalogFilterContent
       key={`${validUrlCategory}|${urlQuery}`}
-      items={items}
       initialCategory={validUrlCategory}
       initialQuery={urlQuery}
       hasUrlParams={hasUrlParams}
