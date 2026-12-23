@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\HandoverStatus;
+use Database\Factories\HandoverFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+#[Fillable([
+    'rental_id', 'item_id', 'item_name', 'owner_id', 'renter_id', 'start_date', 'end_date',
+    'cod_location', 'cod_time', 'deposit_amount', 'components', 'code', 'status',
+    'late_days', 'dispute_reason', 'picked_up_at', 'returned_at', 'completed_at', 'disputed_at',
+])]
+#[Hidden(['code'])]
+class Handover extends Model
+{
+    /** @use HasFactory<HandoverFactory> */
+    use HasFactory;
+
+    public const ROLE_RENTER = 'PENYEWA';
+
+    public const ROLE_OWNER = 'PEMILIK';
+
+    protected function casts(): array
+    {
+        return [
+            'status' => HandoverStatus::class,
+            'components' => 'array',
+            'start_date' => 'immutable_date',
+            'end_date' => 'immutable_date',
+            'deposit_amount' => 'integer',
+            'late_days' => 'integer',
+            'picked_up_at' => 'immutable_datetime',
+            'returned_at' => 'immutable_datetime',
+            'completed_at' => 'immutable_datetime',
+            'disputed_at' => 'immutable_datetime',
+        ];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function renter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'renter_id');
+    }
+
+    /** @return BelongsTo<Item, $this> */
+    public function item(): BelongsTo
+    {
+        return $this->belongsTo(Item::class);
+    }
+
+    /** @return HasMany<HandoverChecklist, $this> */
+    public function checklists(): HasMany
+    {
+        return $this->hasMany(HandoverChecklist::class);
+    }
+
+    /** @return HasOne<HandoverChecklist, $this> */
+    public function pickupChecklist(): HasOne
+    {
+        return $this->hasOne(HandoverChecklist::class)->where('stage', HandoverChecklist::STAGE_PICKUP);
+    }
+
+    /** @return HasOne<HandoverChecklist, $this> */
+    public function returnChecklist(): HasOne
+    {
+        return $this->hasOne(HandoverChecklist::class)->where('stage', HandoverChecklist::STAGE_RETURN);
+    }
+
+    /** Peran pengguna pada serah terima ini, atau null jika bukan pihak yang terlibat. */
+    public function roleOf(?User $user): ?string
+    {
+        return match ($user?->id) {
+            null => null,
+            $this->renter_id => self::ROLE_RENTER,
+            $this->owner_id => self::ROLE_OWNER,
+            default => null,
+        };
+    }
+
+    /** @return list<string> */
+    public function componentIds(): array
+    {
+        return array_values(array_map(fn (array $c) => (string) $c['id'], $this->components ?? []));
+    }
+
+    /** @param Builder<Handover> $query */
+    public function scopeInvolving(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $q) => $q->where('renter_id', $user->id)->orWhere('owner_id', $user->id));
+    }
+}
