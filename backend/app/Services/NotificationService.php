@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Services;
+
+use App\Mail\NotificationMail;
+use App\Models\Notification;
+use App\Models\User;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
+
+/**
+ * Pintu tunggal untuk membuat notifikasi. Fitur lain cukup memanggil, misalnya:
+ *
+ *   app(NotificationService::class)->rentalApproved($penyewa, 'ESP32', $rentalId);
+ *
+ * Panggil setelah transaksi database selesai supaya email tidak terkirim
+ * untuk perubahan yang akhirnya dibatalkan.
+ */
+class NotificationService
+{
+    public const TIMEZONE = 'Asia/Jakarta';
+
+    /**
+     * Jika $dedupeKey sudah pernah dipakai, notifikasi lama dikembalikan
+     * dan tidak ada email baru yang dikirim.
+     */
+    public function send(
+        User $user,
+        string $type,
+        string $title,
+        string $message,
+        ?int $rentalId = null,
+        bool $email = true,
+        ?string $dedupeKey = null,
+    ): Notification {
+        $data = [
+            'user_id' => $user->id,
+            'rental_id' => $rentalId,
+            'type' => $type,
+            'title' => $title,
+            'message' => $message,
+        ];
+
+        $notification = $dedupeKey === null
+            ? Notification::create($data)
+            : Notification::createOrFirst(['dedupe_key' => $dedupeKey], $data);
+
+        if ($email && $notification->wasRecentlyCreated) {
+            $this->sendEmail($user, $notification);
+        }
+
+        return $notification;
+    }
+
+    // Fitur 7: pengajuan & persetujuan
+
+    public function rentalRequested(User $owner, string $renterName, string $itemName, int $rentalId): Notification
+    {
+        return $this->send($owner, Notification::TYPE_TRANSAKSI, 'Pengajuan Sewa Baru',
+            "{$renterName} mengajukan sewa {$itemName}. Tanggapi dalam 24 jam sebelum pengajuan batal otomatis.", $rentalId);
+    }
+
+    public function rentalApproved(User $renter, string $itemName, int $rentalId): Notification
+    {
+        return $this->send($renter, Notification::TYPE_TRANSAKSI, 'Pengajuan Disetujui',
+            "Pengajuan sewa {$itemName} disetujui. Selesaikan pembayaran dalam 2 jam.", $rentalId);
+    }
+
+    public function rentalRejected(User $renter, string $itemName, int $rentalId, ?string $reason = null): Notification
+    {
+        return $this->send($renter, Notification::TYPE_TRANSAKSI, 'Pengajuan Ditolak',
+            "Pengajuan sewa {$itemName} ditolak pemilik.".($reason ? " Alasan: {$reason}" : ''), $rentalId);
+    }
+
+    // Fitur 8: pembatalan
+
+    public function rentalCancelled(User $user, string $itemName, int $rentalId, ?string $reason = null): Notification
+    {
+        return $this->send($user, Notification::TYPE_TRANSAKSI, 'Sewa Dibatalkan',
+            "Sewa {$itemName} dibatalkan.".($reason ? " Alasan: {$reason}" : ''), $rentalId);
+    }
+
+    // Fitur 9: pembayaran. Aman dipanggil berulang karena webhook bisa terkirim lebih dari sekali.
+
+    public function paymentReceived(User $user, string $itemName, int $rentalId): Notification
+    {
+        return $this->send($user, Notification::TYPE_TRANSAKSI, 'Pembayaran Diterima',
+            "Pembayaran sewa {$itemName} telah diterima. Kontak untuk janjian COD kini terbuka.", $rentalId,
+            dedupeKey: "payment-received:{$rentalId}:{$user->id}");
+    }
+
+    // Fitur 11 & 12
+
+    public function reviewReceived(User $reviewee, string $reviewerName, int $rating, int $rentalId): Notification
+    {
+        return $this->send($reviewee, Notification::TYPE_TRANSAKSI, 'Ulasan Baru',
+            "{$reviewerName} memberi Anda {$rating} bintang.", $rentalId, email: false);
+    }
+
+    public function returnReminder(User $renter, string $itemName, int $rentalId, CarbonInterface $endDate): Notification
+    {
+        return $this->send($renter, Notification::TYPE_PENGINGAT, 'Pengingat Jatuh Tempo (H-1)',
+            "Masa sewa {$itemName} berakhir besok, {$this->formatDate($endDate)}. Siapkan pengembalian di titik COD kampus.",
+            $rentalId, dedupeKey: "return-reminder:{$rentalId}:{$endDate->toDateString()}");
+    }
+
+    public function overdue(User $user, string $itemName, int $rentalId, CarbonInterface $endDate): Notification
+    {
+        return $this->send($user, Notification::TYPE_PENGINGAT, 'Pengembalian Terlambat',
+            "Sewa {$itemName} seharusnya dikembalikan pada {$this->formatDate($endDate)}. Denda keterlambatan dapat dikenakan.",
+            $rentalId, dedupeKey: "overdue:{$rentalId}:{$endDate->toDateString()}:{$user->id}");
+    }
+
+    private function formatDate(CarbonInterface $date): string
+    {
+        return $date->locale('id')->translatedFormat('j F Y');
+    }
+
+    /** Gagal kirim email tidak boleh menggagalkan proses utama (misalnya pembayaran). */
+    private function sendEmail(User $user, Notification $notification): void
+    {
+        try {
+            Mail::to($user)->send(new NotificationMail($user, $notification));
+        } catch (Throwable $e) {
+            Log::error('Email notifikasi gagal dikirim.', [
+                'notification_id' => $notification->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+}

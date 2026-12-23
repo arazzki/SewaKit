@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -33,4 +35,20 @@ Route::get('/health', function () {
 // Route::prefix('payments')->group(function () { ... });
 
 // Fitur 11 & 12 (Alwan): Rating, Ulasan, Notifikasi & Pengingat
-// Route::prefix('reviews')->group(function () { ... });
+Route::prefix('reviews')->group(function () {
+    Route::get('/', [ReviewController::class, 'index']);
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/', [ReviewController::class, 'store']);
+        Route::post('/{review}/reply', [ReviewController::class, 'reply'])->whereNumber('review');
+        Route::post('/{review}/helpful', [ReviewController::class, 'toggleHelpful'])->whereNumber('review');
+    });
+});
+
+Route::prefix('notifications')->middleware('auth')->group(function () {
+    Route::get('/', [NotificationController::class, 'index']);
+    Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::patch('/read-all', [NotificationController::class, 'markAllAsRead']);
+    Route::patch('/{notificationId}/read', [NotificationController::class, 'markAsRead'])->whereNumber('notificationId');
+    Route::delete('/{notificationId}', [NotificationController::class, 'destroy'])->whereNumber('notificationId');
+});
