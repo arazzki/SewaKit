@@ -1,19 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import Badge from '@/components/ui/badge';
 import Button from '@/components/ui/button';
 import Card from '@/components/ui/card';
 import Input from '@/components/ui/input';
-import { CheckCircle2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { useRentalSession } from '@/context/RentalSessionContext';
 
 export default function ProfilePage() {
+  const router = useRouter();
+  const { session, isHydrating, logout } = useRentalSession();
+
   const [user, setUser] = useState({
-    name: 'Azriel Raihan',
-    nim: '103032400010',
-    email: 'azriel@student.telkomuniversity.ac.id',
-    phone: '0812-3456-7890',
+    name: '',
+    nim: '',
+    email: '',
+    phone: '',
     prodi: 'S1 Teknologi Informasi',
   });
 
@@ -23,17 +29,84 @@ export default function ProfilePage() {
     confirmPassword: '',
   });
 
+  const [loadingProfile, setLoadingProfile] = useState(false);
   const [savedAlert, setSavedAlert] = useState<string | null>(null);
+  const [errorAlert, setErrorAlert] = useState<string | null>(null);
 
-  const handleProfileSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (isHydrating) return;
+
+    if (session.role === 'guest') {
+      router.push('/login?redirect=/profile');
+      return;
+    }
+
+    setUser({
+      name: session.name || '',
+      nim: session.nim || '',
+      email: session.email || '',
+      phone: session.phone || '',
+      prodi: session.prodi || 'S1 Teknologi Informasi',
+    });
+  }, [session, isHydrating, router]);
+
+  const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSavedAlert('Data profil berhasil diperbarui.');
+    setSavedAlert(null);
+    setErrorAlert(null);
+    setLoadingProfile(true);
+
+    try {
+      const res = await apiFetch<{
+        message: string;
+        user: {
+          name: string;
+          nim?: string | null;
+          email: string;
+          phone?: string | null;
+        };
+      }>('/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify({
+          name: user.name,
+          phone: user.phone,
+        }),
+      });
+
+      setUser((prev) => ({
+        ...prev,
+        name: res.user.name,
+        nim: res.user.nim ?? prev.nim,
+        email: res.user.email,
+        phone: res.user.phone ?? '',
+      }));
+      setSavedAlert(res.message || 'Data profil berhasil diperbarui.');
+    } catch (err) {
+      setErrorAlert(
+        err instanceof Error ? err.message : 'Gagal memperbarui profil.',
+      );
+    } finally {
+      setLoadingProfile(false);
+    }
   };
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSavedAlert('Kata sandi akun berhasil diperbarui.');
+    setSavedAlert(null);
+    setErrorAlert(null);
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setErrorAlert('Konfirmasi kata sandi baru tidak cocok.');
+      return;
+    }
+
+    setSavedAlert('Fitur ubah kata sandi akan segera disambungkan ke backend.');
     setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/login');
   };
 
   return (
@@ -56,23 +129,52 @@ export default function ProfilePage() {
           </div>
         )}
 
+        {errorAlert && (
+          <div className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="size-4" />
+              {errorAlert}
+            </span>
+            <button onClick={() => setErrorAlert(null)} className="font-semibold underline">
+              Tutup
+            </button>
+          </div>
+        )}
+
         <Card className="p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="h-14 w-14 rounded-2xl bg-ink flex items-center justify-center text-canvas font-mono text-xl font-bold">
-              {user.name.charAt(0)}
+              {(user.name || 'U').charAt(0).toUpperCase()}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold text-ink">{user.name}</h2>
+                <h2 className="text-lg font-bold text-ink">
+                  {user.name || 'Memuat...'}
+                </h2>
                 <Badge variant="available" dot>
-                  Mahasiswa Aktif
+                  {session.role === 'moderator' ? 'Moderator' : 'Mahasiswa Aktif'}
                 </Badge>
               </div>
               <p className="text-xs text-ink-muted mt-1">
-                NIM <span className="font-mono font-medium text-ink">{user.nim}</span> • {user.prodi}
+                {user.nim ? (
+                  <>
+                    NIM <span className="font-mono font-medium text-ink">{user.nim}</span> •{' '}
+                  </>
+                ) : null}
+                {user.prodi}
               </p>
             </div>
           </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleLogout}
+            className="text-xs"
+          >
+            <LogOut className="size-3.5" />
+            <span>Keluar</span>
+          </Button>
         </Card>
 
         <Card className="p-6">
@@ -87,6 +189,7 @@ export default function ProfilePage() {
                 </label>
                 <Input
                   type="text"
+                  required
                   value={user.name}
                   onChange={(e) => setUser({ ...user, name: e.target.value })}
                   className="bg-canvas focus:bg-surface"
@@ -120,7 +223,9 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <Button type="submit">Simpan Perubahan</Button>
+            <Button type="submit" disabled={loadingProfile}>
+              {loadingProfile ? 'Menyimpan...' : 'Simpan Perubahan'}
+            </Button>
           </form>
         </Card>
 
