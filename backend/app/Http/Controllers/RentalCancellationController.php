@@ -34,4 +34,25 @@ class RentalCancellationController extends Controller
             $this->cancellations->cancel($rental->id, $request->user(), $validated['reason'] ?? null)
         );
     }
+
+    public function noShow(Request $request, Rental $rental): RentalResource
+    {
+        Gate::authorize('view', $rental);
+        $validated = $request->validate([
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'photo.required' => 'Foto lokasi COD wajib dilampirkan.',
+            'photo.image' => 'Lampiran harus berupa gambar.',
+            'photo.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+        ]);
+
+        return new RentalResource($this->cancellations->reportNoShow(
+            $rental->id,
+            $request->user(),
+            $request->file('photo'),
+            $validated['notes'] ?? null,
+        ));
+    }
 }

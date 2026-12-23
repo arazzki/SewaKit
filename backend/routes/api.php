@@ -41,6 +41,7 @@ Route::prefix('rentals')->group(function () {
 
         Route::get('/{rental}/cancellation-preview', [RentalCancellationController::class, 'preview'])->whereNumber('rental');
         Route::post('/{rental}/cancel', [RentalCancellationController::class, 'cancel'])->whereNumber('rental');
+        Route::post('/{rental}/no-show', [RentalCancellationController::class, 'noShow'])->whereNumber('rental');
     });
 });
 

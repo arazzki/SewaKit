@@ -7,10 +7,15 @@ use App\Enums\RentalStatus;
 use App\Exceptions\RentalConflictException;
 use App\Models\Rental;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 /** Fitur 8: pembatalan dan no-show. */
 class RentalCancellationService
 {
+    /** Lama menunggu di titik COD sebelum boleh melapor. */
+    public const NO_SHOW_WAIT_MINUTES = 30;
+
     private const CANCELLABLE = [
         RentalStatus::MENUNGGU_PERSETUJUAN,
         RentalStatus::DISETUJUI_MENUNGGU_BAYAR,
@@ -58,5 +63,38 @@ class RentalCancellationService
         }
 
         return $this->refunds->forCancellation($rental, $party, now());
+    }
+
+    /** Pihak yang absen selalu lawan dari pelapor. $reporter harus penyewa atau pemilik sewa ini. */
+    public function reportNoShow(int $rentalId, User $reporter, UploadedFile $photo, ?string $notes): Rental
+    {
+        // Disk privat: foto ini bukti, bukan konten publik.
+        $path = $photo->store('no-show', 'local');
+
+        try {
+            return $this->transition->apply($rentalId, [RentalStatus::SIAP_COD], function (Rental $rental) use ($reporter, $path, $notes): array {
+                if ($rental->cod_at->addMinutes(self::NO_SHOW_WAIT_MINUTES) > now()) {
+                    throw new RentalConflictException('No-show baru bisa dilaporkan 30 menit setelah waktu COD.');
+                }
+
+                $absent = $rental->partyOf($reporter) === Rental::OWNER ? Rental::RENTER : Rental::OWNER;
+                $settlement = $this->refunds->forNoShow($rental, $absent);
+
+                return [
+                    'status' => RentalStatus::BATAL_NO_SHOW,
+                    'no_show_party' => $absent,
+                    'no_show_photo_path' => $path,
+                    'cancelled_by' => Rental::SYSTEM,
+                    'cancel_reason' => $notes,
+                    'cancelled_at' => now(),
+                    'refund_amount' => $settlement->refundAmount,
+                    'owner_compensation' => $settlement->ownerCompensation,
+                ];
+            });
+        } catch (RentalConflictException $e) {
+            Storage::disk('local')->delete($path);
+
+            throw $e;
+        }
     }
 }
