@@ -6,9 +6,8 @@ use App\Contracts\ItemDirectory;
 use App\Contracts\RentalDirectory;
 use App\Models\User;
 use App\Services\DummyItemDirectory;
-use App\Services\DummyRentalDirectory;
+use App\Services\EloquentRentalDirectory;
 use App\Services\EmptyItemDirectory;
-use App\Services\EmptyRentalDirectory;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,10 +23,7 @@ class AppServiceProvider extends ServiceProvider
             ? DummyItemDirectory::class
             : EmptyItemDirectory::class);
 
-        // SEMENTARA (fitur 11 & 12): ganti dengan implementasi yang membaca tabel sewa.
-        $this->app->bind(RentalDirectory::class, $this->app->environment('local')
-            ? DummyRentalDirectory::class
-            : EmptyRentalDirectory::class);
+        $this->app->bind(RentalDirectory::class, EloquentRentalDirectory::class);
     }
 
     /**
