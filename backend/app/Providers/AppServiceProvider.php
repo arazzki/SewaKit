@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Contracts\ItemDirectory;
+use App\Contracts\RentalDirectory;
 use App\Services\DummyItemDirectory;
+use App\Services\DummyRentalDirectory;
 use App\Services\EmptyItemDirectory;
+use App\Services\EmptyRentalDirectory;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -18,6 +21,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ItemDirectory::class, $this->app->environment('local')
             ? DummyItemDirectory::class
             : EmptyItemDirectory::class);
+
+        // SEMENTARA (fitur 11 & 12): ganti dengan implementasi yang membaca tabel sewa.
+        $this->app->bind(RentalDirectory::class, $this->app->environment('local')
+            ? DummyRentalDirectory::class
+            : EmptyRentalDirectory::class);
     }
 
     /**

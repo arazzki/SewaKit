@@ -13,3 +13,9 @@ Artisan::command('inspire', function () {
 Schedule::command('rentals:cancel-expired')
     ->everyMinute()
     ->withoutOverlapping(5);
+
+// Fitur 12: pengingat pengembalian H-1 dan sewa terlambat
+Schedule::command('rentals:send-reminders')
+    ->dailyAt('08:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
