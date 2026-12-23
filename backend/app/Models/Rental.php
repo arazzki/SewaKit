@@ -50,6 +50,12 @@ class Rental extends Model
         return $this->belongsTo(User::class, 'renter_id');
     }
 
+    /** Peran pengguna di sewa ini. Pastikan dulu ia memang salah satu pihak. */
+    public function partyOf(User $user): string
+    {
+        return $user->id === $this->renter_id ? self::RENTER : self::OWNER;
+    }
+
     /** Sewa yang masih menahan jadwal. Batas waktu dicek di sini supaya tidak bergantung pada scheduler. */
     public function scopeBlocking(Builder $query): void
     {

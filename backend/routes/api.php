@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RentalCancellationController;
 use App\Http\Controllers\RentalController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +38,9 @@ Route::prefix('rentals')->group(function () {
         Route::get('/{rental}', [RentalController::class, 'show'])->whereNumber('rental');
         Route::post('/{rental}/approve', [RentalController::class, 'approve'])->whereNumber('rental');
         Route::post('/{rental}/reject', [RentalController::class, 'reject'])->whereNumber('rental');
+
+        Route::get('/{rental}/cancellation-preview', [RentalCancellationController::class, 'preview'])->whereNumber('rental');
+        Route::post('/{rental}/cancel', [RentalCancellationController::class, 'cancel'])->whereNumber('rental');
     });
 });
 
