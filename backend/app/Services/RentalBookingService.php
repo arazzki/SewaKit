@@ -9,6 +9,7 @@ use App\Exceptions\RentalConflictException;
 use App\Models\Rental;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,8 @@ class RentalBookingService
     public const HOLD_HOURS = 24;
 
     public const PAYMENT_HOURS = 2;
+
+    private const ITEM_BUSY = 'Barang sedang diproses pengguna lain. Coba lagi.';
 
     public function __construct(private readonly RentalTransition $transition) {}
 
@@ -60,17 +63,16 @@ class RentalBookingService
             return $rental;
         };
 
-        // Dikunci per barang supaya dua pengajuan bersamaan tidak sama-sama lolos cek bentrok.
         try {
-            return Cache::lock("rental-item:{$item->id}", 10)->block(3, fn () => DB::transaction($create));
+            return $this->withItemLock($item->id, fn () => DB::transaction($create));
         } catch (LockTimeoutException) {
-            throw new RentalConflictException('Barang sedang diproses pengguna lain. Coba lagi.');
+            throw new RentalConflictException(self::ITEM_BUSY);
         }
     }
 
     public function approve(int $rentalId): Rental
     {
-        return $this->transition->apply($rentalId, [RentalStatus::MENUNGGU_PERSETUJUAN], function (Rental $rental): array {
+        $approve = fn () => $this->transition->apply($rentalId, [RentalStatus::MENUNGGU_PERSETUJUAN], function (Rental $rental): array {
             // Dicek di sini karena scheduler bisa terlambat membatalkan.
             if ($rental->hold_expires_at <= now()) {
                 throw new RentalConflictException('Batas 24 jam untuk menanggapi pengajuan sudah lewat.');
@@ -84,6 +86,12 @@ class RentalBookingService
                 'payment_expires_at' => now()->addHours(self::PAYMENT_HOURS)->min($rental->cod_at),
             ];
         });
+
+        try {
+            return $this->withItemLock($this->itemIdOf($rentalId), $approve);
+        } catch (LockTimeoutException) {
+            throw new RentalConflictException(self::ITEM_BUSY);
+        }
     }
 
     public function reject(int $rentalId, ?string $reason): Rental
@@ -98,22 +106,37 @@ class RentalBookingService
      * Dipanggil fitur 9 setelah pembayaran diterima. Aman dipanggil berulang.
      *
      * @throws RentalConflictException Pesanan sudah batal atau batas bayar lewat; uangnya harus dikembalikan.
+     * @throws LockTimeoutException Barang sedang diproses; coba lagi, jangan kembalikan uangnya.
      */
     public function markPaid(int $rentalId): Rental
     {
         try {
-            return $this->transition->apply($rentalId, [RentalStatus::DISETUJUI_MENUNGGU_BAYAR], function (Rental $rental): array {
+            return $this->withItemLock($this->itemIdOf($rentalId), fn () => $this->transition->apply($rentalId, [RentalStatus::DISETUJUI_MENUNGGU_BAYAR], function (Rental $rental): array {
                 if ($rental->payment_expires_at <= now()) {
                     throw new RentalConflictException('Batas waktu pembayaran sudah lewat.');
                 }
 
                 return ['status' => RentalStatus::SIAP_COD, 'paid_at' => now()];
-            });
+            }));
         } catch (RentalConflictException $e) {
             // Webhook yang sama bisa datang lebih dari sekali, bahkan bersamaan.
             $rental = Rental::findOrFail($rentalId);
 
             return $rental->paid_at !== null ? $rental : throw $e;
         }
+    }
+
+    /**
+     * Semua yang membuat atau memperpanjang penahanan jadwal harus lewat sini, supaya
+     * dua sewa untuk barang yang sama tidak lolos bersamaan.
+     */
+    private function withItemLock(int $itemId, Closure $callback): Rental
+    {
+        return Cache::lock("rental-item:{$itemId}", 10)->block(3, $callback);
+    }
+
+    private function itemIdOf(int $rentalId): int
+    {
+        return Rental::findOrFail($rentalId)->item_id;
     }
 }

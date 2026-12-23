@@ -8,8 +8,11 @@ use App\Exceptions\RentalConflictException;
 use App\Models\Rental;
 use App\Models\User;
 use App\Services\RentalBookingService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 class RentalApprovalTest extends TestCase
@@ -107,6 +110,29 @@ class RentalApprovalTest extends TestCase
         $this->act(Rental::factory()->create(['status' => RentalStatus::DITOLAK]), 'approve')
             ->assertConflict()
             ->assertJsonPath('message', 'Status sewa sudah berubah. Muat ulang halaman.');
+    }
+
+    /** Tanpa kunci barang, pengajuan baru bisa menyelip tepat saat batas waktu dan jadwal terisi ganda. */
+    public function test_approval_waits_for_item_lock(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        $rental = Rental::factory()->create(['item_id' => 7]);
+        Cache::lock('rental-item:7', 60)->get();
+
+        $this->act($rental, 'approve')->assertConflict();
+        $this->assertSame(RentalStatus::MENUNGGU_PERSETUJUAN, $rental->fresh()->status);
+    }
+
+    /** Bukan RentalConflictException: pemanggil harus mencoba lagi, bukan mengembalikan uang. */
+    public function test_payment_during_item_lock_asks_for_retry(): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        $rental = Rental::factory()->approved()->create(['item_id' => 7]);
+        Cache::lock('rental-item:7', 60)->get();
+
+        $this->expectException(LockTimeoutException::class);
+
+        app(RentalBookingService::class)->markPaid($rental->id);
     }
 
     public function test_mark_paid(): void

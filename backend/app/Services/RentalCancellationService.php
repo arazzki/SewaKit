@@ -9,6 +9,7 @@ use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Throwable;
 
 /** Fitur 8: pembatalan dan no-show. */
@@ -70,7 +71,8 @@ class RentalCancellationService
     public function reportNoShow(int $rentalId, User $reporter, UploadedFile $photo, ?string $notes): Rental
     {
         // Disk privat: foto ini bukti, bukan konten publik.
-        $path = $photo->store('no-show', 'local');
+        $path = $photo->store('no-show', 'local')
+            ?: throw new RuntimeException('Foto no-show gagal disimpan.');
 
         try {
             return $this->transition->apply($rentalId, [RentalStatus::SIAP_COD], function (Rental $rental) use ($reporter, $path, $notes): array {

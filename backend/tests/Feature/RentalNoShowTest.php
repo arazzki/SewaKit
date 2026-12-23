@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Enums\RentalStatus;
 use App\Models\Rental;
 use App\Models\User;
+use App\Services\RentalCancellationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Tests\TestCase;
 
 class RentalNoShowTest extends TestCase
@@ -26,11 +28,19 @@ class RentalNoShowTest extends TestCase
         $this->rental = Rental::factory()->paid()->create(['cod_at' => now()->subMinutes(30)]);
     }
 
+    /** PNG 1x1. fake()->image() butuh ekstensi GD yang tidak ada di image Docker. */
+    private function photo(): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('lokasi.png', base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+        ));
+    }
+
     private function report(User $as, array $body = []): TestResponse
     {
         return $this->actingAs($as)->postJson(
             "/api/rentals/{$this->rental->id}/no-show",
-            [...['photo' => UploadedFile::fake()->image('lokasi.jpg')], ...$body],
+            [...['photo' => $this->photo()], ...$body],
         );
     }
 
@@ -87,6 +97,25 @@ class RentalNoShowTest extends TestCase
 
         $this->assertSame('RENTER', $this->rental->fresh()->no_show_party);
         $this->assertCount(1, Storage::disk('local')->allFiles());
+    }
+
+    public function test_failed_upload_does_not_settle_the_rental(): void
+    {
+        $photo = new class($this->photo()->getPathname(), 'lokasi.png') extends UploadedFile
+        {
+            public function store($path = '', $options = []): false
+            {
+                return false;
+            }
+        };
+
+        try {
+            app(RentalCancellationService::class)->reportNoShow($this->rental->id, $this->rental->owner, $photo, null);
+            $this->fail('Laporan tanpa foto tersimpan seharusnya gagal.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Foto no-show gagal disimpan.', $e->getMessage());
+        }
+        $this->assertSame(RentalStatus::SIAP_COD, $this->rental->fresh()->status);
     }
 
     public function test_stranger_cannot_report(): void
