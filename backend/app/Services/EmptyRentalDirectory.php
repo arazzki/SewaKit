@@ -6,7 +6,7 @@ use App\Contracts\RentalDirectory;
 use App\Data\RentalInfo;
 use Carbon\CarbonImmutable;
 
-/** Dipakai selama tabel sewa belum ada: tidak ada sewa, jadi ulasan selalu ditolak. */
+/** Pengganti untuk tes: tidak ada sewa, jadi ulasan selalu ditolak. */
 class EmptyRentalDirectory implements RentalDirectory
 {
     public function find(int $rentalId): ?RentalInfo

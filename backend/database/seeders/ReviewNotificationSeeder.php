@@ -2,22 +2,35 @@
 
 namespace Database\Seeders;
 
+use App\Enums\RentalStatus;
 use App\Models\Notification;
+use App\Models\Rental;
 use App\Models\Review;
 use App\Models\User;
-use App\Services\DummyRentalDirectory;
+use App\Services\DummyItemDirectory;
+use App\Services\NotificationService;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
 /** Data contoh fitur 11 & 12: php artisan db:seed --class=ReviewNotificationSeeder */
 class ReviewNotificationSeeder extends Seeder
 {
+    private const RENTER_EMAIL = 'penyewa@sewakit.test';
+
     public function run(): void
     {
-        $renter = $this->user('Budi Santoso', DummyRentalDirectory::RENTER_EMAIL);
-        $owner = $this->user('Siti Aminah', DummyRentalDirectory::OWNER_EMAIL);
+        $renter = $this->user('Budi Santoso', self::RENTER_EMAIL);
+        $owner = $this->user('Siti Aminah', DummyItemDirectory::OWNER_EMAIL);
 
-        // Sewa contoh #2 sengaja belum diulas supaya form ulasan bisa dicoba.
-        Review::firstOrCreate(['rental_id' => 1, 'reviewer_id' => $renter->id], [
+        $today = CarbonImmutable::today(NotificationService::TIMEZONE);
+        $reviewed = $this->rental($renter, $owner, 1, 'ESP32 DevKit V1', $today->subDays(7), RentalStatus::SELESAI);
+        // Sengaja belum diulas supaya form ulasan bisa dicoba.
+        $this->rental($renter, $owner, 2, 'Kamera Mirrorless', $today->subDays(3), RentalStatus::SELESAI);
+        // Bahan pengingat H-1 dan pemberitahuan terlambat.
+        $this->rental($renter, $owner, 3, 'Multimeter Digital', $today->addDay(), RentalStatus::DISEWA);
+        $this->rental($renter, $owner, 4, 'Proyektor Mini', $today->subDay(), RentalStatus::DISEWA);
+
+        Review::firstOrCreate(['rental_id' => $reviewed->id, 'reviewer_id' => $renter->id], [
             'item_id' => 1,
             'reviewee_id' => $owner->id,
             'reviewer_role' => Review::ROLE_PENYEWA,
@@ -26,7 +39,7 @@ class ReviewNotificationSeeder extends Seeder
             'reply' => 'Terima kasih Budi! Ditunggu sewa berikutnya.',
             'replied_at' => now(),
         ]);
-        Review::firstOrCreate(['rental_id' => 1, 'reviewer_id' => $owner->id], [
+        Review::firstOrCreate(['rental_id' => $reviewed->id, 'reviewer_id' => $owner->id], [
             'item_id' => 1,
             'reviewee_id' => $renter->id,
             'reviewer_role' => Review::ROLE_PEMILIK,
@@ -36,7 +49,7 @@ class ReviewNotificationSeeder extends Seeder
 
         Notification::firstOrCreate(['dedupe_key' => 'seed:payment'], [
             'user_id' => $renter->id,
-            'rental_id' => 1,
+            'rental_id' => $reviewed->id,
             'type' => Notification::TYPE_TRANSAKSI,
             'title' => 'Pembayaran Diterima',
             'message' => 'Pembayaran sewa ESP32 DevKit V1 telah diterima. Kontak untuk janjian COD kini terbuka.',
@@ -47,6 +60,27 @@ class ReviewNotificationSeeder extends Seeder
             'title' => 'Protokol Keamanan Kampus',
             'message' => 'Pastikan foto checklist kondisi awal diambil bersama pemilik saat serah terima.',
             'is_read' => true,
+        ]);
+    }
+
+    private function rental(User $renter, User $owner, int $itemId, string $itemName, CarbonImmutable $end, RentalStatus $status): Rental
+    {
+        $start = $end->subDays(2);
+        $codAt = $start->setTime(13, 0)->utc();
+
+        return Rental::firstOrCreate(['renter_id' => $renter->id, 'owner_id' => $owner->id, 'item_id' => $itemId, 'status' => $status], [
+            'item_name' => $itemName,
+            'start_date' => $start->toDateString(),
+            'end_date' => $end->toDateString(),
+            'total_days' => 3,
+            'rental_cost' => 45_000,
+            'deposit_amount' => 50_000,
+            'cod_location' => 'Lobi Gedung TULT (Telkom University Landmark Tower)',
+            'cod_at' => $codAt,
+            'purpose_note' => 'Data contoh',
+            'hold_expires_at' => $codAt,
+            'payment_expires_at' => $codAt,
+            'paid_at' => $codAt->subDay(),
         ]);
     }
 

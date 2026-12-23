@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Contracts\RentalDirectory;
 use App\Mail\NotificationMail;
 use App\Models\Notification;
 use App\Models\User;
-use App\Services\DummyRentalDirectory;
 use App\Services\NotificationService;
 use Database\Seeders\ReviewNotificationSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,7 +107,6 @@ class NotificationTest extends TestCase
         Mail::fake();
         // 24 Des 01:00 WIB, tetapi masih 23 Des di UTC.
         $this->travelTo('2026-12-23 18:00:00');
-        $this->app->bind(RentalDirectory::class, DummyRentalDirectory::class);
         $this->seed(ReviewNotificationSeeder::class);
 
         $this->artisan('rentals:send-reminders')
