@@ -4,11 +4,7 @@ use App\Http\Controllers\Owner\ItemController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CatalogController;
-use App\Http\Controllers\CatalogController;
-use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
-
 /*
 |--------------------------------------------------------------------------
 | SewaKit REST API Routes
