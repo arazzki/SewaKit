@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\RentalStatus;
+use Database\Factories\RentalFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Jangan mengubah status langsung; pakai App\Services\RentalTransition
+ * supaya barisnya terkunci dan event RentalStatusChanged terkirim.
+ */
+class Rental extends Model
+{
+    /** @use HasFactory<RentalFactory> */
+    use HasFactory;
+
+    public const RENTER = 'RENTER';
+
+    public const OWNER = 'OWNER';
+
+    public const SYSTEM = 'SYSTEM';
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => RentalStatus::class,
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'cod_at' => 'immutable_datetime',
+            'hold_expires_at' => 'immutable_datetime',
+            'payment_expires_at' => 'immutable_datetime',
+            'paid_at' => 'immutable_datetime',
+            'cancelled_at' => 'immutable_datetime',
+        ];
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function renter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'renter_id');
+    }
+
+    /** Peran pengguna di sewa ini. Pastikan dulu ia memang salah satu pihak. */
+    public function partyOf(User $user): string
+    {
+        return $user->id === $this->renter_id ? self::RENTER : self::OWNER;
+    }
+
+    /** Sewa yang masih menahan jadwal. Batas waktu dicek di sini supaya tidak bergantung pada scheduler. */
+    public function scopeBlocking(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q
+            ->whereIn('status', [
+                RentalStatus::SIAP_COD,
+                RentalStatus::DISEWA,
+                RentalStatus::MENUNGGU_KONFIRMASI_PENGEMBALIAN,
+                RentalStatus::SENGKETA,
+            ])
+            ->orWhere(fn (Builder $q) => $q
+                ->where('status', RentalStatus::MENUNGGU_PERSETUJUAN)
+                ->where('hold_expires_at', '>', now()))
+            ->orWhere(fn (Builder $q) => $q
+                ->where('status', RentalStatus::DISETUJUI_MENUNGGU_BAYAR)
+                ->where('payment_expires_at', '>', now())));
+    }
+
+    /** Tanggal awal dan akhir sama-sama terhitung sebagai hari sewa. */
+    public function scopeOverlapping(Builder $query, int $itemId, string $start, string $end): void
+    {
+        $query->where('item_id', $itemId)
+            ->whereDate('start_date', '<=', $end)
+            ->whereDate('end_date', '>=', $start);
+    }
+}

@@ -37,7 +37,7 @@ services:
     working_dir: /var/www/html
     ports:
       - "8000:8000"
-    environment:
+    environment: &backend-env
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
@@ -67,6 +67,25 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Penjadwal Laravel: pembatalan sewa otomatis dan tugas terjadwal lainnya
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sewakit-scheduler
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: php artisan schedule:work
+    environment: *backend-env
+    volumes:
+      - ./backend:/var/www/html
+      - backend_vendor:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_started
 
   # 4. Frontend (Next.js App Router)
   frontend:

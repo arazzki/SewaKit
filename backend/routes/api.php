@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RentalCancellationController;
+use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,7 +60,21 @@ Route::prefix('catalog')->group(function () {
 });
 
 // Fitur 7 & 8 (Ariq): Pengajuan Sewa, Persetujuan, Pembatalan & No-Show
-// Route::prefix('rentals')->group(function () { ... });
+Route::prefix('rentals')->group(function () {
+    Route::get('/availability', [RentalController::class, 'availability']);
+
+    Route::middleware('auth')->group(function () {
+        Route::get('/', [RentalController::class, 'index']);
+        Route::post('/', [RentalController::class, 'store']);
+        Route::get('/{rental}', [RentalController::class, 'show'])->whereNumber('rental');
+        Route::post('/{rental}/approve', [RentalController::class, 'approve'])->whereNumber('rental');
+        Route::post('/{rental}/reject', [RentalController::class, 'reject'])->whereNumber('rental');
+
+        Route::get('/{rental}/cancellation-preview', [RentalCancellationController::class, 'preview'])->whereNumber('rental');
+        Route::post('/{rental}/cancel', [RentalCancellationController::class, 'cancel'])->whereNumber('rental');
+        Route::post('/{rental}/no-show', [RentalCancellationController::class, 'noShow'])->whereNumber('rental');
+    });
+});
 
 // Fitur 9 & 10 (Fiqri): Pembayaran Xendit, Deposit, Denda & Sengketa
 // Route::prefix('payments')->group(function () { ... });
