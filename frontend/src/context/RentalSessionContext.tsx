@@ -5,12 +5,7 @@ import {
   INITIAL_REQUESTS,
   type RentalRequest,
 } from "@/data/dummyRequests";
-import {
-  apiFetch,
-  clearAuthToken,
-  getAuthToken,
-  setAuthToken,
-} from "@/lib/api";
+import { api, clearToken, getToken, setToken } from "@/lib/api";
 
 export type UserRole = "guest" | "mahasiswa" | "moderator";
 
@@ -28,6 +23,7 @@ interface BackendUser {
   id: number;
   name: string;
   nim?: string | null;
+  prodi?: string | null;
   email: string;
   phone?: string | null;
   role: "mahasiswa" | "admin";
@@ -74,9 +70,9 @@ function mapBackendUser(user: BackendUser): SessionUser {
     role: user.role === "admin" ? "moderator" : "mahasiswa",
     name: user.name,
     nim: user.nim ?? undefined,
+    prodi: user.prodi ?? undefined,
     email: user.email,
     phone: user.phone ?? undefined,
-    prodi: "S1 Teknologi Informasi",
   };
 }
 
@@ -116,18 +112,18 @@ export function RentalSessionProvider({
 
   // Restore sesi dari token Sanctum saat browser di-refresh
   useEffect(() => {
-    const token = getAuthToken();
+    const token = getToken();
     if (!token) {
       setIsHydrating(false);
       return;
     }
 
-    apiFetch<{ user: BackendUser }>("/auth/me")
+    api<{ user: BackendUser }>("/auth/me")
       .then((res) => {
         setSession(mapBackendUser(res.user));
       })
       .catch(() => {
-        clearAuthToken();
+        clearToken();
         setSession(GUEST_SESSION);
       })
       .finally(() => {
@@ -139,11 +135,11 @@ export function RentalSessionProvider({
     login: string,
     password: string,
   ): Promise<SessionUser> => {
-    const res = await apiFetch<AuthResponse>("/auth/login", {
+    const res = await api<AuthResponse>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ login, password }),
+      body: { login, password },
     });
-    setAuthToken(res.token);
+    setToken(res.token);
     const mapped = mapBackendUser(res.user);
     setSession(mapped);
     return mapped;
@@ -152,11 +148,11 @@ export function RentalSessionProvider({
   const registerWithApi = async (
     payload: RegisterPayload,
   ): Promise<SessionUser> => {
-    const res = await apiFetch<AuthResponse>("/auth/register", {
+    const res = await api<AuthResponse>("/auth/register", {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: payload,
     });
-    setAuthToken(res.token);
+    setToken(res.token);
     const mapped = mapBackendUser(res.user);
     setSession(mapped);
     return mapped;
@@ -187,14 +183,14 @@ export function RentalSessionProvider({
   };
 
   const logout = async () => {
-    const token = getAuthToken();
+    const token = getToken();
     if (token) {
       try {
-        await apiFetch("/auth/logout", { method: "POST" });
+        await api("/auth/logout", { method: "POST" });
       } catch {
-        // Tetap hapus sesi lokal meski token sudah expired
+        // Tetap hapus sesi lokal meski token sudah tidak valid
       }
-      clearAuthToken();
+      clearToken();
     }
     setSession(GUEST_SESSION);
   };

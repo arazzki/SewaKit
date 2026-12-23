@@ -8,7 +8,7 @@ import Button from '@/components/ui/button';
 import Card from '@/components/ui/card';
 import Input from '@/components/ui/input';
 import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { api } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
 
 export default function ProfilePage() {
@@ -20,7 +20,7 @@ export default function ProfilePage() {
     nim: '',
     email: '',
     phone: '',
-    prodi: 'S1 Teknologi Informasi',
+    prodi: '',
   });
 
   const [passwordData, setPasswordData] = useState({
@@ -46,7 +46,7 @@ export default function ProfilePage() {
       nim: session.nim || '',
       email: session.email || '',
       phone: session.phone || '',
-      prodi: session.prodi || 'S1 Teknologi Informasi',
+      prodi: session.prodi || '',
     });
   }, [session, isHydrating, router]);
 
@@ -57,26 +57,28 @@ export default function ProfilePage() {
     setLoadingProfile(true);
 
     try {
-      const res = await apiFetch<{
+      const res = await api<{
         message: string;
         user: {
           name: string;
           nim?: string | null;
+          prodi?: string | null;
           email: string;
           phone?: string | null;
         };
       }>('/auth/profile', {
         method: 'PUT',
-        body: JSON.stringify({
+        body: {
           name: user.name,
           phone: user.phone,
-        }),
+        },
       });
 
       setUser((prev) => ({
         ...prev,
         name: res.user.name,
         nim: res.user.nim ?? prev.nim,
+        prodi: res.user.prodi ?? prev.prodi,
         email: res.user.email,
         phone: res.user.phone ?? '',
       }));
@@ -158,7 +160,8 @@ export default function ProfilePage() {
               <p className="text-xs text-ink-muted mt-1">
                 {user.nim ? (
                   <>
-                    NIM <span className="font-mono font-medium text-ink">{user.nim}</span> •{' '}
+                    NIM <span className="font-mono font-medium text-ink">{user.nim}</span>
+                    {user.prodi ? ' • ' : ''}
                   </>
                 ) : null}
                 {user.prodi}
@@ -288,4 +291,4 @@ export default function ProfilePage() {
       </div>
     </div>
   );
-} 
+}

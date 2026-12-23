@@ -1,10 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\CategoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,7 +23,6 @@ Route::get('/health', function () {
 });
 
 // Fitur 1 & 2 (Azriel): Login, Manajemen Akun, Kategori & Dashboard Admin
-// Route::prefix('auth')->group(function () { ... });
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
@@ -47,7 +47,15 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
 // Route::prefix('owner')->group(function () { ... });
 
 // Fitur 5 & 6 (Rayvan): Katalog, Pencarian, Serah Terima & Pengembalian
-// Route::prefix('catalog')->group(function () { ... });
+Route::prefix('catalog')->group(function () {
+    Route::get('/categories', [CatalogController::class, 'categories']);
+    Route::get('/filters', [CatalogController::class, 'filters']);
+    Route::get('/items', [CatalogController::class, 'index']);
+    Route::get('/items/{item}', [CatalogController::class, 'show'])
+        ->missing(fn () => response()->json(['message' => 'Barang tidak ditemukan.'], 404));
+    Route::get('/items/{item}/availability', [CatalogController::class, 'availability'])
+        ->missing(fn () => response()->json(['message' => 'Barang tidak ditemukan.'], 404));
+});
 
 // Fitur 7 & 8 (Ariq): Pengajuan Sewa, Persetujuan, Pembatalan & No-Show
 // Route::prefix('rentals')->group(function () { ... });
