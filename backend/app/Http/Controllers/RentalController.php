@@ -74,4 +74,19 @@ class RentalController extends Controller
 
         return new RentalResource($rental);
     }
+
+    public function approve(Rental $rental): RentalResource
+    {
+        Gate::authorize('decide', $rental);
+
+        return new RentalResource($this->bookings->approve($rental->id));
+    }
+
+    public function reject(Request $request, Rental $rental): RentalResource
+    {
+        Gate::authorize('decide', $rental);
+        $validated = $request->validate(['reason' => ['nullable', 'string', 'max:500']]);
+
+        return new RentalResource($this->bookings->reject($rental->id, $validated['reason'] ?? null));
+    }
 }

@@ -35,6 +35,8 @@ Route::prefix('rentals')->group(function () {
         Route::get('/', [RentalController::class, 'index']);
         Route::post('/', [RentalController::class, 'store']);
         Route::get('/{rental}', [RentalController::class, 'show'])->whereNumber('rental');
+        Route::post('/{rental}/approve', [RentalController::class, 'approve'])->whereNumber('rental');
+        Route::post('/{rental}/reject', [RentalController::class, 'reject'])->whereNumber('rental');
     });
 });
 

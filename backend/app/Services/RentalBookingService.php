@@ -18,6 +18,10 @@ class RentalBookingService
 {
     public const HOLD_HOURS = 24;
 
+    public const PAYMENT_HOURS = 2;
+
+    public function __construct(private readonly RentalTransition $transition) {}
+
     /** Tanggal memakai format Y-m-d. */
     public function request(
         User $renter,
@@ -61,6 +65,55 @@ class RentalBookingService
             return Cache::lock("rental-item:{$item->id}", 10)->block(3, fn () => DB::transaction($create));
         } catch (LockTimeoutException) {
             throw new RentalConflictException('Barang sedang diproses pengguna lain. Coba lagi.');
+        }
+    }
+
+    public function approve(int $rentalId): Rental
+    {
+        return $this->transition->apply($rentalId, [RentalStatus::MENUNGGU_PERSETUJUAN], function (Rental $rental): array {
+            // Dicek di sini karena scheduler bisa terlambat membatalkan.
+            if ($rental->hold_expires_at <= now()) {
+                throw new RentalConflictException('Batas 24 jam untuk menanggapi pengajuan sudah lewat.');
+            }
+            if ($rental->cod_at <= now()) {
+                throw new RentalConflictException('Waktu COD pengajuan ini sudah lewat.');
+            }
+
+            return [
+                'status' => RentalStatus::DISETUJUI_MENUNGGU_BAYAR,
+                'payment_expires_at' => now()->addHours(self::PAYMENT_HOURS)->min($rental->cod_at),
+            ];
+        });
+    }
+
+    public function reject(int $rentalId, ?string $reason): Rental
+    {
+        return $this->transition->apply($rentalId, [RentalStatus::MENUNGGU_PERSETUJUAN], fn (): array => [
+            'status' => RentalStatus::DITOLAK,
+            'reject_reason' => $reason ?? 'Jadwal pemilik berhalangan.',
+        ]);
+    }
+
+    /**
+     * Dipanggil fitur 9 setelah pembayaran diterima. Aman dipanggil berulang.
+     *
+     * @throws RentalConflictException Pesanan sudah batal atau batas bayar lewat; uangnya harus dikembalikan.
+     */
+    public function markPaid(int $rentalId): Rental
+    {
+        try {
+            return $this->transition->apply($rentalId, [RentalStatus::DISETUJUI_MENUNGGU_BAYAR], function (Rental $rental): array {
+                if ($rental->payment_expires_at <= now()) {
+                    throw new RentalConflictException('Batas waktu pembayaran sudah lewat.');
+                }
+
+                return ['status' => RentalStatus::SIAP_COD, 'paid_at' => now()];
+            });
+        } catch (RentalConflictException $e) {
+            // Webhook yang sama bisa datang lebih dari sekali, bahkan bersamaan.
+            $rental = Rental::findOrFail($rentalId);
+
+            return $rental->paid_at !== null ? $rental : throw $e;
         }
     }
 }

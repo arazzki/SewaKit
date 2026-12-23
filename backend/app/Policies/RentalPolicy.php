@@ -15,4 +15,14 @@ class RentalPolicy
             ? Response::allow()
             : Response::denyAsNotFound();
     }
+
+    /** Menyetujui atau menolak pengajuan. */
+    public function decide(User $user, Rental $rental): Response
+    {
+        return match ($user->id) {
+            $rental->owner_id => Response::allow(),
+            $rental->renter_id => Response::deny('Hanya pemilik barang yang dapat menanggapi pengajuan.'),
+            default => Response::denyAsNotFound(),
+        };
+    }
 }
