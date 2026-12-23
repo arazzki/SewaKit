@@ -2,10 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Contracts\ItemDirectory;
-use App\Data\ItemInfo;
 use App\Enums\RentalStatus;
 use App\Events\RentalStatusChanged;
+use App\Models\Item;
 use App\Models\Rental;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +22,8 @@ class RentalRequestTest extends TestCase
 
     private User $owner;
 
+    private Item $item;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -32,21 +33,19 @@ class RentalRequestTest extends TestCase
         $this->renter = User::factory()->create();
         $this->owner = User::factory()->create();
 
-        $this->app->instance(ItemDirectory::class, new class($this->owner->id) implements ItemDirectory
-        {
-            public function __construct(private int $ownerId) {}
-
-            public function find(int $itemId): ?ItemInfo
-            {
-                return $itemId === 7 ? new ItemInfo(7, $this->ownerId, 'ESP32', 50_000, 200_000) : null;
-            }
-        });
+        $this->item = Item::factory()->create([
+            'slug' => 'esp32',
+            'name' => 'ESP32',
+            'owner_id' => $this->owner->id,
+            'price_per_day' => 50_000,
+            'deposit' => 200_000,
+        ]);
     }
 
     private function payload(array $override = []): array
     {
         return [...[
-            'item_id' => 7,
+            'item' => 'esp32',
             'start_date' => '2027-01-10',
             'end_date' => '2027-01-12',
             'cod_time' => '13:00',
@@ -115,7 +114,7 @@ class RentalRequestTest extends TestCase
     {
         // Tanpa ini block() menunggu selamanya karena waktu tes dibekukan.
         Sleep::fake(syncWithCarbon: true);
-        Cache::lock('rental-item:7', 60)->get();
+        Cache::lock("rental-item:{$this->item->id}", 60)->get();
 
         $this->actingAs($this->renter)->postJson('/api/rentals', $this->payload())
             ->assertConflict()
@@ -131,7 +130,8 @@ class RentalRequestTest extends TestCase
             'mulai kemarin' => [['start_date' => '2027-01-03'], 'start_date'],
             'jam COD sudah lewat' => [['start_date' => '2027-01-04', 'cod_time' => '09:00'], 'cod_time'],
             'tanpa keperluan' => [['purpose_note' => ''], 'purpose_note'],
-            'barang tidak ada' => [['item_id' => 8], 'item_id'],
+            'barang tidak ada' => [['item' => 'tidak-ada'], 'item'],
+            'slug bukan teks' => [['item' => ['esp32']], 'item'],
         ];
     }
 
@@ -157,7 +157,16 @@ class RentalRequestTest extends TestCase
     public function test_owner_cannot_rent_own_item(): void
     {
         $this->actingAs($this->owner)->postJson('/api/rentals', $this->payload())
-            ->assertJsonValidationErrorFor('item_id');
+            ->assertJsonValidationErrorFor('item');
+    }
+
+    public function test_hidden_item_cannot_be_requested(): void
+    {
+        $this->item->update(['is_active' => false]);
+
+        $this->actingAs($this->renter)->postJson('/api/rentals', $this->payload())
+            ->assertJsonValidationErrorFor('item');
+        $this->getJson('/api/rentals/availability?item=esp32')->assertNotFound();
     }
 
     public function test_stranger_gets_404(): void
@@ -180,6 +189,9 @@ class RentalRequestTest extends TestCase
             ->assertJsonPath('data.contact.owner.email', $rental->owner->email)
             ->assertJsonPath('data.contact.renter.email', $rental->renter->email)
             ->assertJsonPath('data.contact.owner.phone', null);
+
+        $rental->owner->update(['phone' => '081234567890']);
+        $this->getJson("/api/rentals/{$rental->id}")->assertJsonPath('data.contact.owner.phone', '081234567890');
 
         $rental->update(['status' => RentalStatus::DIBATALKAN_MANUAL]);
         $this->getJson("/api/rentals/{$rental->id}")->assertJsonPath('data.contact', null);
@@ -221,14 +233,14 @@ class RentalRequestTest extends TestCase
 
     public function test_availability_is_public_and_anonymous(): void
     {
-        Rental::factory()->create(['item_id' => 7, 'start_date' => '2027-01-10', 'end_date' => '2027-01-12']);
-        Rental::factory()->create(['item_id' => 7, 'status' => RentalStatus::DITOLAK]);
-        Rental::factory()->create(['item_id' => 8]);
+        Rental::factory()->create(['item_id' => $this->item->id, 'start_date' => '2027-01-10', 'end_date' => '2027-01-12']);
+        Rental::factory()->create(['item_id' => $this->item->id, 'status' => RentalStatus::DITOLAK]);
+        Rental::factory()->create(['item_id' => Item::factory()->create()->id]);
 
-        $this->getJson('/api/rentals/availability?item_id=7')
+        $this->getJson('/api/rentals/availability?item=esp32')
             ->assertOk()
             ->assertExactJson(['data' => [
-                ['startDate' => '2027-01-10', 'endDate' => '2027-01-12', 'status' => 'MENUNGGU_PERSETUJUAN'],
+                ['startDate' => '2027-01-10', 'endDate' => '2027-01-12', 'status' => 'hold'],
             ]]);
         $this->getJson('/api/rentals/availability')->assertUnprocessable();
     }

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('rentals', function (Blueprint $table) {
             $table->id();
-            // Belum jadi foreign key karena tabel barang (fitur 3) belum tersedia.
+            // Sengaja bukan foreign key: riwayat sewa tetap ada (lihat item_name) walau barangnya dihapus.
             $table->unsignedBigInteger('item_id')->index();
             $table->string('item_name');
             $table->foreignId('owner_id')->index()->constrained('users')->restrictOnDelete();

@@ -57,7 +57,6 @@ class RentalResource extends JsonResource
         ];
     }
 
-    /** Nomor telepon masih null sampai kolomnya tersedia di tabel users (fitur 1). */
     private function contact(User $user): array
     {
         return ['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone];

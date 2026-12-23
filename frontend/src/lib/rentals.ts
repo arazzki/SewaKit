@@ -1,4 +1,3 @@
-import { DUMMY_ITEMS } from "@/data/dummyItems";
 import { api } from "@/lib/api";
 
 export type RentalStatus =
@@ -19,7 +18,7 @@ export type RentalParty = "RENTER" | "OWNER";
 interface RentalContact {
   name: string;
   email: string;
-  /** Kosong sampai data akun (fitur 1) menyimpan nomor telepon. */
+  /** Null kalau pengguna belum mengisi nomor. */
   phone: string | null;
 }
 
@@ -57,10 +56,23 @@ export interface RentalPage {
   meta: { current_page: number; last_page: number; total: number };
 }
 
+/** Rentang tanggal yang semua unitnya terpakai. */
 export interface BookedSlot {
   startDate: string;
   endDate: string;
-  status: RentalStatus;
+  status: "booked" | "hold";
+}
+
+/** Bagian dari API katalog (fitur 5) yang dipakai form sewa. `id` adalah slug. */
+export interface RentableItem {
+  id: string;
+  sku: string;
+  name: string;
+  pricePerDay: number;
+  deposit: number;
+  ownerName: string;
+  ownerProdi: string | null;
+  unitsAvailable: number;
 }
 
 export interface Settlement {
@@ -69,23 +81,14 @@ export interface Settlement {
 }
 
 export interface NewRental {
-  item_id: number;
+  /** Slug barang. */
+  item: string;
   start_date: string;
   end_date: string;
   cod_time: string;
   cod_location: string;
   purpose_note: string;
 }
-
-/**
- * SEMENTARA: barang masih data contoh. ID-nya mengikuti urutan DUMMY_ITEMS dan harus sama
- * dengan DummyItemDirectory di backend. Ganti dengan API barang (fitur 3).
- */
-export const RENTABLE_ITEMS = DUMMY_ITEMS.map((item, index) => ({
-  ...item,
-  slug: item.id,
-  id: index + 1,
-}));
 
 export const COD_LOCATIONS = [
   "Lobi Gedung TULT (Telkom University Landmark Tower)",
@@ -114,9 +117,24 @@ export async function fetchRental(id: string): Promise<Rental> {
   return (await api<{ data: Rental }>(`/rentals/${encodeURIComponent(id)}`)).data;
 }
 
-export async function fetchBookedSlots(itemId: number): Promise<BookedSlot[]> {
+export async function fetchRentableItems(): Promise<RentableItem[]> {
+  const items: RentableItem[] = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const result = await api<{ data: RentableItem[]; meta: { last_page: number } }>(
+      `/catalog/items?sort=name&per_page=48&page=${page}`,
+    );
+    items.push(...result.data);
+    lastPage = result.meta.last_page;
+    page += 1;
+  } while (page <= lastPage);
+  return items;
+}
+
+export async function fetchBookedSlots(itemId: string): Promise<BookedSlot[]> {
   return (
-    await api<{ data: BookedSlot[] }>(`/rentals/availability?item_id=${itemId}`)
+    await api<{ data: BookedSlot[] }>(`/rentals/availability?item=${encodeURIComponent(itemId)}`)
   ).data;
 }
 

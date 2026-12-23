@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\RentalStatus;
 use App\Http\Requests\StoreRentalRequest;
 use App\Http\Resources\RentalResource;
+use App\Models\Item;
 use App\Models\Rental;
 use App\Services\RentalBookingService;
+use App\Services\RentalItemSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +20,10 @@ use Illuminate\Validation\Rule;
 /** Fitur 7: pengajuan dan persetujuan sewa. */
 class RentalController extends Controller
 {
-    public function __construct(private readonly RentalBookingService $bookings) {}
+    public function __construct(
+        private readonly RentalBookingService $bookings,
+        private readonly RentalItemSchedule $schedule,
+    ) {}
 
     /** Sewa milik pengguna, sebagai penyewa (default) atau pemilik. */
     public function index(Request $request): AnonymousResourceCollection
@@ -41,23 +46,17 @@ class RentalController extends Controller
         );
     }
 
-    /** Jadwal terisi untuk kalender barang. Publik, jadi tanpa data penyewa. */
+    /** Tanggal yang semua unitnya terpakai, sampai setahun ke depan. Publik, jadi tanpa data penyewa. */
     public function availability(Request $request): JsonResponse
     {
-        $validated = $request->validate(['item_id' => ['required', 'integer', 'min:1']]);
+        $validated = $request->validate(['item' => ['required', 'string', 'max:255']]);
+        $item = Item::active()->firstWhere('slug', $validated['item']) ?? abort(404, 'Barang tidak ditemukan.');
+        $today = CarbonImmutable::today(StoreRentalRequest::TIMEZONE);
 
-        $slots = Rental::blocking()
-            ->where('item_id', $validated['item_id'])
-            ->whereDate('end_date', '>=', CarbonImmutable::today(StoreRentalRequest::TIMEZONE)->toDateString())
-            ->orderBy('start_date')
-            ->get()
-            ->map(fn (Rental $rental) => [
-                'startDate' => $rental->start_date->toDateString(),
-                'endDate' => $rental->end_date->toDateString(),
-                'status' => $rental->status->value,
-            ]);
-
-        return response()->json(['data' => $slots]);
+        return response()->json(['data' => array_map(
+            fn (array $period) => ['startDate' => $period['start'], 'endDate' => $period['end'], 'status' => $period['status']],
+            $this->schedule->fullPeriods($item, $today->toDateString(), $today->addYear()->toDateString()),
+        )]);
     }
 
     public function store(StoreRentalRequest $request): JsonResponse

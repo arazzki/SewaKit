@@ -22,29 +22,34 @@ import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/Re
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { useRentals } from "@/components/rentals/useRentals";
-import { toApiError } from "@/lib/api";
+import { toApiError, type ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import {
   COD_LOCATIONS,
-  RENTABLE_ITEMS,
   createRental,
   fetchBookedSlots,
+  fetchRentableItems,
   formatDateTime,
   jakartaDate,
   type BookedSlot,
+  type RentableItem,
 } from "@/lib/rentals";
 
 const slotLabel = (slot: BookedSlot) =>
-  slot.status === "MENUNGGU_PERSETUJUAN" || slot.status === "DISETUJUI_MENUNGGU_BAYAR"
-    ? "ditahan sementara"
-    : "sudah disewa";
+  slot.status === "hold" ? "ditahan sementara" : "sudah disewa";
 
-function RenterBookingContent() {
-  const searchParams = useSearchParams();
-  const requestedSlug = searchParams.get("item");
-
-  const [selectedItemId, setSelectedItemId] = useState<number>(
-    () => (RENTABLE_ITEMS.find((i) => i.slug === requestedSlug) ?? RENTABLE_ITEMS[0]).id,
+function BookingForm({
+  items,
+  requestedSlug,
+  onCreated,
+}: {
+  items: RentableItem[];
+  requestedSlug: string | null;
+  onCreated: () => void;
+}) {
+  const requestedItem = items.find((item) => item.id === requestedSlug);
+  const [selectedItemId, setSelectedItemId] = useState<string>(
+    () => (requestedItem ?? items[0]).id,
   );
   const [startDate, setStartDate] = useState<string>(() => jakartaDate(1));
   const [endDate, setEndDate] = useState<string>(() => jakartaDate(1));
@@ -56,17 +61,19 @@ function RenterBookingContent() {
     type: "error" | "success";
     message: string;
     createdId?: number;
-  } | null>(null);
+  } | null>(() =>
+    requestedSlug && !requestedItem
+      ? { type: "error", message: "Alat yang Anda pilih tidak tersedia lagi. Silakan pilih alat lain." }
+      : null,
+  );
 
   // itemId ikut disimpan supaya jadwal barang sebelumnya tidak tampil untuk barang yang baru dipilih.
   const [schedule, setSchedule] = useState<{
-    itemId: number;
+    itemId: string;
     slots: BookedSlot[];
     error: string | null;
   } | null>(null);
   const [scheduleKey, setScheduleKey] = useState(0);
-
-  const myRentals = useRentals("RENTER");
 
   useEffect(() => {
     let isStale = false;
@@ -87,8 +94,8 @@ function RenterBookingContent() {
   }, [selectedItemId, scheduleKey]);
 
   const selectedItem =
-    RENTABLE_ITEMS.find((item) => item.id === selectedItemId) ??
-    RENTABLE_ITEMS[0];
+    items.find((item) => item.id === selectedItemId) ?? items[0];
+  const isOutOfStock = selectedItem.unitsAvailable < 1;
   const currentSchedule = schedule?.itemId === selectedItemId ? schedule : null;
 
   const totalDays = (() => {
@@ -124,7 +131,7 @@ function RenterBookingContent() {
     setIsSubmitting(true);
     try {
       const created = await createRental({
-        item_id: selectedItem.id,
+        item: selectedItem.id,
         start_date: startDate,
         end_date: endDate,
         cod_time: codTime,
@@ -137,7 +144,7 @@ function RenterBookingContent() {
         message: `Pengajuan #${created.id} berhasil dikirim! Jadwal ditahan sampai ${formatDateTime(created.holdExpiresAt)} sambil menunggu persetujuan pemilik alat.`,
         createdId: created.id,
       });
-      myRentals.refresh();
+      onCreated();
     } catch (err) {
       const error = toApiError(err);
       setFormFeedback({ type: "error", message: error.message });
@@ -149,273 +156,325 @@ function RenterBookingContent() {
   };
 
   return (
-    <main className="page-container flex-1 space-y-10 py-8">
-      {/* Formulir Pengajuan & Ringkasan Biaya */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <Card className="p-6 lg:col-span-8">
-          <div className="mb-5 border-b border-surface-muted pb-4">
-            <h2 className="text-base font-bold text-ink">
-              Formulir Pengajuan Sewa
-            </h2>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <Card className="p-6 lg:col-span-8">
+        <div className="mb-5 border-b border-surface-muted pb-4">
+          <h2 className="text-base font-bold text-ink">
+            Formulir Pengajuan Sewa
+          </h2>
+        </div>
+
+        {formFeedback && (
+          <div
+            role={formFeedback.type === "error" ? "alert" : "status"}
+            className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 text-xs font-medium ${
+              formFeedback.type === "error"
+                ? "border-accent/30 bg-accent-subtle text-accent-ink"
+                : "border-forest/25 bg-forest-subtle text-forest"
+            }`}
+          >
+            <span className="flex items-start gap-2.5">
+              {formFeedback.type === "error" ? (
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              ) : (
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+              )}
+              <span>{formFeedback.message}</span>
+            </span>
+            {formFeedback.createdId && (
+              <Button
+                href={`/rentals/${formFeedback.createdId}`}
+                variant="forest"
+                size="xs"
+              >
+                <span>Lihat Pesanan</span>
+                <ArrowRight className="size-3" />
+              </Button>
+            )}
+          </div>
+        )}
+
+        <form onSubmit={handleCreateRequest} className="space-y-5">
+          <div>
+            <label htmlFor="item" className="mb-1.5 block text-xs font-medium text-ink">
+              Pilih Alat
+            </label>
+            <select
+              id="item"
+              value={selectedItemId}
+              onChange={(e) => {
+                setSelectedItemId(e.target.value);
+                setFormFeedback(null);
+              }}
+              className="w-full rounded-xl border border-hairline bg-surface-subtle px-4 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+            >
+              {items.map((item) => (
+                <option key={item.id} value={item.id}>
+                  [{item.sku}] {item.name} - {formatRupiah(item.pricePerDay)}/hari
+                  {item.unitsAvailable < 1 && " (stok habis)"}
+                </option>
+              ))}
+            </select>
           </div>
 
-          {formFeedback && (
-            <div
-              role={formFeedback.type === "error" ? "alert" : "status"}
-              className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 text-xs font-medium ${
-                formFeedback.type === "error"
-                  ? "border-accent/30 bg-accent-subtle text-accent-ink"
-                  : "border-forest/25 bg-forest-subtle text-forest"
-              }`}
-            >
-              <span className="flex items-start gap-2.5">
-                {formFeedback.type === "error" ? (
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                ) : (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
-                )}
-                <span>{formFeedback.message}</span>
+          {/* Tanggal Terpakai */}
+          <div className="rounded-xl border border-hairline bg-surface-subtle p-4">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <Calendar className="size-3.5 text-accent" />
+                <span>Tanggal yang Sudah Terisi:</span>
               </span>
-              {formFeedback.createdId && (
-                <Button
-                  href={`/rentals/${formFeedback.createdId}`}
-                  variant="forest"
-                  size="xs"
-                >
-                  <span>Lihat Pesanan</span>
-                  <ArrowRight className="size-3" />
-                </Button>
-              )}
+            </div>
+
+            {!currentSchedule ? (
+              <p className="text-xs text-ink-subtle">Memuat jadwal...</p>
+            ) : currentSchedule.error ? (
+              <p className="text-xs text-accent-ink">
+                Jadwal tidak bisa dimuat. {currentSchedule.error}
+              </p>
+            ) : currentSchedule.slots.length === 0 ? (
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-forest">
+                <CheckCircle2 className="size-3.5" />
+                <span>Belum ada tanggal yang terisi.</span>
+              </p>
+            ) : (
+              <ul className="space-y-1.5 text-xs text-ink-muted">
+                {currentSchedule.slots.map((slot) => (
+                  <li key={slot.startDate} className="flex flex-wrap items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink">
+                      {slot.startDate} s/d {slot.endDate}
+                    </span>
+                    <span className="text-ink-subtle">- {slotLabel(slot)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="start-date" className="mb-1.5 block text-xs font-medium text-ink">
+                Tanggal Mulai Sewa
+              </label>
+              <Input
+                id="start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setFormFeedback(null);
+                }}
+                className="bg-surface-subtle font-mono focus:bg-surface"
+              />
+            </div>
+            <div>
+              <label htmlFor="end-date" className="mb-1.5 block text-xs font-medium text-ink">
+                Tanggal Pengembalian
+              </label>
+              <Input
+                id="end-date"
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setFormFeedback(null);
+                }}
+                className="bg-surface-subtle font-mono focus:bg-surface"
+              />
+            </div>
+          </div>
+
+          {conflictingSlot && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs font-medium text-accent-ink">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0 text-accent" />
+              <span>
+                Tanggal bentrok dengan jadwal{" "}
+                <span className="font-mono font-semibold underline">
+                  {conflictingSlot.startDate} s/d {conflictingSlot.endDate}
+                </span>{" "}
+                ({slotLabel(conflictingSlot)}). Silakan pilih tanggal lain.
+              </span>
             </div>
           )}
 
-          <form onSubmit={handleCreateRequest} className="space-y-5">
-            <div>
-              <label htmlFor="item" className="mb-1.5 block text-xs font-medium text-ink">
-                Pilih Alat
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="md:col-span-2">
+              <label htmlFor="cod-location" className="mb-1.5 block text-xs font-medium text-ink">
+                Lokasi Ketemuan COD di Kampus
               </label>
               <select
-                id="item"
-                value={selectedItemId}
-                onChange={(e) => {
-                  setSelectedItemId(Number(e.target.value));
-                  setFormFeedback(null);
-                }}
-                className="w-full rounded-xl border border-hairline bg-surface-subtle px-4 py-2.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+                id="cod-location"
+                value={codLocation}
+                onChange={(e) => setCodLocation(e.target.value)}
+                className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
               >
-                {RENTABLE_ITEMS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    [{item.sku}] {item.name} - {formatRupiah(item.pricePerDay)}/hari
+                {COD_LOCATIONS.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {loc}
                   </option>
                 ))}
               </select>
             </div>
-
-            {/* Tanggal Terpakai */}
-            <div className="rounded-xl border border-hairline bg-surface-subtle p-4">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                  <Calendar className="size-3.5 text-accent" />
-                  <span>Tanggal yang Sudah Terisi:</span>
-                </span>
-              </div>
-
-              {!currentSchedule ? (
-                <p className="text-xs text-ink-subtle">Memuat jadwal...</p>
-              ) : currentSchedule.error ? (
-                <p className="text-xs text-accent-ink">
-                  Jadwal tidak bisa dimuat. {currentSchedule.error}
-                </p>
-              ) : currentSchedule.slots.length === 0 ? (
-                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-forest">
-                  <CheckCircle2 className="size-3.5" />
-                  <span>Belum ada tanggal yang terisi.</span>
-                </p>
-              ) : (
-                <ul className="space-y-1.5 text-xs text-ink-muted">
-                  {currentSchedule.slots.map((slot) => (
-                    <li key={slot.startDate} className="flex flex-wrap items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      <span className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink">
-                        {slot.startDate} s/d {slot.endDate}
-                      </span>
-                      <span className="text-ink-subtle">- {slotLabel(slot)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label htmlFor="start-date" className="mb-1.5 block text-xs font-medium text-ink">
-                  Tanggal Mulai Sewa
-                </label>
-                <Input
-                  id="start-date"
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
-                    setFormFeedback(null);
-                  }}
-                  className="bg-surface-subtle font-mono focus:bg-surface"
-                />
-              </div>
-              <div>
-                <label htmlFor="end-date" className="mb-1.5 block text-xs font-medium text-ink">
-                  Tanggal Pengembalian
-                </label>
-                <Input
-                  id="end-date"
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
-                    setFormFeedback(null);
-                  }}
-                  className="bg-surface-subtle font-mono focus:bg-surface"
-                />
-              </div>
-            </div>
-
-            {conflictingSlot && (
-              <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs font-medium text-accent-ink">
-                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-accent" />
-                <span>
-                  Tanggal bentrok dengan jadwal{" "}
-                  <span className="font-mono font-semibold underline">
-                    {conflictingSlot.startDate} s/d {conflictingSlot.endDate}
-                  </span>{" "}
-                  ({slotLabel(conflictingSlot)}). Silakan pilih tanggal lain.
-                </span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="md:col-span-2">
-                <label htmlFor="cod-location" className="mb-1.5 block text-xs font-medium text-ink">
-                  Lokasi Ketemuan COD di Kampus
-                </label>
-                <select
-                  id="cod-location"
-                  value={codLocation}
-                  onChange={(e) => setCodLocation(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
-                >
-                  {COD_LOCATIONS.map((loc) => (
-                    <option key={loc} value={loc}>
-                      {loc}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="cod-time" className="mb-1.5 block text-xs font-medium text-ink">
-                  Jam Ketemuan
-                </label>
-                <Input
-                  id="cod-time"
-                  type="time"
-                  value={codTime}
-                  onChange={(e) => setCodTime(e.target.value)}
-                  className="bg-surface-subtle font-mono focus:bg-surface"
-                />
-              </div>
-            </div>
-
             <div>
-              <label htmlFor="purpose" className="mb-1.5 block text-xs font-medium text-ink">
-                Keperluan Pemakaian
+              <label htmlFor="cod-time" className="mb-1.5 block text-xs font-medium text-ink">
+                Jam Ketemuan
               </label>
-              <textarea
-                id="purpose"
-                rows={3}
-                value={purposeNote}
-                onChange={(e) => setPurposeNote(e.target.value)}
-                placeholder="Contoh: Untuk praktikum Sistem Mikrokontroler modul 4 di Lab TULT Lt. 9..."
-                className="w-full rounded-xl border border-hairline bg-surface-subtle px-4 py-3 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+              <Input
+                id="cod-time"
+                type="time"
+                value={codTime}
+                onChange={(e) => setCodTime(e.target.value)}
+                className="bg-surface-subtle font-mono focus:bg-surface"
               />
             </div>
+          </div>
 
-            <Button
-              type="submit"
-              size="lg"
-              disabled={isSubmitting || Boolean(conflictingSlot) || totalDays <= 0}
-              className="w-full text-xs font-semibold"
-            >
-              {isSubmitting ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Clock className="size-4" />
-              )}
-              <span>Kirim Pengajuan &amp; Tahan Jadwal 24 Jam</span>
-            </Button>
-          </form>
+          <div>
+            <label htmlFor="purpose" className="mb-1.5 block text-xs font-medium text-ink">
+              Keperluan Pemakaian
+            </label>
+            <textarea
+              id="purpose"
+              rows={3}
+              value={purposeNote}
+              onChange={(e) => setPurposeNote(e.target.value)}
+              placeholder="Contoh: Untuk praktikum Sistem Mikrokontroler modul 4 di Lab TULT Lt. 9..."
+              className="w-full rounded-xl border border-hairline bg-surface-subtle px-4 py-3 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+            />
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isSubmitting || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0}
+            className="w-full text-xs font-semibold"
+          >
+            {isSubmitting ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : (
+              <Clock className="size-4" />
+            )}
+            <span>
+              {isOutOfStock ? "Stok Alat Sedang Habis" : "Kirim Pengajuan & Tahan Jadwal 24 Jam"}
+            </span>
+          </Button>
+        </form>
+      </Card>
+
+      {/* Ringkasan Biaya */}
+      <div className="lg:col-span-4">
+        <Card className="sticky top-24 p-6">
+          <div className="flex items-center justify-between">
+            <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs font-semibold text-ink-muted">
+              {selectedItem.sku}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest">
+              <ShieldCheck className="size-3.5" />
+              Jaminan Rekber
+            </span>
+          </div>
+
+          <h3 className="mt-3 text-base font-bold text-ink">
+            {selectedItem.name}
+          </h3>
+          <p className="mt-1 text-xs text-ink-muted">
+            Pemilik: <strong className="text-ink">{selectedItem.ownerName}</strong>
+            {selectedItem.ownerProdi && ` • ${selectedItem.ownerProdi}`} • {selectedItem.unitsAvailable} unit
+          </p>
+
+          <dl className="my-5 space-y-2.5 border-y border-surface-muted py-4 text-xs">
+            <div className="flex justify-between">
+              <dt className="text-ink-muted">Durasi sewa</dt>
+              <dd className="font-mono font-semibold text-ink">
+                {totalDays > 0 ? `${totalDays} hari` : "-"}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-ink-muted">
+                Sewa ({totalDays} × {formatRupiah(selectedItem.pricePerDay)})
+              </dt>
+              <dd className="font-mono font-semibold text-ink">
+                {formatRupiah(rentalCost)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-ink-muted">Deposit jaminan (kembali 100%)</dt>
+              <dd className="font-mono font-semibold text-ink">
+                {formatRupiah(selectedItem.deposit)}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-xs font-bold text-ink">
+              Total dibayar setelah disetujui
+            </span>
+            <span className="font-mono text-lg font-bold text-accent">
+              {formatRupiah(totalDays > 0 ? totalPayable : 0)}
+            </span>
+          </div>
+
+          <div className="flex items-start gap-2.5 rounded-xl border border-hairline bg-surface-subtle p-3.5 text-xs leading-relaxed text-ink-muted">
+            <Lock className="mt-0.5 size-4 shrink-0 text-ink" />
+            <span>
+              Tagihan rekber (batas <strong className="text-ink">2 jam</strong>) baru dibuka setelah pemilik menyetujui jadwal.
+            </span>
+          </div>
         </Card>
-
-        {/* Ringkasan Biaya */}
-        <div className="lg:col-span-4">
-          <Card className="sticky top-24 p-6">
-            <div className="flex items-center justify-between">
-              <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-xs font-semibold text-ink-muted">
-                {selectedItem.sku}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest">
-                <ShieldCheck className="size-3.5" />
-                Jaminan Rekber
-              </span>
-            </div>
-
-            <h3 className="mt-3 text-base font-bold text-ink">
-              {selectedItem.name}
-            </h3>
-            <p className="mt-1 text-xs text-ink-muted">
-              Pemilik: <strong className="text-ink">{selectedItem.ownerName}</strong> •{" "}
-              {selectedItem.ownerProdi}
-            </p>
-
-            <dl className="my-5 space-y-2.5 border-y border-surface-muted py-4 text-xs">
-              <div className="flex justify-between">
-                <dt className="text-ink-muted">Durasi sewa</dt>
-                <dd className="font-mono font-semibold text-ink">
-                  {totalDays > 0 ? `${totalDays} hari` : "-"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-ink-muted">
-                  Sewa ({totalDays} × {formatRupiah(selectedItem.pricePerDay)})
-                </dt>
-                <dd className="font-mono font-semibold text-ink">
-                  {formatRupiah(rentalCost)}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-ink-muted">Deposit jaminan (kembali 100%)</dt>
-                <dd className="font-mono font-semibold text-ink">
-                  {formatRupiah(selectedItem.deposit)}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-xs font-bold text-ink">
-                Total dibayar setelah disetujui
-              </span>
-              <span className="font-mono text-lg font-bold text-accent">
-                {formatRupiah(totalDays > 0 ? totalPayable : 0)}
-              </span>
-            </div>
-
-            <div className="flex items-start gap-2.5 rounded-xl border border-hairline bg-surface-subtle p-3.5 text-xs leading-relaxed text-ink-muted">
-              <Lock className="mt-0.5 size-4 shrink-0 text-ink" />
-              <span>
-                Tagihan rekber (batas <strong className="text-ink">2 jam</strong>) baru dibuka setelah pemilik menyetujui jadwal.
-              </span>
-            </div>
-          </Card>
-        </div>
       </div>
+    </div>
+  );
+}
+
+function RenterBookingContent() {
+  const requestedSlug = useSearchParams().get("item");
+  const [items, setItems] = useState<RentableItem[] | null>(null);
+  const [itemsError, setItemsError] = useState<ApiError | null>(null);
+  const [itemsKey, setItemsKey] = useState(0);
+
+  const myRentals = useRentals("RENTER");
+
+  useEffect(() => {
+    let isStale = false;
+
+    fetchRentableItems()
+      .then((result) => {
+        if (isStale) return;
+        setItems(result);
+        setItemsError(null);
+      })
+      .catch((e: unknown) => {
+        if (!isStale) setItemsError(toApiError(e));
+      });
+
+    return () => {
+      isStale = true;
+    };
+  }, [itemsKey]);
+
+  return (
+    <main className="page-container flex-1 space-y-10 py-8">
+      {itemsError ? (
+        <RentalError
+          error={itemsError}
+          redirect="/rentals/request"
+          onRetry={() => setItemsKey((key) => key + 1)}
+        />
+      ) : !items ? (
+        <RentalLoading />
+      ) : items.length === 0 ? (
+        <RentalEmpty title="Belum ada alat yang disewakan">
+          Alat yang bisa disewa akan muncul di sini.
+        </RentalEmpty>
+      ) : (
+        <BookingForm
+          key={requestedSlug}
+          items={items}
+          requestedSlug={requestedSlug}
+          onCreated={myRentals.refresh}
+        />
+      )}
 
       {/* Daftar Pengajuan Milik Penyewa Sendiri (Tanpa Tombol Pemilik!) */}
       <section className="space-y-4">

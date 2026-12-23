@@ -2,10 +2,10 @@
 
 namespace App\Services;
 
-use App\Data\ItemInfo;
 use App\Enums\RentalStatus;
 use App\Events\RentalStatusChanged;
 use App\Exceptions\RentalConflictException;
+use App\Models\Item;
 use App\Models\Rental;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -23,12 +23,15 @@ class RentalBookingService
 
     private const ITEM_BUSY = 'Barang sedang diproses pengguna lain. Coba lagi.';
 
-    public function __construct(private readonly RentalTransition $transition) {}
+    public function __construct(
+        private readonly RentalTransition $transition,
+        private readonly RentalItemSchedule $schedule,
+    ) {}
 
     /** Tanggal memakai format Y-m-d. */
     public function request(
         User $renter,
-        ItemInfo $item,
+        Item $item,
         string $startDate,
         string $endDate,
         CarbonImmutable $codAt,
@@ -38,20 +41,20 @@ class RentalBookingService
         $totalDays = (int) CarbonImmutable::parse($startDate)->diffInDays(CarbonImmutable::parse($endDate)) + 1;
 
         $create = function () use ($renter, $item, $startDate, $endDate, $totalDays, $codAt, $codLocation, $purposeNote): Rental {
-            if (Rental::blocking()->overlapping($item->id, $startDate, $endDate)->exists()) {
+            if ($this->schedule->fullPeriods($item, $startDate, $endDate) !== []) {
                 throw new RentalConflictException('Jadwal bentrok. Alat tidak tersedia pada tanggal tersebut.');
             }
 
             $rental = Rental::create([
                 'item_id' => $item->id,
                 'item_name' => $item->name,
-                'owner_id' => $item->ownerId,
+                'owner_id' => $item->owner_id,
                 'renter_id' => $renter->id,
                 'start_date' => $startDate,
                 'end_date' => $endDate,
                 'total_days' => $totalDays,
-                'rental_cost' => $totalDays * $item->pricePerDay,
-                'deposit_amount' => $item->depositAmount,
+                'rental_cost' => $totalDays * $item->price_per_day,
+                'deposit_amount' => $item->deposit,
                 'cod_location' => $codLocation,
                 'cod_at' => $codAt->utc(),
                 'purpose_note' => $purposeNote,
@@ -128,7 +131,7 @@ class RentalBookingService
 
     /**
      * Semua yang membuat atau memperpanjang penahanan jadwal harus lewat sini, supaya
-     * dua sewa untuk barang yang sama tidak lolos bersamaan.
+     * unit terakhir barang yang sama tidak diambil dua sewa bersamaan.
      */
     private function withItemLock(int $itemId, Closure $callback): Rental
     {
