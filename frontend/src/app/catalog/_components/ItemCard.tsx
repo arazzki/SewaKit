@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Star, ShieldCheck, ArrowUpRight } from "lucide-react";
-import { getCategoryName, type CatalogItem } from "@/data/dummyItems";
+import { getCategoryName } from "@/data/dummyItems";
+import type { CatalogListItem } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
@@ -9,7 +10,7 @@ import ExpandDetails from "@/components/ui/expand-details";
 import InfoHoverCard from "@/components/ui/info-hover-card";
 import ItemThumbnail from "./ItemThumbnail";
 
-export default function ItemCard({ item }: { item: CatalogItem }) {
+export default function ItemCard({ item }: { item: CatalogListItem }) {
   const isAvailable = item.unitsAvailable > 0;
 
   return (
@@ -48,7 +49,7 @@ export default function ItemCard({ item }: { item: CatalogItem }) {
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <span className="mb-1 truncate text-xs font-medium text-accent">
-          {getCategoryName(item.category)}
+          {item.categoryName ?? getCategoryName(item.category)}
         </span>
 
         <Link

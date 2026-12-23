@@ -22,6 +22,6 @@ class DatabaseSeeder extends Seeder
             User::factory()->raw(['name' => 'Test User', 'email' => 'test@example.com']),
         );
 
-        $this->call(CatalogSeeder::class);
+        $this->call([CatalogSeeder::class, HandoverSeeder::class]);
     }
 }

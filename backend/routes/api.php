@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\HandoverController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RentalCancellationController;
 use App\Http\Controllers\RentalController;
@@ -58,6 +59,21 @@ Route::prefix('catalog')->group(function () {
     Route::get('/items/{item}/availability', [CatalogController::class, 'availability'])
         ->missing(fn () => response()->json(['message' => 'Barang tidak ditemukan.'], 404));
 });
+
+Route::prefix('handovers')
+    ->middleware('auth')
+    ->whereNumber(['handover', 'photo'])
+    ->missing(fn () => response()->json(['message' => 'Serah terima tidak ditemukan.'], 404))
+    ->group(function () {
+        Route::get('/', [HandoverController::class, 'index']);
+        Route::get('/{handover}', [HandoverController::class, 'show']);
+        Route::post('/{handover}/pickup/checklist', [HandoverController::class, 'pickupChecklist']);
+        Route::post('/{handover}/pickup/confirm', [HandoverController::class, 'confirmPickup']);
+        Route::post('/{handover}/return/checklist', [HandoverController::class, 'returnChecklist']);
+        Route::post('/{handover}/return/confirm', [HandoverController::class, 'confirmReturn']);
+        Route::post('/{handover}/return/dispute', [HandoverController::class, 'dispute']);
+        Route::get('/{handover}/photos/{photo}', [HandoverController::class, 'photo'])->name('handovers.photos.show');
+    });
 
 // Fitur 7 & 8 (Ariq): Pengajuan Sewa, Persetujuan, Pembatalan & No-Show
 Route::prefix('rentals')->group(function () {
