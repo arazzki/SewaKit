@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { Bell, CheckCheck, Trash2, Package, ShieldAlert, Monitor } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bell, CheckCheck, Loader2, Trash2, Package, ShieldAlert, Monitor } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 import PageHeader from '@/components/PageHeader';
+import Button from '@/components/ui/button';
+import { api, toApiError, type ApiError } from '@/lib/api';
 
 type NotifType = 'transaksi' | 'pengingat' | 'sistem';
 
@@ -17,52 +19,122 @@ interface Notification {
   isRead: boolean;
 }
 
-const initialNotifications: Notification[] = [
-  {
-    id: 1,
-    type: 'pengingat',
-    title: 'Pengingat Jatuh Tempo (H-1)',
-    message: 'Masa sewa Multimeter Digital berakhir besok. Siapkan pengembalian di titik COD kampus.',
-    time: 'Baru saja',
-    isRead: false,
-  },
-  {
-    id: 2,
-    type: 'transaksi',
-    title: 'Dana Escrow Terverifikasi',
-    message: 'Pembayaran via Xendit untuk ESP32 DevKit V1 telah diterima. Kontak WhatsApp COD kini terbuka.',
-    time: '2 jam lalu',
-    isRead: false,
-  },
-  {
-    id: 3,
-    type: 'sistem',
-    title: 'Protokol Keamanan Kampus',
-    message: 'Pastikan foto checklist kondisi awal diambil bersama pemilik saat serah terima di Lobi TULT / GKU.',
-    time: '1 hari lalu',
-    isRead: true,
-  },
-];
+interface NotificationPage {
+  data: Notification[];
+  meta: { current_page: number; last_page: number };
+  unreadCount: number;
+}
+
+type Tab = 'semua' | NotifType;
+
+function fetchNotifications(tab: Tab, page: number): Promise<NotificationPage> {
+  const query = new URLSearchParams({ page: String(page) });
+  if (tab !== 'semua') query.set('type', tab);
+  return api<NotificationPage>(`/notifications?${query}`);
+}
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
-  const [activeTab, setActiveTab] = useState<'semua' | NotifType>('semua');
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [activeTab, setActiveTab] = useState<Tab>('semua');
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const markAllAsRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, isRead: true })));
-    toast.success('Semua notifikasi ditandai telah dibaca');
+  useEffect(() => {
+    // Abaikan jawaban lama kalau pengguna sudah pindah tab.
+    let isStale = false;
+
+    fetchNotifications(activeTab, 1)
+      .then((result) => {
+        if (isStale) return;
+        setNotifications(result.data);
+        setUnreadCount(result.unreadCount);
+        setPage(1);
+        setLastPage(result.meta.last_page);
+        setError(null);
+      })
+      .catch((e: unknown) => {
+        if (!isStale) setError(toApiError(e));
+      })
+      .finally(() => {
+        if (!isStale) setIsLoading(false);
+      });
+
+    return () => {
+      isStale = true;
+    };
+  }, [activeTab, reloadKey]);
+
+  const changeTab = (tab: Tab) => {
+    if (tab === activeTab) return;
+    setIsLoading(true);
+    setNotifications([]);
+    setActiveTab(tab);
   };
 
-  const deleteNotification = (e: React.MouseEvent, id: number) => {
+  const reload = () => {
+    setIsLoading(true);
+    setError(null);
+    setReloadKey((key) => key + 1);
+  };
+
+  const loadMore = async () => {
+    const tab = activeTab;
+    setIsLoading(true);
+    try {
+      const result = await fetchNotifications(tab, page + 1);
+      setNotifications((prev) => {
+        // Data baru bisa menggeser halaman, jadi lewati yang sudah tampil.
+        const shown = new Set(prev.map((n) => n.id));
+        return [...prev, ...result.data.filter((n) => !shown.has(n.id))];
+      });
+      setPage(result.meta.current_page);
+      setLastPage(result.meta.last_page);
+      setUnreadCount(result.unreadCount);
+    } catch (e) {
+      toast.error(toApiError(e).message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const markAsRead = async (notif: Notification) => {
+    if (notif.isRead) return;
+    try {
+      await api(`/notifications/${notif.id}/read`, { method: 'PATCH' });
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
+      );
+      setUnreadCount((count) => Math.max(0, count - 1));
+    } catch (e) {
+      toast.error(toApiError(e).message);
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      await api('/notifications/read-all', { method: 'PATCH' });
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+      toast.success('Semua notifikasi ditandai telah dibaca');
+    } catch (e) {
+      toast.error(toApiError(e).message);
+    }
+  };
+
+  const deleteNotification = async (e: React.MouseEvent, notif: Notification) => {
     e.stopPropagation();
-    setNotifications(notifications.filter((n) => n.id !== id));
+    try {
+      await api(`/notifications/${notif.id}`, { method: 'DELETE' });
+      setNotifications((prev) => prev.filter((n) => n.id !== notif.id));
+      if (!notif.isRead) setUnreadCount((count) => Math.max(0, count - 1));
+    } catch (err) {
+      toast.error(toApiError(err).message);
+    }
   };
-
-  const filtered =
-    activeTab === 'semua'
-      ? notifications
-      : notifications.filter((n) => n.type === activeTab);
-  const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const getIcon = (type: NotifType) => {
     if (type === 'transaksi') return <Package className="h-4 w-4 text-forest" />;
@@ -98,7 +170,7 @@ export default function NotificationsPage() {
           {(['semua', 'transaksi', 'pengingat', 'sistem'] as const).map((tab) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
+              onClick={() => changeTab(tab)}
               className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
                 activeTab === tab
                   ? 'bg-ink text-canvas font-semibold'
@@ -112,21 +184,14 @@ export default function NotificationsPage() {
 
         <div className="space-y-3">
           <AnimatePresence>
-            {filtered.map((notif) => (
+            {notifications.map((notif) => (
               <motion.div
                 layout
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
                 key={notif.id}
-                onClick={() =>
-                  !notif.isRead &&
-                  setNotifications(
-                    notifications.map((n) =>
-                      n.id === notif.id ? { ...n, isRead: true } : n
-                    )
-                  )
-                }
+                onClick={() => markAsRead(notif)}
                 className={`group relative rounded-2xl border p-5 flex items-start gap-4 transition cursor-pointer ${
                   notif.isRead
                     ? 'bg-surface border-hairline'
@@ -162,7 +227,7 @@ export default function NotificationsPage() {
                 </div>
 
                 <button
-                  onClick={(e) => deleteNotification(e, notif.id)}
+                  onClick={(e) => deleteNotification(e, notif)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-2 text-ink-subtle hover:text-accent hover:bg-surface-muted rounded-xl transition-all"
                   aria-label="Hapus notifikasi"
                 >
@@ -176,7 +241,33 @@ export default function NotificationsPage() {
             ))}
           </AnimatePresence>
 
-          {filtered.length === 0 && (
+          {isLoading && (
+            <div className="flex justify-center py-10" role="status" aria-label="Memuat notifikasi">
+              <Loader2 className="h-6 w-6 animate-spin text-ink-subtle" />
+            </div>
+          )}
+
+          {!isLoading && error && (
+            <div className="rounded-2xl border border-dashed border-hairline bg-surface py-14 text-center">
+              <Bell className="mx-auto h-8 w-8 text-ink-subtle mb-2" />
+              <p className="mb-4 text-sm font-medium text-ink-muted">
+                {error.status === 401 ? 'Masuk untuk melihat notifikasi Anda.' : error.message}
+              </p>
+              {error.status === 401 ? (
+                <Button href="/login?redirect=/notifications" size="sm">Masuk</Button>
+              ) : (
+                <Button onClick={reload} variant="outline" size="sm">Coba Lagi</Button>
+              )}
+            </div>
+          )}
+
+          {!isLoading && !error && page < lastPage && (
+            <div className="flex justify-center pt-2">
+              <Button onClick={loadMore} variant="outline" size="sm">Muat Lebih Banyak</Button>
+            </div>
+          )}
+
+          {!isLoading && !error && page >= lastPage && notifications.length === 0 && (
             <div className="rounded-2xl border border-dashed border-hairline bg-surface py-14 text-center">
               <Bell className="mx-auto h-8 w-8 text-ink-subtle mb-2" />
               <p className="text-sm font-medium text-ink-muted">

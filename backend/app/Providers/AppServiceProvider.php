@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\RentalDirectory;
+use App\Services\DummyRentalDirectory;
+use App\Services\EmptyRentalDirectory;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +14,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // SEMENTARA (fitur 11 & 12): ganti dengan implementasi yang membaca tabel sewa.
+        $this->app->bind(RentalDirectory::class, $this->app->environment('local')
+            ? DummyRentalDirectory::class
+            : EmptyRentalDirectory::class);
     }
 
     /**
