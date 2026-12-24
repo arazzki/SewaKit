@@ -3,9 +3,12 @@
 namespace App\Services;
 
 use App\Enums\HandoverStatus;
+use App\Enums\RentalStatus;
+use App\Exceptions\RentalConflictException;
 use App\Models\Handover;
 use App\Models\HandoverChecklist;
 use App\Models\HandoverPhoto;
+use App\Models\Rental;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
@@ -20,10 +23,15 @@ use Throwable;
  * DISEWA ── pemilik isi checklist pengembalian + foto ──▶ MENUNGGU_KONFIRMASI_PENGEMBALIAN
  * MENUNGGU_... ── penyewa setuju ──▶ SELESAI
  *              └─ penyewa tidak setuju ──▶ SENGKETA (diputuskan Admin, Fitur 10)
+ *
+ * Status sewa (Fitur 7) selalu mengikuti status serah terima; lihat locked().
  */
 class HandoverService
 {
-    public function __construct(private readonly NotificationService $notifications) {}
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly RentalTransition $rentals,
+    ) {}
 
     /**
      * Buka serah terima untuk sewa yang sudah dibayar.
@@ -170,18 +178,43 @@ class HandoverService
     /**
      * Jalankan perubahan di dalam transaksi dengan baris yang dikunci,
      * supaya dua permintaan bersamaan tidak mengubah status dua kali.
+     * Kalau status serah terima berubah, status sewanya ikut diubah di transaksi yang sama.
      *
      * @param  callable(Handover): Handover  $callback
      */
     private function locked(Handover $handover, callable $callback): Handover
     {
         $result = DB::transaction(function () use ($handover, $callback) {
+            // Sewa dikunci lebih dulu, sama seperti pembatalan dan no-show, supaya tidak saling menunggu.
+            // Data contoh HandoverSeeder tidak punya baris sewa.
+            $rental = Rental::query()->lockForUpdate()->find($handover->rental_id);
             $fresh = Handover::query()->lockForUpdate()->findOrFail($handover->id);
+            $from = $fresh->status;
+            if ($rental !== null) {
+                $this->ensureInSync($rental, $from);
+            }
 
-            return $callback($fresh);
+            $result = $callback($fresh);
+            if ($rental !== null && $result->status !== $from) {
+                $this->rentals->apply($rental->id, [$rental->status], fn (): array => [
+                    'status' => RentalStatus::from($result->status->value),
+                ]);
+            }
+
+            return $result;
         });
 
         return $result->fresh(['owner', 'renter', 'pickupChecklist.photos', 'returnChecklist.photos']);
+    }
+
+    private function ensureInSync(Rental $rental, HandoverStatus $status): void
+    {
+        if (in_array($rental->status, RentalStatus::CANCELLED, true)) {
+            throw new RentalConflictException('Sewa ini sudah dibatalkan.');
+        }
+        if ($rental->status->value !== $status->value) {
+            throw new RentalConflictException('Status sewa sudah berubah. Muat ulang halaman.');
+        }
     }
 
     private function ensureRole(Handover $handover, User $user, string $role, string $message): void

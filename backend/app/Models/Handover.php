@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\HandoverStatus;
+use App\Enums\RentalStatus;
 use Database\Factories\HandoverFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -56,6 +57,12 @@ class Handover extends Model
         return $this->belongsTo(User::class, 'renter_id');
     }
 
+    /** @return BelongsTo<Rental, $this> */
+    public function rental(): BelongsTo
+    {
+        return $this->belongsTo(Rental::class);
+    }
+
     /** @return BelongsTo<Item, $this> */
     public function item(): BelongsTo
     {
@@ -97,9 +104,14 @@ class Handover extends Model
         return array_values(array_map(fn (array $c) => (string) $c['id'], $this->components ?? []));
     }
 
-    /** @param Builder<Handover> $query */
+    /**
+     * Serah terima milik pengguna. Yang sewanya sudah dibatalkan tidak ikut, karena tidak ada lagi yang perlu dikerjakan.
+     *
+     * @param  Builder<Handover>  $query
+     */
     public function scopeInvolving(Builder $query, User $user): void
     {
-        $query->where(fn (Builder $q) => $q->where('renter_id', $user->id)->orWhere('owner_id', $user->id));
+        $query->where(fn (Builder $q) => $q->where('renter_id', $user->id)->orWhere('owner_id', $user->id))
+            ->whereDoesntHave('rental', fn (Builder $q) => $q->whereIn('status', RentalStatus::CANCELLED));
     }
 }
