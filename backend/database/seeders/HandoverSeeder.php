@@ -12,13 +12,12 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /**
  * Data contoh Fitur 6, sama dengan frontend/src/data/dummyHandovers.ts.
  * Satu serah terima untuk tiap tahap, dengan tanggal relatif terhadap hari ini.
  *
- * Akun contoh (dipakai juga oleh data contoh Fitur 11 & 12):
+ * Akun contoh (dipakai juga oleh data contoh Fitur 11 & 12), password: password123
  *   penyewa@sewakit.test dan pemilik@sewakit.test
  */
 class HandoverSeeder extends Seeder
@@ -26,6 +25,9 @@ class HandoverSeeder extends Seeder
     public const RENTER_EMAIL = 'penyewa@sewakit.test';
 
     public const OWNER_EMAIL = 'pemilik@sewakit.test';
+
+    /** Password akun contoh, sama dengan akun contoh di UserSeeder (Fitur 1). */
+    public const DEMO_PASSWORD = 'password123';
 
     /** PNG 1x1 piksel sebagai pengganti foto contoh. */
     private const PLACEHOLDER_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
@@ -111,11 +113,18 @@ class HandoverSeeder extends Seeder
 
     private function user(string $name, string $email, string $nim): User
     {
-        return User::firstOrCreate(['email' => $email], [
+        $user = User::firstOrCreate(['email' => $email], [
             'name' => $name,
             'nim' => User::where('nim', $nim)->exists() ? null : $nim,
-            'password' => Hash::make(Str::random(32)),
+            'password' => self::DEMO_PASSWORD,
         ]);
+
+        // Akun contoh selalu bisa dipakai login dengan password yang sama.
+        if (! Hash::check(self::DEMO_PASSWORD, $user->password)) {
+            $user->update(['password' => self::DEMO_PASSWORD]);
+        }
+
+        return $user;
     }
 
     /** @param array<string, mixed> $attributes */

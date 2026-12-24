@@ -2,12 +2,18 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Camera, X, CheckCircle2 } from "lucide-react";
+import { Camera, X, CheckCircle2, Loader2 } from "lucide-react";
 import type {
   ChecklistRecord,
   ItemCondition,
   RentalComponent,
 } from "@/data/dummyHandovers";
+import type { ChecklistSubmission } from "@/lib/handover";
+import { toApiError } from "@/lib/api";
+
+/** Sama dengan batas di backend (HandoverChecklistRequest). */
+const MAX_PHOTOS = 5;
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 type Draft = Record<string, { condition: ItemCondition | ""; note: string }>;
 
@@ -26,7 +32,8 @@ export default function ChecklistForm({
   components: RentalComponent[];
   filledBy: ChecklistRecord["filledBy"];
   submitLabel: string;
-  onSubmit: (record: ChecklistRecord) => void;
+  /** Boleh async; pesan error yang dilempar akan ditampilkan di form. */
+  onSubmit: (submission: ChecklistSubmission) => void | Promise<void>;
 }) {
   const [draft, setDraft] = useState<Draft>(() =>
     Object.fromEntries(
@@ -36,7 +43,10 @@ export default function ChecklistForm({
       ]),
     ),
   );
-  const [photos, setPhotos] = useState<{ name: string; url: string }[]>([]);
+  const [photos, setPhotos] = useState<
+    { name: string; url: string; file: File }[]
+  >([]);
+  const [submitting, setSubmitting] = useState(false);
   const [generalNote, setGeneralNote] = useState("");
   const [error, setError] = useState("");
 
@@ -62,12 +72,25 @@ export default function ChecklistForm({
 
   function handlePhotos(files: FileList | null) {
     if (!files) return;
-    const added = Array.from(files).map((file) => ({
-      name: file.name,
-      url: URL.createObjectURL(file),
-    }));
+    const list = Array.from(files);
+    const tooBig = list.find((file) => file.size > MAX_PHOTO_BYTES);
+    if (tooBig) {
+      setError(`Foto "${tooBig.name}" lebih dari 5 MB.`);
+      return;
+    }
+    const added = list
+      .slice(0, Math.max(0, MAX_PHOTOS - photos.length))
+      .map((file) => ({
+        name: file.name,
+        url: URL.createObjectURL(file),
+        file,
+      }));
     setPhotos((current) => [...current, ...added]);
-    setError("");
+    setError(
+      photos.length + list.length > MAX_PHOTOS
+        ? `Maksimal ${MAX_PHOTOS} foto.`
+        : "",
+    );
   }
 
   function removePhoto(url: string) {
@@ -75,7 +98,7 @@ export default function ChecklistForm({
     setPhotos((current) => current.filter((photo) => photo.url !== url));
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const missingCondition = components.find(
       (component) => draft[component.id].condition === "",
     );
@@ -99,16 +122,22 @@ export default function ChecklistForm({
       return;
     }
 
-    onSubmit({
-      filledBy,
-      entries: components.map((component) => ({
-        componentId: component.id,
-        condition: draft[component.id].condition as ItemCondition,
-        note: draft[component.id].note.trim(),
-      })),
-      photoNames: photos.map((photo) => photo.name),
-      generalNote: generalNote.trim(),
-    });
+    setSubmitting(true);
+    try {
+      await onSubmit({
+        entries: components.map((component) => ({
+          componentId: component.id,
+          condition: draft[component.id].condition as ItemCondition,
+          note: draft[component.id].note.trim(),
+        })),
+        photos: photos.map((photo) => photo.file),
+        generalNote: generalNote.trim(),
+      });
+    } catch (submitError) {
+      setError(toApiError(submitError).message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -195,7 +224,7 @@ export default function ChecklistForm({
             <span>Unggah Foto Bukti</span>
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp"
               multiple
               className="sr-only"
               onChange={(event) => {
@@ -250,14 +279,18 @@ export default function ChecklistForm({
       </div>
 
       {error && (
-        <p className="text-xs font-semibold text-danger">{error}</p>
+        <p role="alert" className="text-xs font-semibold text-danger">
+          {error}
+        </p>
       )}
 
       <button
         type="button"
         onClick={handleSubmit}
-        className="w-full rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-accent"
+        disabled={submitting}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-accent disabled:cursor-wait disabled:opacity-70"
       >
+        {submitting && <Loader2 className="size-3.5 animate-spin" />}
         {submitLabel}
       </button>
     </div>
