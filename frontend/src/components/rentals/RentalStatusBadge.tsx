@@ -2,7 +2,7 @@ import Badge, { type BadgeVariant } from "@/components/ui/badge";
 import Countdown from "@/components/rentals/Countdown";
 import { activeDeadline, type Rental, type RentalStatus } from "@/lib/rentals";
 
-const STATUS: Record<RentalStatus, { label: string; variant: BadgeVariant }> = {
+export const RENTAL_STATUS: Record<RentalStatus, { label: string; variant: BadgeVariant }> = {
   MENUNGGU_PERSETUJUAN: { label: "Menunggu Persetujuan", variant: "hold" },
   DISETUJUI_MENUNGGU_BAYAR: { label: "Menunggu Pembayaran", variant: "accent" },
   SIAP_COD: { label: "Lunas - Siap COD", variant: "available" },
@@ -17,7 +17,7 @@ const STATUS: Record<RentalStatus, { label: string; variant: BadgeVariant }> = {
 };
 
 export default function RentalStatusBadge({ rental }: { rental: Rental }) {
-  const { label, variant } = STATUS[rental.status];
+  const { label, variant } = RENTAL_STATUS[rental.status];
   const deadline = activeDeadline(rental);
 
   return (

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DEMO_TODAY, DUMMY_HANDOVERS, formatDate } from "@/data/dummyHandovers";
 import HandoverView from "./_components/HandoverView";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
@@ -15,7 +14,7 @@ export default function HandoverPage() {
       <PageHeader
         eyebrow="Serah Terima COD"
         title="Pengambilan & Pengembalian Alat"
-        description={`Tanggal simulasi: ${formatDate(DEMO_TODAY)}`}
+        description="Cek kondisi barang bersama, konfirmasi dengan kode, lalu catat pengembalian."
         actions={
           <Button href="/disputes" variant="outline" className="border-ink">
             Deposit &amp; Klaim →
@@ -24,7 +23,7 @@ export default function HandoverPage() {
       />
 
       <main className="page-container flex-1 py-10">
-        <HandoverView initialRentals={DUMMY_HANDOVERS} />
+        <HandoverView />
       </main>
     </div>
   );
