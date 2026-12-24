@@ -43,7 +43,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     icon: <CreditCard className="size-4 text-forest" strokeWidth={1.75} />,
     content:
       "Setelah disetujui, pelunasan sewa dan deposit lewat QRIS/VA berlaku maksimal 2 jam dan ditahan aman di rekber.",
-    links: [{ label: "Simulasi Pembayaran", href: "/payments" }],
+    links: [{ label: "Halaman Pembayaran", href: "/payments" }],
   },
   {
     id: 3,

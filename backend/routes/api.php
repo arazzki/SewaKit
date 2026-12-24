@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\HandoverController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RentalCancellationController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReviewController;
@@ -92,14 +93,14 @@ Route::prefix('rentals')->group(function () {
     });
 });
 
-Route::prefix('payments')->group(function () {
-    Route::post('/invoices', [PaymentController::class, 'createInvoice']);
-    Route::get('/{paymentId}', [PaymentController::class, 'show']);
-    Route::post('/{paymentId}/refund', [PaymentController::class, 'refund']);
-    Route::post('/webhook/xendit', [PaymentController::class, 'handleWebhook']);
-}); 
 // Fitur 9 & 10 (Fiqri): Pembayaran Xendit, Deposit, Denda & Sengketa
-// Route::prefix('payments')->group(function () { ... });
+Route::prefix('payments')->group(function () {
+    Route::post('/webhook/xendit', [PaymentController::class, 'webhook']);
+    Route::middleware('auth')->whereNumber('rental')->group(function () {
+        Route::post('/rentals/{rental}/invoice', [PaymentController::class, 'invoice']);
+        Route::post('/rentals/{rental}/check', [PaymentController::class, 'check']);
+    });
+});
 
 // Fitur 11 & 12 (Alwan): Rating, Ulasan, Notifikasi & Pengingat
 Route::prefix('reviews')->group(function () {

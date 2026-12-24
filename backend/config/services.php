@@ -2,6 +2,18 @@
 
 return [
 
+    /*
+    |--------------------------------------------------------------------------
+    | Third Party Services
+    |--------------------------------------------------------------------------
+    |
+    | This file is for storing the credentials for third party services such
+    | as Resend, Postmark, AWS, and more. This file provides the de facto
+    | location for this type of information, allowing packages to have
+    | a conventional file to locate the various service credentials.
+    |
+    */
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -25,10 +37,8 @@ return [
 
     'xendit' => [
         'secret_key' => env('XENDIT_SECRET_KEY'),
-        'callback_token' => env('XENDIT_CALLBACK_TOKEN'),
+        'webhook_token' => env('XENDIT_WEBHOOK_TOKEN'),
         'base_url' => env('XENDIT_BASE_URL', 'https://api.xendit.co'),
-        'success_redirect_url' => env('XENDIT_SUCCESS_REDIRECT_URL', 'http://localhost:3000/payment/success'),
-        'failure_redirect_url' => env('XENDIT_FAILURE_REDIRECT_URL', 'http://localhost:3000/payment/failed'),
     ],
 
 ];

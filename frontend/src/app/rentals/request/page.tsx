@@ -541,7 +541,7 @@ function RenterBookingContent() {
 
                   <div className="flex items-center gap-2">
                     {rental.status === "DISETUJUI_MENUNGGU_BAYAR" && (
-                      <Button href="/payments" variant="accent" size="xs">
+                      <Button href={`/payments?rental=${rental.id}`} variant="accent" size="xs">
                         <span>Bayar Rekber</span>
                         <ArrowRight className="size-3" />
                       </Button>

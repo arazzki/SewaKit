@@ -2,183 +2,71 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\PaymentResource;
 use App\Models\Payment;
+use App\Models\Rental;
+use App\Services\PaymentService;
 use App\Services\XenditPaymentService;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Throwable;
+use Illuminate\Support\Facades\Gate;
 
+/** Fitur 9: pembayaran lewat Xendit. */
 class PaymentController extends Controller
 {
-    public function __construct(private readonly XenditPaymentService $xendit)
+    public function __construct(private readonly PaymentService $payments) {}
+
+    public function invoice(Rental $rental): PaymentResource
     {
+        Gate::authorize('pay', $rental);
+
+        return new PaymentResource($this->payments->invoiceFor($rental));
     }
 
-    public function createInvoice(Request $request): JsonResponse
+    /** Dipanggil saat penyewa kembali dari halaman Xendit. */
+    public function check(Rental $rental): PaymentResource|JsonResponse
     {
-        $validated = $request->validate([
-            'rental_id' => ['required', 'integer', 'min:1'],
-            'rental_amount' => ['required', 'integer', 'min:0'],
-            'deposit_amount' => ['required', 'integer', 'min:0'],
-            'payer_email' => ['required', 'email'],
-            'description' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $totalAmount = Payment::calculateTotal(
-            (int) $validated['rental_amount'],
-            (int) $validated['deposit_amount']
-        );
-
-        if ($totalAmount <= 0) {
-            return response()->json([
-                'message' => 'Total pembayaran harus lebih dari 0.',
-            ], 422);
-        }
-
-        $now = now();
-        $expiredAt = Payment::defaultExpiredAt($now);
-        $externalId = 'sewakit-pay-' . $validated['rental_id'] . '-' . Str::lower(Str::random(8));
-
-        $payment = Payment::create([
-            'rental_id' => (int) $validated['rental_id'],
-            'external_id' => $externalId,
-            'rental_amount' => (int) $validated['rental_amount'],
-            'deposit_amount' => (int) $validated['deposit_amount'],
-            'total_amount' => $totalAmount,
-            'refunded_amount' => 0,
-            'status' => Payment::STATUS_PENDING,
-            'expired_at' => $expiredAt,
-        ]);
+        Gate::authorize('view', $rental);
 
         try {
-            $invoice = $this->xendit->createInvoice(
-                $payment,
-                $validated['payer_email'],
-                $validated['description'] ?? "Pembayaran sewa & deposit SewaKit #{$validated['rental_id']}"
-            );
-
-            $payment->update([
-                'xendit_invoice_id' => $invoice['id'] ?? null,
-                'invoice_url' => $invoice['invoice_url'] ?? null,
-                'xendit_payload' => $invoice,
-            ]);
-
-            return response()->json([
-                'message' => 'Invoice Xendit berhasil dibuat.',
-                'data' => $payment->fresh(),
-            ], 201);
-        } catch (Throwable $e) {
-            $payment->update(['status' => Payment::STATUS_FAILED]);
-
-            return response()->json([
-                'message' => $e->getMessage(),
-            ], 502);
+            $payment = $this->payments->check($rental);
+        } catch (LockTimeoutException) {
+            return $this->busy();
         }
+
+        return $payment === null ? response()->json(['data' => null]) : new PaymentResource($payment);
     }
 
-    public function handleWebhook(Request $request): JsonResponse
+    /** Dipanggil Xendit, bukan pengguna. Selain 2xx, Xendit akan mengirim ulang. */
+    public function webhook(Request $request, XenditPaymentService $xendit): JsonResponse
     {
-        $callbackToken = $request->header('x-callback-token');
-        if (! $this->xendit->isValidCallbackToken($callbackToken)) {
-            return response()->json(['message' => 'Invalid callback token.'], 401);
-        }
+        abort_unless($xendit->isValidWebhookToken($request->header('x-callback-token')), 401, 'Token webhook salah.');
 
-        $payload = $request->all();
-        $externalId = $payload['external_id'] ?? null;
-        $xenditStatus = strtoupper((string) ($payload['status'] ?? ''));
+        // Kabar refund dibungkus {event, data}; kabar tagihan langsung berisi tagihannya.
+        $isRefund = str_starts_with((string) $request->input('event'), 'refund.');
+        $payment = Payment::where('external_id', (string) $request->input($isRefund ? 'data.reference_id' : 'external_id'))->first();
+        abort_if($payment === null, 404, 'Pembayaran tidak ditemukan.');
 
-        if (! $externalId) {
-            return response()->json(['message' => 'external_id tidak ditemukan.'], 422);
-        }
-
-        $payment = Payment::where('external_id', $externalId)->first();
-        if (! $payment) {
-            return response()->json(['message' => 'Data pembayaran tidak ditemukan.'], 404);
-        }
-
-        DB::transaction(function () use ($payment, $xenditStatus, $payload): void {
-            if (in_array($payment->status, [Payment::STATUS_PAID, Payment::STATUS_REFUNDED], true) && $xenditStatus !== 'PAID') {
-                $payment->update(['xendit_payload' => $payload]);
-                return;
+        if ($isRefund) {
+            if ($request->input('event') === 'refund.failed') {
+                $this->payments->refundFailed($payment, (string) $request->input('data.failure_code', 'REFUND_FAILED'));
             }
 
-            if ($xenditStatus === 'PAID' || $xenditStatus === 'SETTLED') {
-                $payment->update([
-                    'status' => Payment::STATUS_PAID,
-                    'paid_at' => $payment->paid_at ?? now(),
-                    'xendit_payload' => $payload,
-                ]);
-            } elseif ($xenditStatus === 'EXPIRED') {
-                if ($payment->status === Payment::STATUS_PENDING) {
-                    $payment->update([
-                        'status' => Payment::STATUS_EXPIRED,
-                        'xendit_payload' => $payload,
-                    ]);
-                }
-            } else {
-                $payment->update(['xendit_payload' => $payload]);
-            }
-        });
-
-        return response()->json(['message' => 'Webhook diproses.']);
-    }
-
-    public function refund(Request $request, int $paymentId): JsonResponse
-    {
-        $payment = Payment::findOrFail($paymentId);
-
-        if ($payment->status !== Payment::STATUS_PAID) {
-            return response()->json([
-                'message' => 'Refund hanya bisa dilakukan untuk pembayaran berstatus PAID.',
-            ], 422);
+            return response()->json(['message' => 'ok']);
         }
-
-        $remaining = (int) $payment->total_amount - (int) $payment->refunded_amount;
-        $validated = $request->validate([
-            'amount' => ['required', 'integer', 'min:1', "max:{$remaining}"],
-            'reason' => ['required', 'string', 'max:255'],
-        ]);
 
         try {
-            $refundData = $this->xendit->createRefund(
-                $payment,
-                (int) $validated['amount'],
-                $validated['reason']
-            );
-
-            $newRefunded = (int) $payment->refunded_amount + (int) $validated['amount'];
-            $newStatus = $newRefunded >= (int) $payment->total_amount
-                ? Payment::STATUS_REFUNDED
-                : Payment::STATUS_PAID;
-
-            $payment->update([
-                'refunded_amount' => $newRefunded,
-                'status' => $newStatus,
-                'xendit_payload' => $refundData,
-            ]);
-
-            return response()->json([
-                'message' => 'Pengembalian dana (refund) berhasil diproses.',
-                'data' => $payment->fresh(),
-            ]);
-        } catch (Throwable $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-            ], 502);
+            $this->payments->applyInvoice($payment, $request->all());
+        } catch (LockTimeoutException) {
+            return $this->busy();
         }
+
+        return response()->json(['message' => 'ok']);
     }
 
-    public function show(int $paymentId): JsonResponse
+    private function busy(): JsonResponse
     {
-        $payment = Payment::findOrFail($paymentId);
-
-        if ($payment->isExpiredNow()) {
-            $payment->update(['status' => Payment::STATUS_EXPIRED]);
-            $payment->refresh();
-        }
-
-        return response()->json(['data' => $payment]);
+        return response()->json(['message' => 'Pembayaran sedang diproses. Coba lagi sebentar.'], 503);
     }
 }

@@ -2,39 +2,30 @@
 
 namespace App\Models;
 
-use Carbon\CarbonInterface;
+use App\Enums\RentalStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** Satu tagihan Xendit untuk satu sewa. */
 class Payment extends Model
 {
-    public const INVOICE_DURATION_SECONDS = 7200; // 2 jam
-    public const INVOICE_DURATION_HOURS = 2;
-
     public const STATUS_PENDING = 'PENDING';
+
     public const STATUS_PAID = 'PAID';
+
     public const STATUS_EXPIRED = 'EXPIRED';
+
+    /** Tagihan gagal dibuat di Xendit. */
     public const STATUS_FAILED = 'FAILED';
+
+    /** Seluruh uangnya sudah dikembalikan. */
     public const STATUS_REFUNDED = 'REFUNDED';
 
-    protected $fillable = [
-        'rental_id',
-        'external_id',
-        'xendit_invoice_id',
-        'invoice_url',
-        'rental_amount',
-        'deposit_amount',
-        'total_amount',
-        'refunded_amount',
-        'status',
-        'expired_at',
-        'paid_at',
-        'xendit_payload',
-    ];
+    protected $guarded = ['id'];
 
     protected function casts(): array
     {
         return [
-            'rental_id' => 'integer',
             'rental_amount' => 'integer',
             'deposit_amount' => 'integer',
             'total_amount' => 'integer',
@@ -45,22 +36,26 @@ class Payment extends Model
         ];
     }
 
-    public static function calculateTotal(int $rentalAmount, int $depositAmount): int
+    /** @return BelongsTo<Rental, $this> */
+    public function rental(): BelongsTo
     {
-        return max(0, $rentalAmount) + max(0, $depositAmount);
+        return $this->belongsTo(Rental::class);
     }
 
-    public static function defaultExpiredAt(?CarbonInterface $baseTime = null): CarbonInterface
+    /** Uang yang harus dikembalikan ke penyewa menurut keadaan sewa sekarang. */
+    public function refundDue(): int
     {
-        return ($baseTime ?? now())->copy()->addHours(self::INVOICE_DURATION_HOURS);
-    }
-
-    public function isExpiredNow(): bool
-    {
-        if ($this->status !== self::STATUS_PENDING || $this->expired_at === null) {
-            return false;
+        if (! in_array($this->status, [self::STATUS_PAID, self::STATUS_REFUNDED], true)) {
+            return 0;
         }
 
-        return now()->greaterThanOrEqualTo($this->expired_at);
+        // Uangnya masuk setelah sewa batal atau batas bayar lewat, jadi sewanya tidak pernah lunas.
+        if ($this->rental->paid_at === null) {
+            return $this->rental->isPayable() ? 0 : $this->total_amount;
+        }
+
+        return in_array($this->rental->status, RentalStatus::CANCELLED, true)
+            ? (int) $this->rental->refund_amount
+            : 0;
     }
 }

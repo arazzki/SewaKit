@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   ArrowUpRight,
   Clock,
-  CreditCard,
   Minus,
   Plus,
   ChevronLeft,
@@ -323,14 +322,6 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
           <Clock className="size-4" />
           <span>Ajukan Sewa &amp; Hold 24 Jam</span>
           <ArrowUpRight className="size-3.5" />
-        </Link>
-
-        <Link
-          href="/payments"
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-hairline bg-surface px-4 text-xs font-medium text-ink transition hover:border-ink hover:bg-surface-subtle"
-        >
-          <CreditCard className="size-3.5 text-ink-muted" />
-          <span>Simulasi Checkout Xendit</span>
         </Link>
       </div>
 

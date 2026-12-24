@@ -25,4 +25,14 @@ class RentalPolicy
             default => Response::denyAsNotFound(),
         };
     }
+
+    /** Membayar sewa. */
+    public function pay(User $user, Rental $rental): Response
+    {
+        return match ($user->id) {
+            $rental->renter_id => Response::allow(),
+            $rental->owner_id => Response::deny('Hanya penyewa yang dapat membayar sewa ini.'),
+            default => Response::denyAsNotFound(),
+        };
+    }
 }

@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('status', 30)->default('PENDING')->index();
             $table->timestamp('expired_at')->nullable();
             $table->timestamp('paid_at')->nullable();
+            // Terisi kalau Xendit menolak pengembalian dana; perlu ditangani Admin.
+            $table->text('refund_error')->nullable();
             $table->json('xendit_payload')->nullable();
             $table->timestamps();
         });

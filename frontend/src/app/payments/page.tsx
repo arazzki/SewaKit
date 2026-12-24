@@ -1,462 +1,85 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import {
-  Timer,
-  CheckCircle2,
-  ShieldCheck,
-  QrCode,
-  Building2,
-  Wallet,
-  Copy,
-  Check,
-  ArrowUpRight,
-  Zap,
-  X,
-  Lock,
-} from "lucide-react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import BrandLogo from "@/components/BrandLogo";
-import Badge from "@/components/ui/badge";
+import Button from "@/components/ui/button";
+import Card from "@/components/ui/card";
+import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
+import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
+import { useRentals } from "@/components/rentals/useRentals";
 import { formatRupiah } from "@/lib/format";
+import type { RentalStatus } from "@/lib/rentals";
+import PaymentDetail from "./_components/PaymentDetail";
 
-type PaymentMethod = "qris" | "bca_va" | "mandiri_va" | "ewallet";
+const UNPAID: readonly RentalStatus[] = ["DISETUJUI_MENUNGGU_BAYAR"];
 
-const PAYMENT_CHANNELS: {
-  id: PaymentMethod;
-  label: string;
-  code: string;
-  subtitle: string;
-  feeTag: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  {
-    id: "qris",
-    label: "QRIS Instan Nasional",
-    code: "QRIS",
-    subtitle: "GoPay, OVO, DANA, M-Banking",
-    feeTag: "Rp 0 Biaya Kanal",
-    icon: QrCode,
-  },
-  {
-    id: "bca_va",
-    label: "BCA Virtual Account",
-    code: "BCA-VA",
-    subtitle: "Otomatis 24 jam",
-    feeTag: "Auto-Callback",
-    icon: Building2,
-  },
-  {
-    id: "mandiri_va",
-    label: "Mandiri Virtual Account",
-    code: "MDR-VA",
-    subtitle: "Livin' / ATM Mandiri",
-    feeTag: "Auto-Callback",
-    icon: Building2,
-  },
-  {
-    id: "ewallet",
-    label: "E-Wallet Direct Link",
-    code: "EWALLET",
-    subtitle: "Instan",
-    feeTag: "Instan",
-    icon: Wallet,
-  },
-];
+function UnpaidRentals() {
+  const { rentals, isLoading, error, hasMore, isLoadingMore, loadMore, refresh } = useRentals(
+    "RENTER",
+    UNPAID,
+  );
+
+  if (isLoading) return <RentalLoading />;
+  if (error) return <RentalError error={error} redirect="/payments" onRetry={refresh} />;
+  if (rentals.length === 0) {
+    return (
+      <RentalEmpty title="Tidak ada sewa yang perlu dibayar">
+        Tagihan muncul di sini setelah pemilik menyetujui pengajuan Anda.
+      </RentalEmpty>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {rentals.map((rental) => (
+        <Card key={rental.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="space-y-1.5">
+            <RentalStatusBadge rental={rental} />
+            <h2 className="text-sm font-bold text-ink">{rental.itemName}</h2>
+            <p className="font-mono text-xs text-ink-muted">
+              {rental.startDate} s/d {rental.endDate} •{" "}
+              {formatRupiah(rental.rentalCost + rental.depositAmount)}
+            </p>
+          </div>
+          <Button href={`/payments?rental=${rental.id}`} variant="accent" size="sm">
+            <span>Bayar</span>
+            <ArrowRight className="size-3.5" />
+          </Button>
+        </Card>
+      ))}
+      {hasMore && (
+        <Button variant="outline" size="sm" disabled={isLoadingMore} onClick={loadMore}>
+          {isLoadingMore ? "Memuat..." : "Muat Lagi"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function PaymentContent() {
+  const rentalId = useSearchParams().get("rental");
+
+  return rentalId ? <PaymentDetail key={rentalId} rentalId={rentalId} /> : <UnpaidRentals />;
+}
 
 export default function PaymentPage() {
-  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>("qris");
-  const [showXenditModal, setShowXenditModal] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isPaid, setIsPaid] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  // Timer batas waktu 2 jam (menit & detik)
-  const [secondsLeft, setSecondsLeft] = useState(6135); // 01:42:15 seperti spesifikasi
-
-  useEffect(() => {
-    if (isPaid || secondsLeft <= 0) return;
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isPaid, secondsLeft]);
-
-  const formatTimer = (totalSeconds: number) => {
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return `${hours.toString().padStart(2, "0")}:${minutes
-      .toString()
-      .padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  };
-
-  const billDetails = {
-    orderId: "INV-SK-2026-088",
-    requestCode: "REQ-2026-088",
-    itemName: "Kamera Mirrorless Sony Alpha A6400 + Lensa 16-50mm",
-    sku: "MMD-SNY-6400",
-    ownerName: "Azriel Raihan (S1 Informatika)",
-    codLocation: "Selasar Gedung Kuliah Umum (GKU)",
-    rentalDays: 2,
-    rentalCost: 170000,
-    depositAmount: 250000,
-    adminFee: 2500,
-  };
-
-  const totalAmount =
-    billDetails.rentalCost + billDetails.depositAmount + billDetails.adminFee;
-
-  const handleSimulatePayment = () => {
-    setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setShowXenditModal(false);
-      setIsPaid(true);
-    }, 1000);
-  };
-
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
         eyebrow="Pembayaran Rekber"
-        title="Selesaikan Pembayaran Sewa & Deposit"
+        title="Pembayaran Sewa & Deposit"
         actions={
-          <>
-            <Link
-              href="/rentals/request"
-              className="rounded-xl border border-hairline bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted"
-            >
-              ← Pengajuan Sewa
-            </Link>
-            {!isPaid ? (
-              <div className="inline-flex items-center gap-2.5 rounded-xl border border-warning-border bg-warning-subtle px-3.5 py-2">
-                <Timer className="size-4 text-warning-ink" />
-                <div className="leading-none">
-                  <span className="block text-xs font-semibold text-warning-ink">
-                    BATAS BAYAR 2 JAM
-                  </span>
-                  <span className="font-mono text-sm font-bold text-ink">
-                    {formatTimer(secondsLeft)}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <Badge variant="available" dot className="px-3 py-1.5 text-xs">
-                LUNAS TERVERIFIKASI WEBHOOK
-              </Badge>
-            )}
-          </>
+          <Button href="/rentals/request" variant="outline">
+            ← Pengajuan Sewa
+          </Button>
         }
       />
-
       <main className="page-container flex-1 py-8 sm:py-10">
-        {isPaid && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-forest/25 bg-forest-subtle p-5">
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest text-white">
-                <CheckCircle2 className="size-5" />
-              </div>
-              <div>
-                <h2 className="text-sm font-bold text-ink">
-                  Pembayaran Terkonfirmasi (Idempotency Key Verified)
-                </h2>
-                <p className="mt-0.5 text-xs text-forest">
-                  Dana sebesar <strong>{formatRupiah(totalAmount)}</strong> telah diamankan di Escrow. Kontak WhatsApp COD kini terbuka dan siap lanjut ke tahap inspeksi fisik.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                href="/handover"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-forest-hover"
-              >
-                <span>Lanjut ke Protokol COD</span>
-                <ArrowUpRight className="size-3.5" />
-              </Link>
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left Column: Payment Channel Selector (7 Columns) */}
-          <div className="space-y-4 lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-hairline bg-surface">
-              <div className="flex items-center justify-between border-b border-surface-muted bg-surface-subtle px-6 py-4">
-                <div>
-                  <span className="block text-xs font-semibold text-ink-subtle">
-                    METODE PEMBAYARAN TERINTEGRASI
-                  </span>
-                  <h2 className="mt-0.5 text-base font-bold text-ink">
-                    Pilih Kanal Pembayaran Xendit
-                  </h2>
-                </div>
-                <Badge variant="outline">SANDBOX MODE</Badge>
-              </div>
-
-              <div className="space-y-2.5 p-6">
-                {PAYMENT_CHANNELS.map((ch) => {
-                  const Icon = ch.icon;
-                  const active = selectedMethod === ch.id;
-                  return (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      onClick={() => setSelectedMethod(ch.id)}
-                      className={`flex w-full items-center justify-between gap-4 rounded-xl border p-4 text-left transition ${
-                        active
-                          ? "border-ink bg-surface-subtle ring-1 ring-ink"
-                          : "border-hairline bg-surface hover:border-ink/50"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
-                            active
-                              ? "border-ink bg-ink text-canvas"
-                              : "border-hairline bg-canvas text-ink"
-                          }`}
-                        >
-                          <Icon className="size-4.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-bold text-ink">
-                              {ch.label}
-                            </span>
-                            <span className="rounded border border-hairline bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-muted">
-                              {ch.code}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 truncate text-xs text-ink-muted">
-                            {ch.subtitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className="shrink-0 font-mono text-xs font-semibold text-forest">
-                        {ch.feeTag}
-                      </span>
-                    </button>
-                  );
-                })}
-
-                {!isPaid ? (
-                  <button
-                    type="button"
-                    onClick={() => setShowXenditModal(true)}
-                    className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-canvas transition hover:bg-accent"
-                  >
-                    <Lock className="size-4" />
-                    <span>
-                      Bayar {formatRupiah(totalAmount)} via Xendit Invoice
-                    </span>
-                    <ArrowUpRight className="size-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="mt-4 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-hairline bg-surface-muted text-xs font-semibold text-ink-muted"
-                  >
-                    <CheckCircle2 className="size-4 text-forest" />
-                    <span>Invoice Telah Lunas Terbayar</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Official Stripe/Xendit Style Invoice Sheet (5 Columns) */}
-          <aside className="lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-hairline bg-surface">
-              {/* Official Brand Invoice Header */}
-              <div className="flex items-center justify-between border-b border-surface-muted bg-surface-subtle px-6 py-4">
-                <BrandLogo
-                  size="sm"
-                  theme="light"
-                  showTagline={false}
-                  href={null}
-                />
-                <span className="font-mono text-xs font-bold text-ink">
-                  {billDetails.orderId}
-                </span>
-              </div>
-
-              <div className="space-y-5 p-6">
-                <div>
-                  <span className="text-xs font-semibold text-accent">
-                    INSTRUMEN DISEWA ({billDetails.sku})
-                  </span>
-                  <h3 className="mt-1 text-base font-bold text-ink">
-                    {billDetails.itemName}
-                  </h3>
-                  <p className="mt-1 text-xs text-ink-muted">
-                    Pemilik: <strong className="text-ink">{billDetails.ownerName}</strong>
-                  </p>
-                  <p className="text-xs text-ink-muted">
-                    Titik COD: {billDetails.codLocation}
-                  </p>
-                </div>
-
-                {/* Transparent Line-Item Ledger */}
-                <dl className="space-y-2.5 border-y border-surface-muted py-4 text-xs">
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">
-                      Sewa Instrumen ({billDetails.rentalDays} Hari)
-                    </dt>
-                    <dd className="font-mono font-semibold text-ink">
-                      {formatRupiah(billDetails.rentalCost)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">
-                      Deposit Jaminan Escrow (Refundable 100%)
-                    </dt>
-                    <dd className="font-mono font-semibold text-ink">
-                      {formatRupiah(billDetails.depositAmount)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt className="text-ink-muted">Biaya Infrastruktur Gateway</dt>
-                    <dd className="font-mono font-semibold text-ink">
-                      {formatRupiah(billDetails.adminFee)}
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="flex items-baseline justify-between">
-                  <span className="text-sm font-bold text-ink">
-                    Total Tagihan Escrow
-                  </span>
-                  <span className="font-mono text-2xl font-bold text-accent">
-                    {formatRupiah(totalAmount)}
-                  </span>
-                </div>
-
-                <div className="flex items-start gap-2.5 rounded-xl border border-hairline bg-canvas p-3.5 text-xs leading-relaxed text-ink-muted">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-forest" />
-                  <p>
-                    Deposit dikunci di rekber dan kembali 100% setelah pengembalian alat disetujui.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        {/* MODAL SIMULATOR POPUP XENDIT SANDBOX */}
-        {showXenditModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]">
-            <div className="w-full max-w-md overflow-hidden rounded-2xl border border-hairline bg-surface shadow-xl">
-              <div className="flex items-center justify-between border-b border-surface-muted bg-surface-subtle px-5 py-3.5">
-                <BrandLogo
-                  size="sm"
-                  theme="light"
-                  showTagline={false}
-                  href={null}
-                />
-                <div className="flex items-center gap-2">
-                  <Badge variant="accent">XENDIT SANDBOX</Badge>
-                  <button
-                    type="button"
-                    onClick={() => setShowXenditModal(false)}
-                    className="rounded-lg p-1 text-ink-subtle hover:bg-surface-muted hover:text-ink"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-4 p-5 text-xs">
-                <div className="flex items-center justify-between rounded-xl border border-hairline bg-canvas p-3.5">
-                  <div>
-                    <span className="block font-mono text-xs uppercase text-ink-subtle">
-                      Nominal Pembayaran
-                    </span>
-                    <span className="font-mono text-xl font-bold text-ink">
-                      {formatRupiah(totalAmount)}
-                    </span>
-                  </div>
-                  <span className="font-mono text-xs font-semibold text-warning-ink">
-                    {formatTimer(secondsLeft)}
-                  </span>
-                </div>
-
-                {selectedMethod === "qris" ? (
-                  <div className="space-y-3 rounded-xl border border-hairline bg-surface-subtle p-4 text-center">
-                    <span className="text-xs font-semibold text-ink-muted">
-                      QRIS DINAMIS SEWAKIT ESCROW
-                    </span>
-                    {/* Crisp Technical SVG QR Matrix Representation */}
-                    <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-xl border border-hairline bg-surface p-3">
-                      <QrCode className="h-28 w-28 text-ink" strokeWidth={1.25} />
-                    </div>
-                    <p className="text-xs text-ink-muted">
-                      Pindai melalui aplikasi perbankan atau e-wallet, atau klik tombol simulasi webhook di bawah.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2 rounded-xl border border-hairline bg-surface-subtle p-4">
-                    <span className="font-mono text-xs uppercase text-ink-subtle">
-                      Nomor Virtual Account ({selectedMethod.toUpperCase()})
-                    </span>
-                    <div className="flex items-center justify-between rounded-xl border border-hairline bg-surface px-3.5 py-2.5">
-                      <span className="font-mono text-base font-bold tracking-wider text-ink">
-                        8808 9920 2608 81
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard?.writeText("88089920260881");
-                          setCopied(true);
-                          setTimeout(() => setCopied(false), 2000);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1 font-mono text-xs font-semibold text-ink hover:border-ink"
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="size-3 text-forest" />
-                            <span>Tersalin</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="size-3" />
-                            <span>Salin</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
-                    disabled={isProcessing}
-                    onClick={handleSimulatePayment}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-forest py-3 text-xs font-semibold text-white transition hover:bg-forest-hover disabled:opacity-60"
-                  >
-                    <Zap className="size-3.5" />
-                    <span>
-                      {isProcessing
-                        ? "Memverifikasi Webhook..."
-                        : "Simulasikan Callback Lunas"}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowXenditModal(false)}
-                    className="rounded-xl border border-hairline bg-surface px-4 py-3 text-xs font-medium text-ink-muted hover:bg-canvas"
-                  >
-                    Tutup
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        <Suspense fallback={<RentalLoading />}>
+          <PaymentContent />
+        </Suspense>
       </main>
     </div>
   );

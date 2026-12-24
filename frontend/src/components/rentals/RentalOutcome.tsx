@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { formatRupiah } from "@/lib/format";
 import type { Rental } from "@/lib/rentals";
 
@@ -5,6 +7,7 @@ const CANCELLED_BY = { RENTER: "penyewa", OWNER: "pemilik", SYSTEM: "sistem" } a
 
 /** Alasan penolakan atau pembatalan beserta pembagian uangnya. Kosong untuk sewa yang masih berjalan. */
 export default function RentalOutcome({ rental }: { rental: Rental }) {
+  const pathname = usePathname();
   let summary: string;
 
   if (rental.status === "DITOLAK") {
@@ -28,6 +31,14 @@ export default function RentalOutcome({ rental }: { rental: Rental }) {
         <p className="mt-1">
           Hak penyewa {formatRupiah(rental.refundAmount)}, hak pemilik{" "}
           {formatRupiah(rental.ownerCompensation ?? 0)}.
+          {rental.viewerRole === "RENTER" && rental.refundAmount > 0 && pathname !== "/payments" && (
+            <>
+              {" "}
+              <Link href={`/payments?rental=${rental.id}`} className="font-semibold underline">
+                Cek pengembalian dana
+              </Link>
+            </>
+          )}
         </p>
       )}
     </div>
