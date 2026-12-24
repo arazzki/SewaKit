@@ -3,11 +3,11 @@
 namespace Database\Seeders;
 
 use App\Enums\RentalStatus;
+use App\Models\Item;
 use App\Models\Notification;
 use App\Models\Rental;
 use App\Models\Review;
 use App\Models\User;
-use App\Services\DummyItemDirectory;
 use App\Services\NotificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -15,23 +15,27 @@ use Illuminate\Database\Seeder;
 /** Data contoh fitur 11 & 12: php artisan db:seed --class=ReviewNotificationSeeder */
 class ReviewNotificationSeeder extends Seeder
 {
+    private const OWNER_EMAIL = 'pemilik@sewakit.test';
+
     private const RENTER_EMAIL = 'penyewa@sewakit.test';
 
     public function run(): void
     {
+        $this->call(CatalogSeeder::class);
+
         $renter = $this->user('Budi Santoso', self::RENTER_EMAIL);
-        $owner = $this->user('Siti Aminah', DummyItemDirectory::OWNER_EMAIL);
+        $owner = $this->user('Siti Aminah', self::OWNER_EMAIL);
 
         $today = CarbonImmutable::today(NotificationService::TIMEZONE);
-        $reviewed = $this->rental($renter, $owner, 1, 'ESP32 DevKit V1', $today->subDays(7), RentalStatus::SELESAI);
+        $reviewed = $this->rental($renter, $owner, 'esp32-devkit', $today->subDays(7), RentalStatus::SELESAI);
         // Sengaja belum diulas supaya form ulasan bisa dicoba.
-        $this->rental($renter, $owner, 2, 'Kamera Mirrorless', $today->subDays(3), RentalStatus::SELESAI);
+        $this->rental($renter, $owner, 'kamera-mirrorless', $today->subDays(3), RentalStatus::SELESAI);
         // Bahan pengingat H-1 dan pemberitahuan terlambat.
-        $this->rental($renter, $owner, 3, 'Multimeter Digital', $today->addDay(), RentalStatus::DISEWA);
-        $this->rental($renter, $owner, 4, 'Proyektor Mini', $today->subDay(), RentalStatus::DISEWA);
+        $this->rental($renter, $owner, 'multimeter-digital', $today->addDay(), RentalStatus::DISEWA);
+        $this->rental($renter, $owner, 'proyektor-mini', $today->subDay(), RentalStatus::DISEWA);
 
         Review::firstOrCreate(['rental_id' => $reviewed->id, 'reviewer_id' => $renter->id], [
-            'item_id' => 1,
+            'item_id' => $reviewed->item_id,
             'reviewee_id' => $owner->id,
             'reviewer_role' => Review::ROLE_PENYEWA,
             'rating' => 5,
@@ -40,7 +44,7 @@ class ReviewNotificationSeeder extends Seeder
             'replied_at' => now(),
         ]);
         Review::firstOrCreate(['rental_id' => $reviewed->id, 'reviewer_id' => $owner->id], [
-            'item_id' => 1,
+            'item_id' => $reviewed->item_id,
             'reviewee_id' => $renter->id,
             'reviewer_role' => Review::ROLE_PEMILIK,
             'rating' => 4,
@@ -63,13 +67,16 @@ class ReviewNotificationSeeder extends Seeder
         ]);
     }
 
-    private function rental(User $renter, User $owner, int $itemId, string $itemName, CarbonImmutable $end, RentalStatus $status): Rental
+    private function rental(User $renter, User $owner, string $slug, CarbonImmutable $end, RentalStatus $status): Rental
     {
+        // Barang ini dipindahkan ke pemilik contoh supaya sisi pemilik bisa dicoba dengan akunnya.
+        $item = Item::where('slug', $slug)->firstOrFail();
+        $item->update(['owner_id' => $owner->id]);
         $start = $end->subDays(2);
         $codAt = $start->setTime(13, 0)->utc();
 
-        return Rental::firstOrCreate(['renter_id' => $renter->id, 'owner_id' => $owner->id, 'item_id' => $itemId, 'status' => $status], [
-            'item_name' => $itemName,
+        return Rental::firstOrCreate(['renter_id' => $renter->id, 'owner_id' => $owner->id, 'item_id' => $item->id, 'status' => $status], [
+            'item_name' => $item->name,
             'start_date' => $start->toDateString(),
             'end_date' => $end->toDateString(),
             'total_days' => 3,

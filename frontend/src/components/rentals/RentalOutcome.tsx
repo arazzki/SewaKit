@@ -1,0 +1,35 @@
+import { formatRupiah } from "@/lib/format";
+import type { Rental } from "@/lib/rentals";
+
+const CANCELLED_BY = { RENTER: "penyewa", OWNER: "pemilik", SYSTEM: "sistem" } as const;
+
+/** Alasan penolakan atau pembatalan beserta pembagian uangnya. Kosong untuk sewa yang masih berjalan. */
+export default function RentalOutcome({ rental }: { rental: Rental }) {
+  let summary: string;
+
+  if (rental.status === "DITOLAK") {
+    summary = "Ditolak pemilik.";
+  } else if (rental.noShowParty) {
+    summary = `${rental.noShowParty === "RENTER" ? "Penyewa" : "Pemilik"} dilaporkan tidak datang saat COD.`;
+  } else if (rental.cancelledBy) {
+    summary = `Dibatalkan oleh ${CANCELLED_BY[rental.cancelledBy]}.`;
+  } else {
+    return null;
+  }
+
+  const reason = rental.rejectReason ?? rental.cancelReason;
+
+  return (
+    <div className="mt-3 rounded-xl border border-accent/30 bg-accent-subtle p-3 text-xs text-accent-ink">
+      <p>
+        <strong>{summary}</strong> {reason && <>Alasan: {reason}</>}
+      </p>
+      {rental.paidAt && rental.refundAmount !== null && (
+        <p className="mt-1">
+          Hak penyewa {formatRupiah(rental.refundAmount)}, hak pemilik{" "}
+          {formatRupiah(rental.ownerCompensation ?? 0)}.
+        </p>
+      )}
+    </div>
+  );
+}

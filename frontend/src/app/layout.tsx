@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AmbientBackdrop from "@/components/AmbientBackdrop";
@@ -35,9 +35,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AmbientBackdrop />
         <div className="relative z-10 flex min-h-full flex-1 flex-col">
           <RentalSessionProvider>
-            <Navbar />
+            {/* Navbar dan Footer membaca URL, yang belum diketahui saat prerender rute dinamis. */}
+            <Suspense fallback={<div className="h-[92px]" />}>
+              <Navbar />
+            </Suspense>
             <div className="flex-1 flex flex-col">{children}</div>
-            <Footer />
+            <Suspense>
+              <Footer />
+            </Suspense>
           </RentalSessionProvider>
         </div>
         <Toaster position="top-center" richColors />

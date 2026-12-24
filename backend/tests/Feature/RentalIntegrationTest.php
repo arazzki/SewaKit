@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Contracts\RentalDirectory;
-use App\Data\ItemInfo;
 use App\Enums\RentalStatus;
+use App\Models\Item;
 use App\Models\Notification;
 use App\Models\Rental;
 use App\Models\Review;
@@ -76,10 +76,9 @@ class RentalIntegrationTest extends TestCase
 
     public function test_request_notifies_owner(): void
     {
-        $owner = User::factory()->create();
         $rental = app(RentalBookingService::class)->request(
             User::factory()->create(['name' => 'Budi']),
-            new ItemInfo(7, $owner->id, 'ESP32', 50_000, 200_000),
+            Item::factory()->create(['name' => 'ESP32']),
             now()->addDays(2)->toDateString(),
             now()->addDays(3)->toDateString(),
             CarbonImmutable::now()->addDays(2),
@@ -142,6 +141,11 @@ class RentalIntegrationTest extends TestCase
 
         $this->assertDatabaseCount('rentals', 4);
         $this->assertDatabaseCount('reviews', 2);
+        // Sewa contoh harus menunjuk barang katalog sungguhan milik pemilik yang sama.
+        Rental::all()->each(function (Rental $rental): void {
+            $item = Item::findOrFail($rental->item_id);
+            $this->assertSame([$item->owner_id, $item->name], [$rental->owner_id, $rental->item_name]);
+        });
         $open = Rental::where('status', RentalStatus::SELESAI)
             ->whereNotIn('id', Review::pluck('rental_id'))->sole();
 

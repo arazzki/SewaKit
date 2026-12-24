@@ -2,8 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Contracts\ItemDirectory;
-use App\Data\ItemInfo;
+use App\Models\Item;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -13,14 +12,15 @@ class StoreRentalRequest extends FormRequest
     /** Tanggal dan jam dari klien selalu waktu kampus. */
     public const TIMEZONE = 'Asia/Jakarta';
 
-    private ?ItemInfo $item = null;
+    private ?Item $item = null;
 
     public function rules(): array
     {
         $today = CarbonImmutable::today(self::TIMEZONE)->toDateString();
 
         return [
-            'item_id' => ['required', 'integer', 'min:1'],
+            // Slug, sama dengan id barang di API katalog.
+            'item' => ['required', 'string', 'max:255'],
             'start_date' => ['required', 'date_format:Y-m-d', "after_or_equal:{$today}"],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'cod_time' => ['required', 'date_format:H:i'],
@@ -37,12 +37,14 @@ class StoreRentalRequest extends FormRequest
                 return;
             }
 
-            $this->item = app(ItemDirectory::class)->find($this->integer('item_id'));
+            $this->item = Item::active()->firstWhere('slug', $this->input('item'));
 
             if ($this->item === null) {
-                $validator->errors()->add('item_id', 'Barang tidak ditemukan.');
-            } elseif ($this->item->ownerId === $this->user()->id) {
-                $validator->errors()->add('item_id', 'Anda tidak bisa menyewa barang sendiri.');
+                $validator->errors()->add('item', 'Barang tidak ditemukan.');
+            } elseif ($this->item->owner_id === $this->user()->id) {
+                $validator->errors()->add('item', 'Anda tidak bisa menyewa barang sendiri.');
+            } elseif ($this->item->units_available < 1) {
+                $validator->errors()->add('item', 'Stok barang sedang habis.');
             }
 
             if ($this->codAt()->isPast()) {
@@ -54,7 +56,7 @@ class StoreRentalRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'item_id.required' => 'Pilih barang terlebih dahulu.',
+            'item.required' => 'Pilih barang terlebih dahulu.',
             'start_date.required' => 'Tanggal mulai wajib diisi.',
             'start_date.after_or_equal' => 'Tanggal mulai tidak boleh sebelum hari ini.',
             'end_date.required' => 'Tanggal pengembalian wajib diisi.',
@@ -67,7 +69,7 @@ class StoreRentalRequest extends FormRequest
         ];
     }
 
-    public function item(): ItemInfo
+    public function item(): Item
     {
         return $this->item;
     }

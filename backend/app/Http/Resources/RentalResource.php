@@ -30,6 +30,7 @@ class RentalResource extends JsonResource
             'ownerName' => $this->owner->name,
             'renterId' => $this->renter_id,
             'renterName' => $this->renter->name,
+            'viewerRole' => $this->partyOf($request->user()),
             'startDate' => $this->start_date->toDateString(),
             'endDate' => $this->end_date->toDateString(),
             'totalDays' => $this->total_days,
@@ -56,7 +57,6 @@ class RentalResource extends JsonResource
         ];
     }
 
-    /** Nomor telepon masih null sampai kolomnya tersedia di tabel users (fitur 1). */
     private function contact(User $user): array
     {
         return ['name' => $user->name, 'email' => $user->email, 'phone' => $user->phone];

@@ -75,10 +75,9 @@ class Rental extends Model
     }
 
     /** Tanggal awal dan akhir sama-sama terhitung sebagai hari sewa. */
-    public function scopeOverlapping(Builder $query, int $itemId, string $start, string $end): void
+    public function scopeOverlapping(Builder $query, string $start, string $end): void
     {
-        $query->where('item_id', $itemId)
-            ->whereDate('start_date', '<=', $end)
+        $query->whereDate('start_date', '<=', $end)
             ->whereDate('end_date', '>=', $start);
     }
 }

@@ -1,0 +1,196 @@
+import { api } from "@/lib/api";
+
+export type RentalStatus =
+  | "MENUNGGU_PERSETUJUAN"
+  | "DISETUJUI_MENUNGGU_BAYAR"
+  | "SIAP_COD"
+  | "DITOLAK"
+  | "DISEWA"
+  | "MENUNGGU_KONFIRMASI_PENGEMBALIAN"
+  | "SELESAI"
+  | "SENGKETA"
+  | "DIBATALKAN_MANUAL"
+  | "BATAL_OTOMATIS_SISTEM"
+  | "BATAL_NO_SHOW";
+
+export type RentalParty = "RENTER" | "OWNER";
+
+interface RentalContact {
+  name: string;
+  email: string;
+  /** Null kalau pengguna belum mengisi nomor. */
+  phone: string | null;
+}
+
+export interface Rental {
+  id: number;
+  itemId: number;
+  itemName: string;
+  ownerName: string;
+  renterName: string;
+  viewerRole: RentalParty;
+  startDate: string;
+  endDate: string;
+  totalDays: number;
+  rentalCost: number;
+  depositAmount: number;
+  codLocation: string;
+  codAt: string;
+  purposeNote: string;
+  status: RentalStatus;
+  holdExpiresAt: string;
+  paymentExpiresAt: string | null;
+  paidAt: string | null;
+  rejectReason: string | null;
+  cancelledBy: RentalParty | "SYSTEM" | null;
+  cancelReason: string | null;
+  noShowParty: RentalParty | null;
+  refundAmount: number | null;
+  ownerCompensation: number | null;
+  createdAt: string;
+  contact: { owner: RentalContact; renter: RentalContact } | null;
+}
+
+export interface RentalPage {
+  data: Rental[];
+  meta: { current_page: number; last_page: number; total: number };
+}
+
+/** Rentang tanggal yang semua unitnya terpakai. */
+export interface BookedSlot {
+  startDate: string;
+  endDate: string;
+  status: "booked" | "hold";
+}
+
+/** Bagian dari API katalog (fitur 5) yang dipakai form sewa. `id` adalah slug. */
+export interface RentableItem {
+  id: string;
+  sku: string;
+  name: string;
+  pricePerDay: number;
+  deposit: number;
+  ownerName: string;
+  ownerProdi: string | null;
+  unitsAvailable: number;
+}
+
+export interface Settlement {
+  refundAmount: number;
+  ownerCompensation: number;
+}
+
+export interface NewRental {
+  /** Slug barang. */
+  item: string;
+  start_date: string;
+  end_date: string;
+  cod_time: string;
+  cod_location: string;
+  purpose_note: string;
+}
+
+export const COD_LOCATIONS = [
+  "Lobi Gedung TULT (Telkom University Landmark Tower)",
+  "Perpustakaan Open Library (Gedung Manterawu Lt. 5)",
+  "Selasar Gedung Kuliah Umum (GKU / Tokong Nanas)",
+  "Student Center / Area Sekre UKM",
+];
+
+/** Lama menunggu di titik COD sebelum boleh melapor. Batas sebenarnya dicek server. */
+export const NO_SHOW_WAIT_MINUTES = 30;
+
+export function fetchRentals(
+  role: RentalParty,
+  statuses: readonly RentalStatus[] = [],
+  page = 1,
+): Promise<RentalPage> {
+  const query = new URLSearchParams({
+    role: role.toLowerCase(),
+    page: String(page),
+  });
+  statuses.forEach((status) => query.append("status[]", status));
+  return api<RentalPage>(`/rentals?${query}`);
+}
+
+export async function fetchRental(id: string): Promise<Rental> {
+  return (await api<{ data: Rental }>(`/rentals/${encodeURIComponent(id)}`)).data;
+}
+
+export async function fetchRentableItems(): Promise<RentableItem[]> {
+  const items: RentableItem[] = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const result = await api<{ data: RentableItem[]; meta: { last_page: number } }>(
+      `/catalog/items?sort=name&per_page=48&page=${page}`,
+    );
+    items.push(...result.data);
+    lastPage = result.meta.last_page;
+    page += 1;
+  } while (page <= lastPage);
+  return items;
+}
+
+export async function fetchBookedSlots(itemId: string): Promise<BookedSlot[]> {
+  return (
+    await api<{ data: BookedSlot[] }>(`/rentals/availability?item=${encodeURIComponent(itemId)}`)
+  ).data;
+}
+
+export async function fetchCancellationPreview(id: number): Promise<Settlement> {
+  return (
+    await api<{ data: Settlement }>(`/rentals/${id}/cancellation-preview`)
+  ).data;
+}
+
+async function post(path: string, body?: FormData | object): Promise<Rental> {
+  return (await api<{ data: Rental }>(path, { method: "POST", body })).data;
+}
+
+export const createRental = (rental: NewRental) => post("/rentals", rental);
+export const approveRental = (id: number) => post(`/rentals/${id}/approve`);
+export const rejectRental = (id: number, reason: string) =>
+  post(`/rentals/${id}/reject`, { reason });
+export const cancelRental = (id: number, reason: string) =>
+  post(`/rentals/${id}/cancel`, { reason });
+
+export function reportNoShow(id: number, photo: File, notes: string) {
+  const body = new FormData();
+  body.set("photo", photo);
+  body.set("notes", notes);
+  return post(`/rentals/${id}/no-show`, body);
+}
+
+/** Batas waktu yang sedang berjalan untuk sewa ini, kalau ada. */
+export function activeDeadline(rental: Rental): string | null {
+  if (rental.status === "MENUNGGU_PERSETUJUAN") return rental.holdExpiresAt;
+  if (rental.status === "DISETUJUI_MENUNGGU_BAYAR") return rental.paymentExpiresAt;
+  return null;
+}
+
+const JAKARTA_DATE = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const JAKARTA_DATE_TIME = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Tanggal kampus (WIB) dalam format YYYY-MM-DD, digeser sekian hari dari sekarang. */
+export function jakartaDate(offsetDays = 0): string {
+  return JAKARTA_DATE.format(new Date(Date.now() + offsetDays * 86_400_000));
+}
+
+export function formatDateTime(iso: string): string {
+  return `${JAKARTA_DATE_TIME.format(new Date(iso))} WIB`;
+}
