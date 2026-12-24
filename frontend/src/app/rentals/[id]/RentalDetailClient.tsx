@@ -150,7 +150,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
               </Button>
             )}
             {isRenter && isWaitingPayment && (
-              <Button href="/payments" variant="accent">
+              <Button href={`/payments?rental=${rental.id}`} variant="accent">
                 <CreditCard className="size-3.5" />
                 <span>Bayar Rekber</span>
               </Button>
@@ -219,7 +219,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
                     : "Menunggu pembayaran penyewa. Kontak COD terbuka setelah lunas."}
                 </span>
                 {isRenter && (
-                  <Button href="/payments" variant="accent" size="xs">
+                  <Button href={`/payments?rental=${rental.id}`} variant="accent" size="xs">
                     <span>Halaman Pembayaran</span>
                     <ArrowRight className="size-3" />
                   </Button>

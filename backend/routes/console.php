@@ -14,6 +14,11 @@ Schedule::command('rentals:cancel-expired')
     ->everyMinute()
     ->withoutOverlapping(5);
 
+// Fitur 9: susulkan pembayaran yang webhook-nya tidak sampai dan kirim pengembalian dana.
+Schedule::command('payments:reconcile')
+    ->everyMinute()
+    ->withoutOverlapping(5);
+
 // Fitur 12: pengingat pengembalian H-1 dan sewa terlambat
 Schedule::command('rentals:send-reminders')
     ->dailyAt('08:00')

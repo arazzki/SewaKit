@@ -56,6 +56,11 @@ class Rental extends Model
         return $user->id === $this->renter_id ? self::RENTER : self::OWNER;
     }
 
+    public function isPayable(): bool
+    {
+        return $this->status === RentalStatus::DISETUJUI_MENUNGGU_BAYAR && $this->payment_expires_at > now();
+    }
+
     /** Sewa yang masih menahan jadwal. Batas waktu dicek di sini supaya tidak bergantung pada scheduler. */
     public function scopeBlocking(Builder $query): void
     {

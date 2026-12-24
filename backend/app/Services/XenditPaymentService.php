@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\PaymentGatewayException;
+use App\Models\Payment;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+
+/** Klien kecil untuk API Xendit. Aturan bisnisnya ada di PaymentService. */
+class XenditPaymentService
+{
+    /** Jawaban yang tidak akan berubah kalau permintaan yang sama dikirim ulang. */
+    private const REFUSED = [400, 404, 422];
+
+    public function isValidWebhookToken(?string $token): bool
+    {
+        $expected = (string) config('services.xendit.webhook_token');
+
+        return $expected !== '' && $token !== null && hash_equals($expected, $token);
+    }
+
+    /** @return array<string, mixed> */
+    public function createInvoice(Payment $payment, string $payerEmail, string $description, string $returnUrl): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->post('/v2/invoices', [
+            'external_id' => $payment->external_id,
+            'amount' => $payment->total_amount,
+            'payer_email' => $payerEmail,
+            'description' => $description,
+            'invoice_duration' => max(1, (int) now()->diffInSeconds($payment->expired_at)),
+            'success_redirect_url' => $returnUrl,
+            'failure_redirect_url' => $returnUrl,
+        ]));
+    }
+
+    /** @return array<string, mixed> */
+    public function getInvoice(Payment $payment): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->get("/v2/invoices/{$payment->xendit_invoice_id}"));
+    }
+
+    /** @return array<string, mixed> */
+    public function expireInvoice(Payment $payment): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->post("/invoices/{$payment->xendit_invoice_id}/expire!"));
+    }
+
+    /**
+     * Aman diulang: Xendit mengenali permintaan yang sama dari idempotency-key.
+     *
+     * @return array<string, mixed>
+     */
+    public function createRefund(Payment $payment, int $amount): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http
+            ->withHeaders(['idempotency-key' => "refund-{$payment->external_id}-{$amount}"])
+            ->post('/refunds', [
+                'reference_id' => $payment->external_id,
+                'invoice_id' => $payment->xendit_invoice_id,
+                'amount' => $amount,
+                'currency' => 'IDR',
+                'reason' => 'CANCELLATION',
+            ]));
+    }
+
+    /**
+     * @param  callable(PendingRequest): Response  $request
+     * @return array<string, mixed>
+     */
+    private function send(callable $request): array
+    {
+        $key = (string) config('services.xendit.secret_key');
+        if ($key === '') {
+            throw new PaymentGatewayException('XENDIT_SECRET_KEY belum diisi.');
+        }
+
+        try {
+            $response = $request(Http::baseUrl(rtrim((string) config('services.xendit.base_url'), '/'))
+                ->withBasicAuth($key, '')
+                ->acceptJson()
+                ->connectTimeout(5)
+                ->timeout(20));
+        } catch (ConnectionException $e) {
+            throw new PaymentGatewayException('Xendit tidak bisa dihubungi.', previous: $e);
+        }
+
+        if ($response->failed()) {
+            throw new PaymentGatewayException(
+                "Xendit menjawab {$response->status()}: {$response->json('error_code')}",
+                isRefused: in_array($response->status(), self::REFUSED, true),
+            );
+        }
+
+        return $response->json() ?? [];
+    }
+}
