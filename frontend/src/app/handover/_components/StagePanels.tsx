@@ -352,6 +352,7 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
     rental.returnChecklist,
   );
   const lateDays = rental.returnLateDays ?? 0;
+  const fine = rental.fineAmount;
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
@@ -380,11 +381,16 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
       </div>
       <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
         <p className="text-xs font-semibold text-ink-subtle">
-          Dana Deposit Escrow
+          {fine == null ? "Deposit" : "Deposit Kembali ke Penyewa"}
         </p>
         <p className="mt-1 font-mono text-base font-bold text-ink">
-          {formatRupiah(rental.depositAmount)}
+          {formatRupiah(rental.depositAmount - (fine ?? 0))}
         </p>
+        {fine != null && fine > 0 && (
+          <p className="mt-1 text-xs font-semibold text-danger">
+            Dipotong denda {formatRupiah(fine)}
+          </p>
+        )}
       </div>
     </div>
   );

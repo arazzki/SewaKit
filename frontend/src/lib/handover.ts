@@ -44,6 +44,7 @@ export type ApiHandover = {
   pickupChecklist: ApiChecklist | null;
   returnChecklist: ApiChecklist | null;
   returnLateDays: number | null;
+  fineAmount: number | null;
   disputeReason: string | null;
 };
 
@@ -88,6 +89,7 @@ export function toHandoverRental(handover: ApiHandover): HandoverRental {
     pickupChecklist: toChecklist(handover.pickupChecklist),
     returnChecklist: toChecklist(handover.returnChecklist),
     returnLateDays: handover.returnLateDays,
+    fineAmount: handover.fineAmount,
     disputeReason: handover.disputeReason,
   };
 }

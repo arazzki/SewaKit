@@ -11,7 +11,7 @@ import {
   disputeReturn,
   fetchHandovers,
   type Handover,
-} from "@/lib/handovers";
+} from "@/lib/deposits";
 import HandoverSummary from "./HandoverSummary";
 
 /** Sama dengan batas di server. */

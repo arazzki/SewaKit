@@ -33,7 +33,7 @@ return new class extends Migration
             $table->timestamp('cancelled_at')->nullable();
             $table->string('no_show_party', 10)->nullable();
             $table->string('no_show_photo_path')->nullable();
-            // Pembagian uang saat sewa batal atau selesai. Dibaca fitur 9 (refund) dan fitur 4 (saldo pemilik).
+            // Dibaca fitur 9 (refund) dan fitur 4 (saldo pemilik).
             $table->unsignedBigInteger('refund_amount')->nullable();
             $table->unsignedBigInteger('owner_compensation')->nullable();
             $table->timestamps();

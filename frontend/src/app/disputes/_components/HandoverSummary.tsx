@@ -1,7 +1,7 @@
 import { StatusBadge } from "@/app/handover/_components/Badges";
 import ChecklistComparison from "@/app/handover/_components/ChecklistComparison";
 import { formatRupiah } from "@/lib/format";
-import type { Handover } from "@/lib/handovers";
+import type { Handover } from "@/lib/deposits";
 import PrivatePhoto from "./PrivatePhoto";
 
 function Row({ label, value }: { label: string; value: string }) {

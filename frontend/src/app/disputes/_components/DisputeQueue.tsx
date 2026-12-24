@@ -8,7 +8,7 @@ import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
 import { toApiError, type ApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
-import { fetchDisputes, resolveDispute, type DisputePage, type Handover } from "@/lib/handovers";
+import { fetchDisputes, resolveDispute, type DisputePage, type Handover } from "@/lib/deposits";
 import HandoverSummary from "./HandoverSummary";
 
 function DecisionForm({ handover, onDone }: { handover: Handover; onDone: () => void }) {
