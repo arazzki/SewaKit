@@ -104,6 +104,7 @@ Buka `http://localhost:3000` dan masuk dengan akun contoh:
 | :--- | :--- | :--- |
 | Penyewa | `penyewa@sewakit.test` | `password123` |
 | Pemilik | `pemilik@sewakit.test` | `password123` |
+| Admin (tab Moderator) | `admin.sewakit@telkomuniversity.ac.id` | `password123` |
 
 <details>
 <summary><b>Muncul error <code>Class "Laravel\Sanctum\Sanctum" not found</code></b></summary>

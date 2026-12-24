@@ -8,7 +8,7 @@ import Button from '@/components/ui/button';
 import Card from '@/components/ui/card';
 import Input from '@/components/ui/input';
 import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
-import { api } from '@/lib/api';
+import { api, ApiError, toApiError } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
 
 export default function ProfilePage() {
@@ -30,6 +30,7 @@ export default function ProfilePage() {
   });
 
   const [loadingProfile, setLoadingProfile] = useState(false);
+  const [loadingPassword, setLoadingPassword] = useState(false);
   const [savedAlert, setSavedAlert] = useState<string | null>(null);
   const [errorAlert, setErrorAlert] = useState<string | null>(null);
 
@@ -92,7 +93,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavedAlert(null);
     setErrorAlert(null);
@@ -102,8 +103,27 @@ export default function ProfilePage() {
       return;
     }
 
-    setSavedAlert('Fitur ubah kata sandi akan segera disambungkan ke backend.');
-    setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    setLoadingPassword(true);
+    try {
+      await api('/auth/password', {
+        method: 'PUT',
+        body: {
+          current_password: passwordData.currentPassword,
+          password: passwordData.newPassword,
+          password_confirmation: passwordData.confirmPassword,
+        },
+      });
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setSavedAlert('Kata sandi berhasil diperbarui. Perangkat lain harus masuk ulang.');
+    } catch (err) {
+      setErrorAlert(
+        err instanceof ApiError && err.status === 429
+          ? 'Terlalu banyak percobaan. Coba lagi dalam satu menit.'
+          : toApiError(err).message,
+      );
+    } finally {
+      setLoadingPassword(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -244,6 +264,8 @@ export default function ProfilePage() {
                 </label>
                 <Input
                   type="password"
+                  required
+                  autoComplete="current-password"
                   value={passwordData.currentPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, currentPassword: e.target.value })
@@ -257,6 +279,9 @@ export default function ProfilePage() {
                 </label>
                 <Input
                   type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
                   value={passwordData.newPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, newPassword: e.target.value })
@@ -270,6 +295,9 @@ export default function ProfilePage() {
                 </label>
                 <Input
                   type="password"
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
                   value={passwordData.confirmPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, confirmPassword: e.target.value })
@@ -282,9 +310,10 @@ export default function ProfilePage() {
             <Button
               type="submit"
               variant="outline"
+              disabled={loadingPassword}
               className="border-ink hover:bg-ink hover:text-canvas"
             >
-              Perbarui Kata Sandi
+              {loadingPassword ? 'Menyimpan...' : 'Perbarui Kata Sandi'}
             </Button>
           </form>
         </Card>
