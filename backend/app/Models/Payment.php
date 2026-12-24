@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\RentalStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -54,8 +53,7 @@ class Payment extends Model
             return $this->rental->isPayable() ? 0 : $this->total_amount;
         }
 
-        return in_array($this->rental->status, RentalStatus::CANCELLED, true)
-            ? (int) $this->rental->refund_amount
-            : 0;
+        // Terisi saat sewa batal (fitur 8) atau selesai (fitur 10).
+        return (int) $this->rental->refund_amount;
     }
 }

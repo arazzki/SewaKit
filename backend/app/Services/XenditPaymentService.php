@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\RentalStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\Payment;
 use Illuminate\Http\Client\ConnectionException;
@@ -62,7 +63,7 @@ class XenditPaymentService
                 'invoice_id' => $payment->xendit_invoice_id,
                 'amount' => $amount,
                 'currency' => 'IDR',
-                'reason' => 'CANCELLATION',
+                'reason' => $payment->rental->status === RentalStatus::SELESAI ? 'OTHERS' : 'CANCELLATION',
             ]));
     }
 

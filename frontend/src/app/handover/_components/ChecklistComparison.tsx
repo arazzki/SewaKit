@@ -13,8 +13,8 @@ export default function ChecklistComparison({
   returned,
 }: {
   components: RentalComponent[];
-  pickup?: ChecklistRecord;
-  returned?: ChecklistRecord;
+  pickup?: Pick<ChecklistRecord, "entries">;
+  returned?: Pick<ChecklistRecord, "entries">;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-hairline bg-surface">

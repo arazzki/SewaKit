@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HandoverController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentController;
@@ -100,6 +101,11 @@ Route::prefix('payments')->group(function () {
         Route::post('/rentals/{rental}/invoice', [PaymentController::class, 'invoice']);
         Route::post('/rentals/{rental}/check', [PaymentController::class, 'check']);
     });
+});
+
+Route::middleware(['auth', 'can:admin'])->prefix('admin/disputes')->group(function () {
+    Route::get('/', [DisputeController::class, 'index']);
+    Route::post('/{handover}/resolve', [DisputeController::class, 'resolve'])->whereNumber('handover');
 });
 
 // Fitur 11 & 12 (Alwan): Rating, Ulasan, Notifikasi & Pengingat

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'rental_id', 'item_id', 'item_name', 'owner_id', 'renter_id', 'start_date', 'end_date',
     'cod_location', 'cod_time', 'deposit_amount', 'components', 'code', 'status',
     'late_days', 'dispute_reason', 'picked_up_at', 'returned_at', 'completed_at', 'disputed_at',
+    'late_fine', 'damage_fine', 'fine_amount', 'resolution_note', 'resolved_by_id',
 ])]
 #[Hidden(['code'])]
 class Handover extends Model
@@ -38,6 +39,9 @@ class Handover extends Model
             'end_date' => 'immutable_date',
             'deposit_amount' => 'integer',
             'late_days' => 'integer',
+            'late_fine' => 'integer',
+            'damage_fine' => 'integer',
+            'fine_amount' => 'integer',
             'picked_up_at' => 'immutable_datetime',
             'returned_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
@@ -96,6 +100,16 @@ class Handover extends Model
             $this->owner_id => self::ROLE_OWNER,
             default => null,
         };
+    }
+
+    /** Denda akhir, atau hitungan sistem kalau belum disepakati. Null sebelum barang dikembalikan. */
+    public function fine(): ?int
+    {
+        if ($this->returned_at === null) {
+            return null;
+        }
+
+        return $this->fine_amount ?? min($this->deposit_amount, (int) $this->late_fine + (int) $this->damage_fine);
     }
 
     /** @return list<string> */

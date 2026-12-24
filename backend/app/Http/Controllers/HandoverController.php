@@ -136,7 +136,10 @@ class HandoverController extends Controller
     /** GET /api/handovers/{handover}/photos/{photo} */
     public function photo(Request $request, Handover $handover, HandoverPhoto $photo): StreamedResponse
     {
-        $this->ensureParty($request, $handover);
+        // Admin perlu melihat bukti untuk memutuskan sengketa, tetapi hanya untuk yang disengketakan.
+        if ($handover->disputed_at === null || ! $request->user()->can('admin')) {
+            $this->ensureParty($request, $handover);
+        }
         abort_unless($photo->checklist?->handover_id === $handover->id, 404, 'Foto tidak ditemukan.');
         abort_unless(Storage::disk(HandoverPhoto::DISK)->exists($photo->path), 404, 'Foto tidak ditemukan.');
 

@@ -180,10 +180,11 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
             <div className="space-y-3">
               <p>
                 <strong className="block text-sm">Pembayaran diterima</strong>
-                {formatDateTime(rental.paidAt)}. Kontak untuk janjian COD sudah terbuka.
+                {formatDateTime(rental.paidAt)}.
+                {rental.status === "SIAP_COD" && " Kontak untuk janjian COD sudah terbuka."}
               </p>
               <Button href={`/rentals/${rental.id}`} variant="forest" size="sm">
-                Lihat Kontak COD
+                {rental.status === "SIAP_COD" ? "Lihat Kontak COD" : "Lihat Pesanan"}
               </Button>
             </div>
           </div>
