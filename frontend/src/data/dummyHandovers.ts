@@ -21,10 +21,16 @@ export type ChecklistEntry = {
   note: string;
 };
 
+export type ChecklistPhoto = {
+  /** Kosong untuk data contoh: fotonya tidak benar-benar diunggah. */
+  id?: number;
+  name: string;
+};
+
 export type ChecklistRecord = {
   filledBy: "PENYEWA" | "PEMILIK";
   entries: ChecklistEntry[];
-  photoNames: string[];
+  photos: ChecklistPhoto[];
   generalNote: string;
 };
 
@@ -34,7 +40,12 @@ export type RentalComponent = {
 };
 
 export type HandoverRental = {
+  /** Label yang ditampilkan, mis. "REQ-2026-085". */
   id: string;
+  /** Id serah terima di backend (GET /api/handovers/{handoverId}); kosong untuk data contoh. */
+  handoverId?: number;
+  /** Peran pengguna yang sedang login pada serah terima ini (dari API). */
+  myRole?: "PENYEWA" | "PEMILIK";
   itemName: string;
   renterName: string;
   renterNim: string;
@@ -43,16 +54,17 @@ export type HandoverRental = {
   startDate: string;
   endDate: string;
   codLocation: string;
-  codTime: string;
+  codTime: string | null;
   depositAmount: number;
-  handoverCode: string;
+  /** Hanya dikirim ke penyewa; pemilik harus memintanya langsung saat bertemu. */
+  handoverCode: string | null;
   components: RentalComponent[];
   status: HandoverStatus;
   pickupChecklist?: ChecklistRecord;
   returnChecklist?: ChecklistRecord;
   /** Jumlah hari terlambat, dicatat saat Pemilik mengisi checklist pengembalian. */
-  returnLateDays?: number;
-  disputeReason?: string;
+  returnLateDays?: number | null;
+  disputeReason?: string | null;
 };
 
 /**
@@ -115,7 +127,7 @@ export const DUMMY_HANDOVERS: HandoverRental[] = [
         { componentId: "sdcard", condition: "BAIK", note: "" },
         { componentId: "tripod", condition: "RUSAK", note: "Kunci kaki tripod kiri agak longgar sejak awal" },
       ],
-      photoNames: ["kamera-depan.jpg", "tripod.jpg"],
+      photos: [{ name: "kamera-depan.jpg" }, { name: "tripod.jpg" }],
       generalNote: "",
     },
   },
@@ -147,7 +159,7 @@ export const DUMMY_HANDOVERS: HandoverRental[] = [
         { componentId: "power", condition: "BAIK", note: "" },
         { componentId: "usb", condition: "BAIK", note: "" },
       ],
-      photoNames: ["osiloskop.jpg", "probe.jpg"],
+      photos: [{ name: "osiloskop.jpg" }, { name: "probe.jpg" }],
       generalNote: "",
     },
     returnChecklist: {
@@ -158,7 +170,7 @@ export const DUMMY_HANDOVERS: HandoverRental[] = [
         { componentId: "power", condition: "BAIK", note: "" },
         { componentId: "usb", condition: "BAIK", note: "" },
       ],
-      photoNames: ["pengembalian-probe.jpg"],
+      photos: [{ name: "pengembalian-probe.jpg" }],
       generalNote: "Dikembalikan tepat waktu.",
     },
     returnLateDays: 0,
@@ -189,7 +201,7 @@ export const DUMMY_HANDOVERS: HandoverRental[] = [
         { componentId: "hdmi", condition: "BAIK", note: "" },
         { componentId: "remote", condition: "BAIK", note: "" },
       ],
-      photoNames: ["proyektor.jpg"],
+      photos: [{ name: "proyektor.jpg" }],
       generalNote: "",
     },
     returnChecklist: {
@@ -199,7 +211,7 @@ export const DUMMY_HANDOVERS: HandoverRental[] = [
         { componentId: "hdmi", condition: "BAIK", note: "" },
         { componentId: "remote", condition: "BAIK", note: "" },
       ],
-      photoNames: ["proyektor-kembali.jpg"],
+      photos: [{ name: "proyektor-kembali.jpg" }],
       generalNote: "",
     },
     returnLateDays: 0,
@@ -215,9 +227,9 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((toUtc(b) - toUtc(a)) / 86_400_000);
 }
 
-/** Jumlah hari keterlambatan berdasarkan DEMO_TODAY (0 jika belum lewat jatuh tempo). */
-export function getLateDays(endDate: string): number {
-  return Math.max(0, daysBetween(endDate, DEMO_TODAY));
+/** Jumlah hari keterlambatan sampai `today` (default DEMO_TODAY); 0 jika belum lewat jatuh tempo. */
+export function getLateDays(endDate: string, today: string = DEMO_TODAY): number {
+  return Math.max(0, daysBetween(endDate, today));
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];

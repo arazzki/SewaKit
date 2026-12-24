@@ -151,7 +151,7 @@ class HandoverRentalSyncTest extends TestCase
         $this->seed(HandoverSeeder::class);
 
         foreach ([HandoverSeeder::RENTER_EMAIL, HandoverSeeder::OWNER_EMAIL] as $email) {
-            $this->assertTrue(Hash::check('password', User::where('email', $email)->firstOrFail()->password));
+            $this->assertTrue(Hash::check(HandoverSeeder::DEMO_PASSWORD, User::where('email', $email)->firstOrFail()->password));
         }
     }
 }
