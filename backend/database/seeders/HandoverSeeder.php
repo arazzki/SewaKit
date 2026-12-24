@@ -80,6 +80,8 @@ class HandoverSeeder extends Seeder
             'cod_location' => 'Lobi Gedung TULT', 'cod_time' => '13:00 WIB',
             'deposit_amount' => 150000, 'code' => '905218',
             'status' => HandoverStatus::MenungguKonfirmasiPengembalian, 'late_days' => 0,
+            // Probe hilang: seluruh deposit, sesuai FinePolicy.
+            'late_fine' => 0, 'damage_fine' => 150000,
             'picked_up_at' => $today->subDays(6)->setTime(13, 10), 'returned_at' => $today->subDays(4)->setTime(16, 0),
             'components' => [
                 ['id' => 'unit', 'name' => 'Unit oscilloscope'],

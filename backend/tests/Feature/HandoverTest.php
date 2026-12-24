@@ -145,9 +145,9 @@ class HandoverTest extends TestCase
             ->assertOk()->assertJsonPath('data.status', 'SELESAI');
 
         $this->assertNotNull($this->handover->fresh()->completed_at);
-        // Tiap langkah memberi notifikasi ke pihak lain.
+        // Tiap langkah memberi notifikasi ke pihak lain; di akhir penyewa juga dikabari soal deposit.
         $this->assertSame(2, Notification::where('user_id', $this->owner->id)->count());
-        $this->assertSame(2, Notification::where('user_id', $this->renter->id)->count());
+        $this->assertSame(3, Notification::where('user_id', $this->renter->id)->count());
     }
 
     public function test_return_within_deadline_is_not_late(): void

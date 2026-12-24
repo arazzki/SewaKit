@@ -22,7 +22,7 @@ use Throwable;
  * SIAP_COD ── penyewa isi checklist + foto ── pemilik masukkan kode ──▶ DISEWA
  * DISEWA ── pemilik isi checklist pengembalian + foto ──▶ MENUNGGU_KONFIRMASI_PENGEMBALIAN
  * MENUNGGU_... ── penyewa setuju ──▶ SELESAI
- *              └─ penyewa tidak setuju ──▶ SENGKETA (diputuskan Admin, Fitur 10)
+ *              └─ penyewa tidak setuju ──▶ SENGKETA ── Admin memutuskan denda ──▶ SELESAI (Fitur 10)
  *
  * Status sewa (Fitur 7) selalu mengikuti status serah terima; lihat locked().
  */
@@ -31,6 +31,7 @@ class HandoverService
     public function __construct(
         private readonly NotificationService $notifications,
         private readonly RentalTransition $rentals,
+        private readonly FinePolicy $fines,
     ) {}
 
     /**
@@ -129,9 +130,12 @@ class HandoverService
             // Bandingkan tanggal kalender di zona WIB, bukan jam, supaya tidak meleset karena UTC.
             $today = CarbonImmutable::today(NotificationService::TIMEZONE);
             $due = CarbonImmutable::parse($handover->end_date->toDateString(), NotificationService::TIMEZONE);
+            $lateDays = max(0, (int) round($due->diffInDays($today, false)));
             $handover->update([
                 'status' => HandoverStatus::MenungguKonfirmasiPengembalian,
-                'late_days' => max(0, (int) round($due->diffInDays($today, false))),
+                'late_days' => $lateDays,
+                'late_fine' => $this->fines->late($handover->rental, $lateDays),
+                'damage_fine' => $this->fines->damage($handover),
                 'returned_at' => now(),
             ]);
             $this->notify($handover->renter, $handover, 'Cek hasil pengembalian',
@@ -148,9 +152,10 @@ class HandoverService
             $this->ensureRole($handover, $user, Handover::ROLE_RENTER, 'Pengembalian dikonfirmasi oleh penyewa.');
             $this->ensureStatus($handover, HandoverStatus::MenungguKonfirmasiPengembalian);
 
-            $handover->update(['status' => HandoverStatus::Selesai, 'completed_at' => now()]);
+            $this->complete($handover, $handover->fine());
             $this->notify($handover->owner, $handover, 'Sewa selesai',
                 "{$user->name} menyetujui hasil pengembalian {$handover->item_name}. Transaksi selesai.");
+            $this->notify($handover->renter, $handover, 'Deposit dikembalikan', $this->depositMessage($handover));
 
             return $handover;
         });
@@ -173,6 +178,54 @@ class HandoverService
 
             return $handover;
         });
+    }
+
+    /** Langkah 5 (Fitur 10): Admin menentukan denda akhir. $fine tidak boleh melebihi deposit. */
+    public function resolveDispute(Handover $handover, User $admin, int $fine, string $note): Handover
+    {
+        return $this->locked($handover, function (Handover $handover) use ($admin, $fine, $note) {
+            abort_if($handover->roleOf($admin) !== null, 403, 'Anda pihak dalam sengketa ini, jadi harus diputuskan Admin lain.');
+            $this->ensureStatus($handover, HandoverStatus::Sengketa);
+
+            $this->complete($handover, $fine, ['resolution_note' => $note, 'resolved_by_id' => $admin->id]);
+            foreach ([$handover->renter, $handover->owner] as $user) {
+                $this->notify($user, $handover, 'Sengketa diputuskan', $this->depositMessage($handover)." Alasan Admin: {$note}");
+            }
+
+            return $handover;
+        });
+    }
+
+    /** @param  array<string, mixed>  $extra */
+    private function complete(Handover $handover, int $fine, array $extra = []): void
+    {
+        $handover->update([
+            'status' => HandoverStatus::Selesai,
+            'completed_at' => now(),
+            'fine_amount' => $fine,
+            ...$extra,
+        ]);
+    }
+
+    private function depositMessage(Handover $handover): string
+    {
+        $rupiah = fn (int $amount): string => 'Rp'.number_format($amount, 0, ',', '.');
+
+        return "Denda {$handover->item_name}: {$rupiah($handover->fine_amount)}. "
+            ."Deposit yang kembali ke penyewa: {$rupiah($handover->deposit_amount - $handover->fine_amount)}.";
+    }
+
+    /**
+     * Pembagian akhir uang sewa. Dana penyewa dikirim Fitur 9, bagian pemilik masuk saldo (Fitur 4).
+     *
+     * @return array<string, int>
+     */
+    private function settlement(Rental $rental, Handover $handover): array
+    {
+        return [
+            'refund_amount' => $rental->deposit_amount - $handover->fine_amount,
+            'owner_compensation' => $rental->rental_cost + $handover->fine_amount,
+        ];
     }
 
     /**
@@ -198,6 +251,7 @@ class HandoverService
             if ($rental !== null && $result->status !== $from) {
                 $this->rentals->apply($rental->id, [$rental->status], fn (): array => [
                     'status' => RentalStatus::from($result->status->value),
+                    ...($result->status === HandoverStatus::Selesai ? $this->settlement($rental, $result) : []),
                 ]);
             }
 

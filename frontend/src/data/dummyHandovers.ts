@@ -64,6 +64,8 @@ export type HandoverRental = {
   returnChecklist?: ChecklistRecord;
   /** Jumlah hari terlambat, dicatat saat Pemilik mengisi checklist pengembalian. */
   returnLateDays?: number | null;
+  /** Denda yang dipotong dari deposit (fitur 10). Kosong untuk data contoh. */
+  fineAmount?: number | null;
   disputeReason?: string | null;
 };
 

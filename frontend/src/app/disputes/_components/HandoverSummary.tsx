@@ -1,0 +1,111 @@
+import { StatusBadge } from "@/app/handover/_components/Badges";
+import ChecklistComparison from "@/app/handover/_components/ChecklistComparison";
+import { formatRupiah } from "@/lib/format";
+import type { Handover } from "@/lib/deposits";
+import PrivatePhoto from "./PrivatePhoto";
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4">
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="font-mono font-semibold text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function Photos({ title, checklist }: { title: string; checklist: Handover["pickupChecklist"] }) {
+  if (!checklist || checklist.photos.length === 0) return null;
+  return (
+    <div>
+      <h3 className="mb-2 text-xs font-semibold text-ink">{title}</h3>
+      <div className="flex flex-wrap gap-2">
+        {checklist.photos.map((photo) => (
+          <PrivatePhoto key={photo.id} url={photo.url} name={photo.name} />
+        ))}
+      </div>
+      {checklist.generalNote && (
+        <p className="mt-2 text-xs text-ink-muted">Catatan: {checklist.generalNote}</p>
+      )}
+    </div>
+  );
+}
+
+/** Rincian deposit, denda, dan bukti kondisi barang untuk satu serah terima. */
+export default function HandoverSummary({
+  handover: h,
+  showEvidence,
+}: {
+  handover: Handover;
+  showEvidence: boolean;
+}) {
+  // Setelah Admin memutuskan, hitungan sistem tidak berlaku lagi.
+  const isDecidedByAdmin = h.resolutionNote !== null;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-surface-muted pb-4">
+        <div>
+          <span className="font-mono text-xs font-bold text-ink-subtle">Pesanan #{h.rentalId}</span>
+          <h2 className="mt-0.5 text-base font-bold text-ink">{h.itemName}</h2>
+          <p className="mt-1 text-xs text-ink-muted">
+            Penyewa: <strong className="text-ink">{h.renterName}</strong> • Pemilik:{" "}
+            <strong className="text-ink">{h.ownerName}</strong>
+          </p>
+        </div>
+        <StatusBadge status={h.status} />
+      </div>
+
+      <dl className="space-y-2.5 text-xs">
+        <Row label="Deposit" value={formatRupiah(h.depositAmount)} />
+        {h.fineAmount !== null && (
+          <>
+            {!isDecidedByAdmin && (
+              <>
+                <Row
+                  label={`Denda telat (${h.returnLateDays ?? 0} hari)`}
+                  value={formatRupiah(h.lateFine ?? 0)}
+                />
+                <Row label="Denda rusak atau hilang" value={formatRupiah(h.damageFine ?? 0)} />
+              </>
+            )}
+            <Row
+              label={isDecidedByAdmin ? "Denda keputusan Admin" : "Total denda (maksimal sebesar deposit)"}
+              value={formatRupiah(h.fineAmount)}
+            />
+            <div className="flex items-baseline justify-between gap-4 border-t border-surface-muted pt-3">
+              <dt className="text-sm font-bold text-ink">Deposit kembali ke penyewa</dt>
+              <dd className="font-mono text-xl font-bold text-forest">
+                {formatRupiah(h.depositRefund ?? 0)}
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
+
+      {h.disputeReason && (
+        <p className="rounded-xl border border-danger-border bg-danger-subtle p-3.5 text-xs text-danger">
+          <strong>Keberatan penyewa:</strong> {h.disputeReason}
+        </p>
+      )}
+      {h.resolutionNote && (
+        <p className="rounded-xl border border-forest/25 bg-forest-subtle p-3.5 text-xs text-forest">
+          <strong>Alasan keputusan Admin:</strong> {h.resolutionNote}
+        </p>
+      )}
+
+      {showEvidence && (
+        <div className="space-y-4">
+          <ChecklistComparison
+            components={h.components}
+            pickup={h.pickupChecklist ?? undefined}
+            returned={h.returnChecklist ?? undefined}
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Photos title="Foto saat diambil" checklist={h.pickupChecklist} />
+            <Photos title="Foto saat dikembalikan" checklist={h.returnChecklist} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -188,7 +188,7 @@ class PaymentService
             Payment::where('status', Payment::STATUS_PAID)
                 ->where('refunded_amount', 0)
                 ->whereNull('refund_error')
-                ->whereHas('rental', fn (Builder $q) => $q->whereNull('paid_at')->orWhereIn('status', RentalStatus::CANCELLED)),
+                ->whereHas('rental', fn (Builder $q) => $q->whereNull('paid_at')->orWhere('refund_amount', '>', 0)),
             $this->refund(...),
         );
     }
