@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Withdrawal extends Model
 {
-    public const STATUSES = ['pending', 'approved', 'rejected'];
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_APPROVED = 'approved';
+
+    public const STATUS_REJECTED = 'rejected';
 
     protected $fillable = [
         'wallet_id',
@@ -18,10 +22,14 @@ class Withdrawal extends Model
         'account_name',
         'status',
         'notes',
+        'reject_reason',
+        'processed_by_id',
+        'processed_at',
     ];
 
     protected $casts = [
         'amount' => 'integer',
+        'processed_at' => 'immutable_datetime',
     ];
 
     public function wallet(): BelongsTo

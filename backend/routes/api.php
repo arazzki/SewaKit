@@ -13,6 +13,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RentalCancellationController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\WithdrawalReviewController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -56,11 +57,19 @@ Route::middleware(['auth:sanctum', 'can:admin'])->prefix('admin')->group(functio
 
 // Fitur 3 & 4 (Triansyah): Kelola Barang, Paket, Saldo & Penarikan Dana
 Route::prefix('owner')->middleware('auth')->group(function () {
-    Route::apiResource('items', ItemController::class);
+    Route::apiResource('items', ItemController::class)
+        ->missing(fn () => response()->json(['message' => 'Barang tidak ditemukan.'], 404));
 
     Route::get('wallet', [WalletController::class, 'show']);
+    Route::get('wallet/credits', [WalletController::class, 'credits']);
     Route::get('withdrawals', [WalletController::class, 'withdrawals']);
     Route::post('withdrawals', [WalletController::class, 'requestWithdrawal']);
+});
+
+Route::middleware(['auth', 'can:admin'])->prefix('admin/withdrawals')->group(function () {
+    Route::get('/', [WithdrawalReviewController::class, 'index']);
+    Route::post('/{withdrawal}/approve', [WithdrawalReviewController::class, 'approve'])->whereNumber('withdrawal');
+    Route::post('/{withdrawal}/reject', [WithdrawalReviewController::class, 'reject'])->whereNumber('withdrawal');
 });
 
 // Fitur 5 & 6 (Rayvan): Katalog, Pencarian, Serah Terima & Pengembalian
@@ -68,6 +77,9 @@ Route::prefix('catalog')->group(function () {
     Route::get('/categories', [CatalogController::class, 'categories']);
     Route::get('/filters', [CatalogController::class, 'filters']);
     Route::get('/items', [CatalogController::class, 'index']);
+    Route::get('/photos/{file}', [CatalogController::class, 'photo'])
+        ->where('file', '[A-Za-z0-9]+\.[a-z]+')
+        ->name('catalog.photos.show');
     Route::get('/items/{item}', [CatalogController::class, 'show'])
         ->missing(fn () => response()->json(['message' => 'Barang tidak ditemukan.'], 404));
     Route::get('/items/{item}/availability', [CatalogController::class, 'availability'])

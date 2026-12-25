@@ -3,103 +3,108 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SaveItemRequest;
+use App\Http\Resources\OwnerItemResource;
 use App\Models\Item;
+use App\Models\Rental;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use RuntimeException;
 
+/** Fitur 3: pemilik mengelola barangnya sendiri. */
 class ItemController extends Controller
 {
     // GET /api/owner/items
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $items = Item::with('category')
-            ->where('owner_id', $request->user()->id)
-            ->latest()
-            ->get();
-
-        return response()->json(['data' => $items]);
+        return OwnerItemResource::collection(
+            Item::with(['category', 'owner'])
+                ->where('owner_id', $request->user()->id)
+                ->latest()
+                ->latest('id')
+                ->get()
+        );
     }
 
     // POST /api/owner/items
-    public function store(Request $request): JsonResponse
+    public function store(SaveItemRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'category_id'     => ['required', 'exists:categories,id'],
-            'name'            => ['required', 'string', 'max:255'],
-            'description'     => ['required', 'string'],
-            'price_per_day'   => ['required', 'integer', 'min:0'],
-            'deposit'         => ['required', 'integer', 'min:0'],
-            'cod_location'    => ['required', 'string', 'max:255'],
-            'condition'       => ['required', 'string', Rule::in(Item::CONDITIONS)],
-            'units_available' => ['sometimes', 'integer', 'min:0'],
-            'image_url'       => ['nullable', 'url', 'max:2048'],
-            'specs'           => ['nullable', 'array'],
-            'is_active'       => ['sometimes', 'boolean'],
+        $item = Item::create([
+            ...$this->attributes($request),
+            'owner_id' => $request->user()->id,
+            'slug' => Str::slug($request->validated('name')).'-'.Str::lower(Str::random(6)),
+            'sku' => 'SWK-'.strtoupper(Str::random(8)),
         ]);
 
-        $validated['owner_id'] = $request->user()->id;
-        $validated['slug'] = Str::slug($validated['name']) . '-' . Str::lower(Str::random(6));
-        $validated['sku'] = 'SWK-' . strtoupper(Str::random(8));
-
-        $item = Item::create($validated);
-
-        return response()->json([
-            'message' => 'Barang berhasil ditambahkan.',
-            'data'    => $item->load('category'),
-        ], 201);
+        return $this->resource($item)
+            ->additional(['message' => 'Barang berhasil ditambahkan.'])
+            ->response()
+            ->setStatusCode(201);
     }
 
     // GET /api/owner/items/{item} (via slug)
-    public function show(Request $request, Item $item): JsonResponse
+    public function show(Request $request, Item $item): OwnerItemResource
     {
-        if ($item->owner_id !== $request->user()->id) {
-            return response()->json(['message' => 'Anda tidak memiliki akses ke barang ini.'], 403);
-        }
+        $this->ensureOwner($request, $item);
 
-        return response()->json(['data' => $item->load('category')]);
+        return $this->resource($item);
     }
 
     // PUT/PATCH /api/owner/items/{item} (via slug)
-    public function update(Request $request, Item $item): JsonResponse
+    public function update(SaveItemRequest $request, Item $item): OwnerItemResource
     {
-        if ($item->owner_id !== $request->user()->id) {
-            return response()->json(['message' => 'Anda tidak memiliki akses ke barang ini.'], 403);
+        $this->ensureOwner($request, $item);
+
+        $oldPhoto = $item->photo_path;
+        $item->update($this->attributes($request));
+        if ($oldPhoto !== null && $oldPhoto !== $item->photo_path) {
+            Storage::disk(Item::PHOTO_DISK)->delete($oldPhoto);
         }
 
-        $validated = $request->validate([
-            'category_id'     => ['sometimes', 'exists:categories,id'],
-            'name'            => ['sometimes', 'string', 'max:255'],
-            'description'     => ['sometimes', 'string'],
-            'price_per_day'   => ['sometimes', 'integer', 'min:0'],
-            'deposit'         => ['sometimes', 'integer', 'min:0'],
-            'cod_location'    => ['sometimes', 'string', 'max:255'],
-            'condition'       => ['sometimes', 'string', Rule::in(Item::CONDITIONS)],
-            'units_available' => ['sometimes', 'integer', 'min:0'],
-            'image_url'       => ['nullable', 'url', 'max:2048'],
-            'specs'           => ['nullable', 'array'],
-            'is_active'       => ['sometimes', 'boolean'],
-        ]);
-
-
-        $item->update($validated);
-
-        return response()->json([
-            'message' => 'Barang berhasil diperbarui.',
-            'data'    => $item->load('category'),
-        ]);
+        return $this->resource($item)->additional(['message' => 'Barang berhasil diperbarui.']);
     }
 
     // DELETE /api/owner/items/{item} (via slug)
     public function destroy(Request $request, Item $item): JsonResponse
     {
-        if ($item->owner_id !== $request->user()->id) {
-            return response()->json(['message' => 'Anda tidak memiliki akses ke barang ini.'], 403);
-        }
+        $this->ensureOwner($request, $item);
+        abort_if(
+            Rental::ongoing()->where('item_id', $item->id)->exists(),
+            409,
+            'Barang masih punya sewa yang berjalan. Nonaktifkan dulu agar tidak tampil di katalog.',
+        );
 
         $item->delete();
+        if ($item->photo_path !== null) {
+            Storage::disk(Item::PHOTO_DISK)->delete($item->photo_path);
+        }
 
         return response()->json(['message' => 'Barang berhasil dihapus.']);
+    }
+
+    /** @return array<string, mixed> */
+    private function attributes(SaveItemRequest $request): array
+    {
+        $attributes = $request->safe()->except('photo');
+
+        if ($request->hasFile('photo')) {
+            $attributes['photo_path'] = $request->file('photo')->store('items', Item::PHOTO_DISK)
+                ?: throw new RuntimeException('Foto barang gagal disimpan.');
+        }
+
+        return $attributes;
+    }
+
+    private function resource(Item $item): OwnerItemResource
+    {
+        return new OwnerItemResource($item->refresh()->load(['category', 'owner']));
+    }
+
+    private function ensureOwner(Request $request, Item $item): void
+    {
+        abort_if($item->owner_id !== $request->user()->id, 403, 'Anda tidak memiliki akses ke barang ini.');
     }
 }

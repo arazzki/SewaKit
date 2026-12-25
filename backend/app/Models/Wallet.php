@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * total_earned = balance + penarikan yang masih diproses + total_withdrawn.
+ * Ubah saldo hanya lewat App\Services\WalletService.
+ */
 class Wallet extends Model
 {
     protected $fillable = [
@@ -16,14 +20,19 @@ class Wallet extends Model
     ];
 
     protected $casts = [
-        'balance'         => 'integer',
-        'total_earned'    => 'integer',
+        'balance' => 'integer',
+        'total_earned' => 'integer',
         'total_withdrawn' => 'integer',
     ];
 
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function credits(): HasMany
+    {
+        return $this->hasMany(WalletCredit::class);
     }
 
     public function withdrawals(): HasMany

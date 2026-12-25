@@ -91,6 +91,20 @@ class NotificationService
             dedupeKey: "payment-received:{$rentalId}:{$user->id}");
     }
 
+    // Fitur 4: penarikan saldo
+
+    public function withdrawalApproved(User $owner, int $amount, string $bankName): Notification
+    {
+        return $this->send($owner, Notification::TYPE_TRANSAKSI, 'Penarikan Dana Berhasil',
+            "Penarikan {$this->formatRupiah($amount)} sudah ditransfer ke rekening {$bankName} Anda.");
+    }
+
+    public function withdrawalRejected(User $owner, int $amount, string $reason): Notification
+    {
+        return $this->send($owner, Notification::TYPE_TRANSAKSI, 'Penarikan Dana Ditolak',
+            "Penarikan {$this->formatRupiah($amount)} ditolak dan uangnya kembali ke saldo Anda. Alasan: {$reason}");
+    }
+
     // Fitur 11 & 12
 
     public function reviewReceived(User $reviewee, string $reviewerName, int $rating, int $rentalId): Notification
@@ -111,6 +125,11 @@ class NotificationService
         return $this->send($user, Notification::TYPE_PENGINGAT, 'Pengembalian Terlambat',
             "Sewa {$itemName} seharusnya dikembalikan pada {$this->formatDate($endDate)}. Denda keterlambatan dapat dikenakan.",
             $rentalId, dedupeKey: "overdue:{$rentalId}:{$endDate->toDateString()}:{$user->id}");
+    }
+
+    private function formatRupiah(int $amount): string
+    {
+        return 'Rp'.number_format($amount, 0, ',', '.');
     }
 
     private function formatDate(CarbonInterface $date): string

@@ -61,6 +61,12 @@ class Rental extends Model
         return $this->status === RentalStatus::DISETUJUI_MENUNGGU_BAYAR && $this->payment_expires_at > now();
     }
 
+    /** Sewa yang belum berakhir, termasuk yang masih menunggu tanggapan atau pembayaran. */
+    public function scopeOngoing(Builder $query): void
+    {
+        $query->whereNotIn('status', [RentalStatus::DITOLAK, RentalStatus::SELESAI, ...RentalStatus::CANCELLED]);
+    }
+
     /** Sewa yang masih menahan jadwal. Batas waktu dicek di sini supaya tidak bergantung pada scheduler. */
     public function scopeBlocking(Builder $query): void
     {

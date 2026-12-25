@@ -3,83 +3,85 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
-use App\Models\Wallet;
+use App\Http\Resources\WithdrawalResource;
+use App\Models\WalletCredit;
 use App\Models\Withdrawal;
+use App\Services\WalletService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/** Fitur 4: saldo dan penarikan dana milik pengguna yang sedang masuk. */
 class WalletController extends Controller
 {
+    public function __construct(private readonly WalletService $wallets) {}
+
     // GET /api/owner/wallet
     public function show(Request $request): JsonResponse
     {
-        $wallet = Wallet::firstOrCreate(
-            ['owner_id' => $request->user()->id],
-            [
-                'balance'         => 0,
-                'total_earned'    => 0,
-                'total_withdrawn' => 0,
-            ]
-        );
+        $wallet = $this->wallets->walletOf($request->user());
 
-        return response()->json([
-            'data' => $wallet,
-        ]);
+        return response()->json(['data' => [
+            'balance' => $wallet->balance,
+            'pendingWithdrawal' => (int) $wallet->withdrawals()->where('status', Withdrawal::STATUS_PENDING)->sum('amount'),
+            'totalWithdrawn' => $wallet->total_withdrawn,
+            'totalEarned' => $wallet->total_earned,
+        ]]);
+    }
+
+    // GET /api/owner/wallet/credits
+    public function credits(Request $request): JsonResponse
+    {
+        $credits = $this->wallets->walletOf($request->user())->credits()
+            ->with('rental')
+            ->latest()
+            ->latest('id')
+            ->get();
+
+        return response()->json(['data' => $credits->map(fn (WalletCredit $credit) => [
+            'id' => $credit->id,
+            'rentalId' => $credit->rental_id,
+            'itemName' => $credit->rental->item_name,
+            'rentalStatus' => $credit->rental->status,
+            'amount' => $credit->amount,
+            'createdAt' => $credit->created_at->toIso8601String(),
+        ])]);
     }
 
     // GET /api/owner/withdrawals
-    public function withdrawals(Request $request): JsonResponse
+    public function withdrawals(Request $request): AnonymousResourceCollection
     {
-        $withdrawals = Withdrawal::where('owner_id', $request->user()->id)
-            ->latest()
-            ->get();
-
-        return response()->json([
-            'data' => $withdrawals,
-        ]);
+        return WithdrawalResource::collection(
+            Withdrawal::where('owner_id', $request->user()->id)->latest()->latest('id')->get()
+        );
     }
 
     // POST /api/owner/withdrawals
     public function requestWithdrawal(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'amount'         => ['required', 'integer', 'min:10000'],
-            'bank_name'      => ['required', 'string', 'max:100'],
-            'account_number' => ['required', 'string', 'max:50'],
-            'account_name'   => ['required', 'string', 'max:150'],
-            'notes'          => ['nullable', 'string', 'max:500'],
+            'amount' => ['required', 'integer', 'min:10000'],
+            'bank_name' => ['required', 'string', 'max:100'],
+            'account_number' => ['required', 'string', 'regex:/^[0-9]{5,30}$/'],
+            'account_name' => ['required', 'string', 'max:150'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ], [
+            'amount.required' => 'Isi nominal penarikan.',
+            'amount.integer' => 'Nominal penarikan harus berupa angka bulat.',
+            'amount.min' => 'Penarikan minimal Rp10.000.',
+            'bank_name.required' => 'Pilih bank tujuan.',
+            'account_number.required' => 'Isi nomor rekening.',
+            'account_number.regex' => 'Nomor rekening harus 5 sampai 30 angka, tanpa spasi atau tanda baca.',
+            'account_name.required' => 'Isi nama pemilik rekening.',
         ]);
 
-        $userId = $request->user()->id;
+        $withdrawal = $this->wallets->requestWithdrawal(
+            $request->user(), [...$validated, 'amount' => (int) $validated['amount']],
+        );
 
-        return DB::transaction(function () use ($userId, $validated) {
-            $wallet = Wallet::where('owner_id', $userId)->lockForUpdate()->first();
-
-            if (! $wallet || $wallet->balance < $validated['amount']) {
-                return response()->json([
-                    'message' => 'Saldo tidak mencukupi untuk penarikan dana.',
-                ], 422);
-            }
-
-            $wallet->decrement('balance', $validated['amount']);
-            $wallet->increment('total_withdrawn', $validated['amount']);
-
-            $withdrawal = Withdrawal::create([
-                'wallet_id'      => $wallet->id,
-                'owner_id'       => $userId,
-                'amount'         => $validated['amount'],
-                'bank_name'      => $validated['bank_name'],
-                'account_number' => $validated['account_number'],
-                'account_name'   => $validated['account_name'],
-                'status'         => 'pending',
-                'notes'          => $validated['notes'] ?? null,
-            ]);
-
-            return response()->json([
-                'message' => 'Pengajuan penarikan dana berhasil dibuat.',
-                'data'    => $withdrawal,
-            ], 201);
-        });
+        return (new WithdrawalResource($withdrawal))
+            ->additional(['message' => 'Pengajuan penarikan dana berhasil dibuat.'])
+            ->response()
+            ->setStatusCode(201);
     }
 }

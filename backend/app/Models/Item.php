@@ -12,12 +12,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'slug', 'sku', 'owner_id', 'category_id', 'name', 'description',
     'price_per_day', 'deposit', 'cod_location', 'condition', 'units_available',
-    'image_url', 'specs', 'rating', 'completed_rentals', 'is_active',
+    'image_url', 'photo_path', 'specs', 'rating', 'completed_rentals', 'is_active',
 ])]
 class Item extends Model
 {
     /** @use HasFactory<ItemFactory> */
     use HasFactory;
+
+    public const PHOTO_DISK = 'local';
 
     public const CONDITIONS = ['Baru', 'Sangat baik', 'Baik'];
 
@@ -50,6 +52,14 @@ class Item extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** Foto unggahan pemilik, atau tautan gambar barang contoh. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path !== null
+            ? route('catalog.photos.show', basename($this->photo_path))
+            : $this->image_url;
     }
 
     /** @param Builder<Item> $query */
