@@ -14,6 +14,7 @@ import {
 import { CATEGORIES, type CategorySlug } from "@/data/dummyItems";
 import { toApiError } from "@/lib/api";
 import {
+  ITEM_COD_LOCATIONS,
   getCatalogCategories,
   offlineCategories,
   searchCatalog,
@@ -56,12 +57,7 @@ type SearchResult = {
   source: "api" | "offline";
 };
 
-const COD_FILTER_OPTIONS = [
-  "Semua titik COD",
-  "Gedung Selaru (TULT)",
-  "Gedung Manterawu",
-  "Student Center",
-];
+const COD_FILTER_OPTIONS = ["Semua titik COD", ...ITEM_COD_LOCATIONS];
 
 function CatalogFilterContent({
   initialCategory,

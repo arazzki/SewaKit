@@ -11,6 +11,9 @@ import {
   type CategorySlug,
 } from "@/data/dummyItems";
 
+/** Titik COD barang. Dipakai form pemilik dan filter katalog, jadi teksnya harus sama persis. */
+export const ITEM_COD_LOCATIONS = ["Gedung Selaru (TULT)", "Gedung Manterawu", "Student Center"];
+
 /** Barang seperti yang dikirim API: sama dengan CatalogItem, tanpa jadwal sewa. */
 export type CatalogListItem = Omit<CatalogItem, "bookedSlots"> & {
   categoryName?: string;
