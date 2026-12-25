@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 /** Satu-satunya jalan untuk mengubah status sewa. */
 class RentalTransition
 {
+    public function __construct(private readonly WalletService $wallets) {}
+
     /**
      * @param  list<RentalStatus>  $allowedFrom
      * @param  Closure(Rental): array<string, mixed>  $changes  Menerima baris yang sudah terkunci. Lempar
@@ -28,6 +30,8 @@ class RentalTransition
             }
 
             $rental->update($changes($rental));
+            // Di transaksi yang sama: sewa selesai dan saldo pemilik terisi, atau tidak keduanya.
+            $this->wallets->credit($rental);
             RentalStatusChanged::dispatch($rental, $from);
 
             return $rental;

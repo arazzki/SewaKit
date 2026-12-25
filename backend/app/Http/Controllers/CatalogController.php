@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Fitur 5: Katalog dan Pencarian (PIC: Rayvan).
@@ -110,6 +112,19 @@ class CatalogController extends Controller
         abort_unless($item->is_active, 404, 'Barang tidak ditemukan.');
 
         return new ItemResource($item->load(['owner', 'category']));
+    }
+
+    /** GET /api/catalog/photos/{file}: foto barang yang diunggah pemilik. */
+    public function photo(string $file): StreamedResponse
+    {
+        $path = "items/{$file}";
+        abort_unless(Storage::disk(Item::PHOTO_DISK)->exists($path), 404, 'Foto tidak ditemukan.');
+
+        // Nama berkas acak dan isinya tidak pernah berubah, jadi aman disimpan browser.
+        return Storage::disk(Item::PHOTO_DISK)->response($path, headers: [
+            'Cache-Control' => 'public, max-age=604800, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /** GET /api/catalog/items/{item}/availability?month=2026-12 */

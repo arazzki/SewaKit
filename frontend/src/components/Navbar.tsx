@@ -847,6 +847,11 @@ export default function Navbar() {
                   label: "Mediasi Sengketa",
                 },
                 {
+                  key: "mod-withdrawals",
+                  href: "/admin/withdrawals",
+                  label: "Penarikan Dana",
+                },
+                {
                   key: "mod-catalog",
                   href: "/catalog",
                   label: "Katalog",
@@ -1200,7 +1205,7 @@ export default function Navbar() {
               <span className="mb-1.5 block text-xs font-semibold text-ink-subtle">
                 Menu Moderator
               </span>
-              <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                 <Link
                   href="/admin/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
@@ -1221,6 +1226,13 @@ export default function Navbar() {
                   className="rounded-xl bg-surface/80 px-3 py-2 text-xs font-medium text-ink"
                 >
                   Mediasi Sengketa
+                </Link>
+                <Link
+                  href="/admin/withdrawals"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-xs font-medium text-ink"
+                >
+                  Penarikan Dana
                 </Link>
               </div>
             </div>

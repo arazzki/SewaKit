@@ -105,6 +105,7 @@ class DepositSettlementTest extends TestCase
             [$rental->status, (int) $rental->refund_amount, (int) $rental->owner_compensation],
         );
         $this->assertSame(300_000, $refund + $ownerShare);
+        $this->assertSame($ownerShare, $rental->owner->wallet->balance);
 
         $this->artisan('payments:reconcile')->assertSuccessful();
         $this->artisan('payments:reconcile')->assertSuccessful();

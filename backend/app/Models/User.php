@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -40,5 +41,11 @@ class User extends Authenticatable
     public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'owner_id');
+    }
+
+    /** @return HasOne<Wallet, $this> */
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(Wallet::class, 'owner_id');
     }
 }

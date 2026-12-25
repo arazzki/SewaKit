@@ -1,4 +1,4 @@
-import { ArrowUpRight, Scale } from "lucide-react";
+import { ArrowUpRight, Banknote, Scale } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import AdminOnly from "../_components/AdminOnly";
@@ -16,6 +16,10 @@ export default function AdminDashboardPage() {
             <Button href="/disputes" variant="outline">
               <Scale className="size-3.5 text-accent" />
               Mediasi Sengketa
+            </Button>
+            <Button href="/admin/withdrawals" variant="outline">
+              <Banknote className="size-3.5 text-accent" />
+              Penarikan Dana
             </Button>
             <Button href="/admin/categories">
               Kategori Alat

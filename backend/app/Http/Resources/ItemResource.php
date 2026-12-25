@@ -36,7 +36,7 @@ class ItemResource extends JsonResource
             'condition' => $this->condition,
             'unitsAvailable' => $this->units_available,
             'rating' => $this->rating,
-            'imageUrl' => $this->image_url,
+            'imageUrl' => $this->photoUrl(),
             'description' => $this->description,
             'specs' => $this->specs ?? [],
         ];
