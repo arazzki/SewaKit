@@ -132,11 +132,11 @@ export default function HomePage() {
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {COD_POINTS.map((point) => (
                     <div
                       key={point.short}
-                      className="glass-pill rounded-full px-3.5 py-1.5"
+                      className="glass-panel-subtle rounded-xl px-3.5 py-3"
                     >
                       <span className="block truncate text-xs font-semibold text-ink">
                         {point.short}
