@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Star, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { Star, ArrowUpRight } from "lucide-react";
 import { getCategoryName } from "@/data/dummyItems";
 import type { CatalogListItem } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
@@ -66,15 +66,7 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
           items={[
             {
               label: "Pemilik",
-              value: (
-                <span className="inline-flex items-center gap-1">
-                  <span className="truncate">{item.ownerName}</span>
-                  <ShieldCheck
-                    className="size-3.5 shrink-0 text-forest"
-                    aria-label="Terverifikasi Tel-U"
-                  />
-                </span>
-              ),
+              value: item.ownerName,
             },
             {
               label: "Kondisi",

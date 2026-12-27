@@ -436,7 +436,7 @@ export default function HandoverView() {
                     <div className="rounded-xl border border-surface-muted bg-surface-subtle p-3">
                       <span className="flex items-center gap-1.5 font-mono text-xs uppercase text-ink-subtle">
                         <Calendar className="size-3 text-ink" />
-                        Pihak Terverifikasi NIM
+                        Penyewa dan Pemilik
                       </span>
                       <p className="mt-1 text-xs text-ink">
                         Penyewa: <strong>{selected.renterName}</strong>

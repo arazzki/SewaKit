@@ -8,14 +8,12 @@ import {
   DUMMY_ITEMS,
   getCategoryName,
   type CatalogItem,
-  type CategorySlug,
 } from "@/data/dummyItems";
 
-/** Titik COD barang. Dipakai form pemilik dan filter katalog, jadi teksnya harus sama persis. */
-export const ITEM_COD_LOCATIONS = ["Gedung Selaru (TULT)", "Gedung Manterawu", "Student Center"];
-
 /** Barang seperti yang dikirim API: sama dengan CatalogItem, tanpa jadwal sewa. */
-export type CatalogListItem = Omit<CatalogItem, "bookedSlots"> & {
+export type CatalogListItem = Omit<CatalogItem, "bookedSlots" | "category"> & {
+  /** Admin bisa menambah kategori, jadi tidak terbatas pada CategorySlug. */
+  category: string;
   categoryName?: string;
 };
 
@@ -28,7 +26,7 @@ export type CatalogSort =
 
 export type CatalogQuery = {
   q?: string;
-  category?: CategorySlug;
+  category?: string;
   location?: string;
   maxPrice?: number;
   available?: boolean;
@@ -43,7 +41,7 @@ export type CatalogPage = {
 };
 
 export type CatalogCategory = {
-  slug: CategorySlug;
+  slug: string;
   name: string;
   itemCount: number;
 };
@@ -74,6 +72,12 @@ export function searchCatalog(query: CatalogQuery): Promise<CatalogPage> {
 export async function getCatalogCategories(): Promise<CatalogCategory[]> {
   const result = await api<{ data: CatalogCategory[] }>("/catalog/categories");
   return result.data;
+}
+
+/** Titik COD yang benar-benar dipakai barang aktif. */
+export async function getCatalogCodLocations(): Promise<string[]> {
+  const result = await api<{ data: { codLocations: string[] } }>("/catalog/filters");
+  return result.data.codLocations;
 }
 
 export async function getCatalogItem(id: string): Promise<CatalogListItem> {
