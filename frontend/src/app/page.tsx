@@ -3,6 +3,7 @@ import { ArrowUpRight, Clock, MapPin } from "lucide-react";
 import {
   HomeCategories,
   HomeItemTotal,
+  HomeOfflineNotice,
   HomePopular,
   HomeSpotlight,
 } from "@/app/_components/HomeCatalog";
@@ -19,6 +20,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="border-b border-ink/8">
         <div className="page-container py-8 lg:py-12">
+          <HomeOfflineNotice />
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="glass-panel-hero flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-7">
               <div className="relative z-10 space-y-5">

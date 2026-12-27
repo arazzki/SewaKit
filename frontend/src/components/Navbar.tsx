@@ -353,6 +353,7 @@ export default function Navbar() {
   useEffect(() => {
     if (!isStudent || !getToken()) return;
     let isStale = false;
+    let isAnnounced = false;
     const userId = session.id;
     const update = (patch: { pendingOwner?: number; unread?: number }) => {
       if (isStale) return;
@@ -367,10 +368,16 @@ export default function Navbar() {
       .then((result) => update({ pendingOwner: result.meta.total }))
       .catch(() => {});
     fetchUnreadCount()
-      .then((unread) => update({ unread }))
+      .then((unread) => {
+        // Halaman notifikasi bisa sudah mengirim angka yang lebih baru.
+        if (!isAnnounced) update({ unread });
+      })
       .catch(() => {});
 
-    const onUnreadChanged = (e: Event) => update({ unread: (e as CustomEvent<number>).detail });
+    const onUnreadChanged = (e: Event) => {
+      isAnnounced = true;
+      update({ unread: (e as CustomEvent<number>).detail });
+    };
     window.addEventListener(UNREAD_CHANGED, onUnreadChanged);
     return () => {
       isStale = true;

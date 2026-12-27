@@ -15,6 +15,20 @@ import { formatRupiah } from "@/lib/format";
 
 const SKELETON = "animate-pulse border border-hairline bg-surface";
 
+export function HomeOfflineNotice() {
+  const { isOffline } = useCatalogOverview();
+  if (!isOffline) return null;
+
+  return (
+    <p
+      role="status"
+      className="mb-5 rounded-xl border border-warning-border bg-warning-subtle px-4 py-3 text-xs text-warning-ink"
+    >
+      <strong>Server katalog tidak bisa dihubungi.</strong> Alat yang tampil adalah data contoh.
+    </p>
+  );
+}
+
 export function HomeItemTotal() {
   const { total, isLoading } = useCatalogOverview();
   return isLoading ? <span aria-label="Memuat">–</span> : <NumberTicker value={total} delay={0.2} />;
