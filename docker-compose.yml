@@ -69,6 +69,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # Email dikirim saat itu juga; tanpa Mailpit, persetujuan dan pembayaran jadi lama.
+      mailpit:
+        condition: service_started
 
   # Penjadwal Laravel: pembatalan sewa otomatis dan tugas terjadwal lainnya
   scheduler:
