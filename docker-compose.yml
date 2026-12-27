@@ -47,6 +47,8 @@ services:
       MAIL_MAILER: smtp
       MAIL_HOST: mailpit
       MAIL_PORT: 1025
+      # Halaman memanggil beberapa API sekaligus; tanpa ini semuanya antre satu per satu.
+      PHP_CLI_SERVER_WORKERS: 4
     volumes:
       - ./backend:/var/www/html
       - backend_vendor:/var/www/html/vendor
