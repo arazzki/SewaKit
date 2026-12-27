@@ -90,13 +90,6 @@ export interface NewRental {
   purpose_note: string;
 }
 
-export const COD_LOCATIONS = [
-  "Lobi Gedung TULT (Telkom University Landmark Tower)",
-  "Perpustakaan Open Library (Gedung Manterawu Lt. 5)",
-  "Selasar Gedung Kuliah Umum (GKU / Tokong Nanas)",
-  "Student Center / Area Sekre UKM",
-];
-
 /** Lama menunggu di titik COD sebelum boleh melapor. Batas sebenarnya dicek server. */
 export const NO_SHOW_WAIT_MINUTES = 30;
 

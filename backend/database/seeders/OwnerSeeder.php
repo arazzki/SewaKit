@@ -76,7 +76,7 @@ class OwnerSeeder extends Seeder
     private function item(User $owner, string $category, string $sku, array $attributes): Item
     {
         return Item::firstOrCreate(['sku' => $sku], [
-            'cod_location' => 'Student Center',
+            'cod_location' => 'Student Center / Area Sekre UKM',
             'condition' => 'Baik',
             ...$attributes,
             'owner_id' => $owner->id,

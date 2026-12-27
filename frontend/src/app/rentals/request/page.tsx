@@ -23,9 +23,9 @@ import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { useRentals } from "@/components/rentals/useRentals";
 import { toApiError, type ApiError } from "@/lib/api";
+import { COD_LABELS } from "@/lib/cod";
 import { formatRupiah } from "@/lib/format";
 import {
-  COD_LOCATIONS,
   createRental,
   fetchBookedSlots,
   fetchRentableItems,
@@ -53,7 +53,7 @@ function BookingForm({
   );
   const [startDate, setStartDate] = useState<string>(() => jakartaDate(1));
   const [endDate, setEndDate] = useState<string>(() => jakartaDate(1));
-  const [codLocation, setCodLocation] = useState<string>(COD_LOCATIONS[0]);
+  const [codLocation, setCodLocation] = useState<string>(COD_LABELS[0]);
   const [codTime, setCodTime] = useState<string>("13:00");
   const [purposeNote, setPurposeNote] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -309,7 +309,7 @@ function BookingForm({
                 onChange={(e) => setCodLocation(e.target.value)}
                 className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
               >
-                {COD_LOCATIONS.map((loc) => (
+                {COD_LABELS.map((loc) => (
                   <option key={loc} value={loc}>
                     {loc}
                   </option>
