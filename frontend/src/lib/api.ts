@@ -90,10 +90,15 @@ export async function api<T>(
   }
 
   const data: unknown =
-    response.status === 204 ? null : await response.json().catch(() => null);
+    response.status === 204 ? null : await response.json().catch(() => undefined);
 
   if (!response.ok) {
     throw new ApiError(extractMessage(response.status, data), response.status);
+  }
+
+  // Halaman galat PHP bisa datang dengan status 200; itu bukan jawaban API.
+  if (data === undefined) {
+    throw new ApiError(extractMessage(502, null), 502);
   }
 
   return data as T;

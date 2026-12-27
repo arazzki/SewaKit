@@ -7,7 +7,9 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
+import { toast } from "sonner";
 import { api, clearToken, getToken, setToken } from "@/lib/api";
+import { restoreSession } from "@/lib/session";
 
 export type UserRole = "guest" | "mahasiswa" | "moderator";
 
@@ -45,6 +47,9 @@ interface RegisterPayload {
   password: string;
   password_confirmation: string;
 }
+
+/** Jeda antar percobaan saat server gagal menjawab. */
+const RETRY_DELAY_MS = 2000;
 
 const GUEST_SESSION: SessionUser = {
   role: "guest",
@@ -85,6 +90,8 @@ interface RentalSessionContextValue {
   registerWithApi: (payload: RegisterPayload) => Promise<SessionUser>;
   loginAsStudent: (identifier?: string) => void;
   loginAsModerator: (username?: string) => void;
+  /** Samakan sesi dengan profil yang baru disimpan. */
+  updateSession: (patch: Partial<SessionUser>) => void;
   logout: () => Promise<void>;
 }
 
@@ -108,18 +115,33 @@ export function RentalSessionProvider({
       return;
     }
 
-    api<{ user: BackendUser }>("/auth/me")
-      .then((res) => {
-        setSession(mapBackendUser(res.user));
-      })
-      .catch(() => {
+    let isStale = false;
+    restoreSession(
+      () => api<{ user: BackendUser }>("/auth/me"),
+      () => new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS)),
+    ).then((result) => {
+      if (isStale) return;
+      setIsHydrating(false);
+      // Pengguna bisa saja masuk atau keluar selagi menunggu; jangan ditimpa.
+      if (getToken() !== token) return;
+      if (result.kind === "ok") {
+        setSession(mapBackendUser(result.user.user));
+      } else if (result.kind === "unauthorized") {
         clearToken();
-        setSession(GUEST_SESSION);
-      })
-      .finally(() => {
-        setIsHydrating(false);
-      });
+      } else {
+        toast.error(
+          "Server belum bisa dihubungi. Sesi Anda tetap tersimpan, coba muat ulang nanti.",
+        );
+      }
+    });
+
+    return () => {
+      isStale = true;
+    };
   }, []);
+
+  const updateSession = (patch: Partial<SessionUser>) =>
+    setSession((prev) => ({ ...prev, ...patch }));
 
   const loginWithApi = async (
     login: string,
@@ -131,6 +153,7 @@ export function RentalSessionProvider({
     });
     setToken(res.token);
     const mapped = mapBackendUser(res.user);
+    setIsHydrating(false);
     setSession(mapped);
     return mapped;
   };
@@ -144,6 +167,7 @@ export function RentalSessionProvider({
     });
     setToken(res.token);
     const mapped = mapBackendUser(res.user);
+    setIsHydrating(false);
     setSession(mapped);
     return mapped;
   };
@@ -183,6 +207,7 @@ export function RentalSessionProvider({
       clearToken();
     }
     setSession(GUEST_SESSION);
+    setIsHydrating(false);
   };
 
   return (
@@ -194,6 +219,7 @@ export function RentalSessionProvider({
         registerWithApi,
         loginAsStudent,
         loginAsModerator,
+        updateSession,
         logout,
       }}
     >
