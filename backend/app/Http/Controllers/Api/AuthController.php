@@ -62,6 +62,8 @@ class AuthController extends Controller
         $login = trim($validated['login']);
         $user = User::whereRaw('LOWER(email) = ?', [Str::lower($login)])
             ->orWhere('nim', $login)
+            // Akun lama bisa kembar beda huruf besar; yang diketik persis sama didahulukan.
+            ->orderByRaw('CASE WHEN email = ? THEN 0 ELSE 1 END', [$login])
             ->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {

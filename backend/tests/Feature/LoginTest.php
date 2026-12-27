@@ -27,6 +27,15 @@ class LoginTest extends TestCase
         $this->login('budi@kampus.test')->assertOk();
     }
 
+    public function test_dua_akun_lama_beda_huruf_besar_masuk_ke_akun_masing_masing(): void
+    {
+        $first = $this->user('Budi@Kampus.test');
+        $second = $this->user('budi@kampus.test');
+
+        $this->login('Budi@Kampus.test')->assertOk()->assertJsonPath('user.id', $first->id);
+        $this->login('budi@kampus.test')->assertOk()->assertJsonPath('user.id', $second->id);
+    }
+
     public function test_daftar_menerima_email_biasa_dan_menyimpannya_dengan_huruf_kecil(): void
     {
         $this->register('Citra@Gmail.com')->assertCreated()->assertJsonPath('user.email', 'citra@gmail.com');
