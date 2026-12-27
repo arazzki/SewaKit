@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -23,18 +23,17 @@ import {
   Inbox,
   LogOut,
   Search,
-  Cpu,
-  Camera,
-  FlaskConical,
-  Radio,
+  Route,
   HelpCircle,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import Button from "@/components/ui/button";
 import { useRentalSession } from "@/context/RentalSessionContext";
 import { getToken } from "@/lib/api";
+import { fetchUnreadCount, UNREAD_CHANGED } from "@/lib/notifications";
 import { fetchRentals } from "@/lib/rentals";
-import { DUMMY_ITEMS, type CategorySlug } from "@/data/dummyItems";
+import { categoryIcon } from "@/components/catalog/categoryIcon";
+import { useCatalogOverview } from "@/components/catalog/useCatalogOverview";
 
 interface NavMenuItem {
   href: string;
@@ -43,40 +42,6 @@ interface NavMenuItem {
   icon: LucideIcon;
   badgeCount?: number;
 }
-
-interface CatalogNavCategory {
-  slug: CategorySlug;
-  name: string;
-  desc?: string;
-  icon: LucideIcon;
-}
-
-const CATALOG_MEGA_CATEGORIES: CatalogNavCategory[] = [
-  {
-    slug: "iot-elektronika",
-    name: "IoT & Elektronika",
-    desc: "Oscilloscope, ESP32, Arduino, & sensor lab",
-    icon: Cpu,
-  },
-  {
-    slug: "komputer-multimedia",
-    name: "Kamera & Multimedia",
-    desc: "Mirrorless Sony, tripod video, & pen tablet",
-    icon: Camera,
-  },
-  {
-    slug: "akademik",
-    name: "Praktikum & Akademik",
-    desc: "Kalkulator saintifik, jas lab, & kacamata APD",
-    icon: FlaskConical,
-  },
-  {
-    slug: "acara-kegiatan",
-    name: "Acara & Kepanitiaan",
-    desc: "HT sepasang, proyektor HD, & alat himpunan",
-    icon: Radio,
-  },
-];
 
 const TRANSACTION_MENU_ITEMS: NavMenuItem[] = [
   {
@@ -144,7 +109,7 @@ function HeaderSearchInput({
     <form
       onSubmit={handleSubmit}
       role="search"
-      className={mobile ? "relative w-full" : "relative w-40 lg:w-48 xl:w-64 2xl:w-72"}
+      className={mobile ? "relative w-full" : "relative w-48 2xl:w-72"}
     >
       <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
       <input
@@ -283,7 +248,7 @@ function NavDropdown({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+        className={`relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
           isActive
             ? "text-canvas"
             : isOpen || isHovered
@@ -370,39 +335,48 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
-  const [homeSection, setHomeSection] = useState<"beranda" | "cara-kerja">(
-    "beranda",
-  );
   const headerRef = useRef<HTMLElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [pendingOwnerCount, setPendingOwnerCount] = useState(0);
+  const isStudent = session.role === "mahasiswa";
+  const isModerator = session.role === "moderator";
+  const isGuest = session.role === "guest";
+
+  const { categories, total: itemTotal, isLoading: isCatalogLoading } = useCatalogOverview(pathname);
+
+  // Id akun ikut disimpan supaya angka milik akun sebelumnya tidak tampil setelah berganti akun.
+  const [counts, setCounts] = useState({ userId: session.id, pendingOwner: 0, unread: 0 });
+  const isOwnCounts = isStudent && counts.userId === session.id;
+  const pendingOwnerCount = isOwnCounts ? counts.pendingOwner : 0;
+  const unreadCount = isOwnCounts ? counts.unread : 0;
 
   useEffect(() => {
-    if (!getToken()) return;
+    if (!isStudent || !getToken()) return;
     let isStale = false;
+    const userId = session.id;
+    const update = (patch: { pendingOwner?: number; unread?: number }) => {
+      if (isStale) return;
+      setCounts((prev) => ({
+        ...(prev.userId === userId ? prev : { userId, pendingOwner: 0, unread: 0 }),
+        ...patch,
+      }));
+    };
 
+    // Hanya angka di menu; galatnya sudah tampil di halaman masing-masing.
     fetchRentals("OWNER", ["MENUNGGU_PERSETUJUAN"])
-      .then((result) => {
-        if (!isStale) setPendingOwnerCount(result.meta.total);
-      })
-      // Hanya angka di menu; galatnya sudah tampil di halaman permohonan.
+      .then((result) => update({ pendingOwner: result.meta.total }))
+      .catch(() => {});
+    fetchUnreadCount()
+      .then((unread) => update({ unread }))
       .catch(() => {});
 
+    const onUnreadChanged = (e: Event) => update({ unread: (e as CustomEvent<number>).detail });
+    window.addEventListener(UNREAD_CHANGED, onUnreadChanged);
     return () => {
       isStale = true;
+      window.removeEventListener(UNREAD_CHANGED, onUnreadChanged);
     };
-  }, [pathname, session.id]);
-
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const cat of CATALOG_MEGA_CATEGORIES) {
-      counts[cat.slug] = DUMMY_ITEMS.filter(
-        (item) => item.category === cat.slug,
-      ).length;
-    }
-    return counts;
-  }, []);
+  }, [pathname, session.id, isStudent]);
 
   const ownerMenuItems: NavMenuItem[] = [
     {
@@ -468,44 +442,8 @@ export default function Navbar() {
     };
   }, []);
 
-  useEffect(() => {
-    if (pathname !== "/") return;
-
-    const syncHomeSection = () => {
-      const el = document.getElementById("cara-kerja");
-      if (!el) {
-        setHomeSection("beranda");
-        return;
-      }
-      const rect = el.getBoundingClientRect();
-      if (rect.top <= 200 && rect.bottom > 180) {
-        setHomeSection("cara-kerja");
-      } else if (window.scrollY < 240 || rect.top > 260) {
-        setHomeSection("beranda");
-      }
-    };
-
-    const handleForceTop = () => setHomeSection("beranda");
-
-    syncHomeSection();
-    window.addEventListener("scroll", syncHomeSection, { passive: true });
-    window.addEventListener("hashchange", syncHomeSection);
-    window.addEventListener("sewakit:scrolltop", handleForceTop);
-
-    return () => {
-      window.removeEventListener("scroll", syncHomeSection);
-      window.removeEventListener("hashchange", syncHomeSection);
-      window.removeEventListener("sewakit:scrolltop", handleForceTop);
-    };
-  }, [pathname]);
-
-  const isStudent = session.role === "mahasiswa";
-  const isModerator = session.role === "moderator";
-  const isGuest = session.role === "guest";
-
-  const isBerandaActive =
-    pathname === "/" && (isGuest ? homeSection === "beranda" : true);
-  const isCaraKerjaActive = pathname === "/" && homeSection === "cara-kerja";
+  const isBerandaActive = pathname === "/";
+  const isCaraKerjaActive = pathname.startsWith("/cara-kerja");
   const isCatalogActive = pathname.startsWith("/catalog");
   const isBantuanActive = pathname.startsWith("/bantuan");
   const isUserMenuActive =
@@ -516,25 +454,7 @@ export default function Navbar() {
     setMobileMenuOpen(false);
     if (pathname === "/") {
       e.preventDefault();
-      if (window.location.hash) {
-        window.history.replaceState(null, "", "/");
-      }
-      setHomeSection("beranda");
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
-  const handleCaraKerjaClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    closeAllMenus();
-    setMobileMenuOpen(false);
-    if (pathname === "/") {
-      const target = document.getElementById("cara-kerja");
-      if (target) {
-        e.preventDefault();
-        window.history.replaceState(null, "", "/#cara-kerja");
-        setHomeSection("cara-kerja");
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
     }
   };
 
@@ -573,29 +493,31 @@ export default function Navbar() {
           }}
           className="hidden lg:flex items-center gap-0.5 rounded-full border border-ink/8 bg-white/45 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md"
         >
-          {/* 1. Beranda */}
-          <Link
-            href="/"
-            onClick={handleBerandaClick}
-            onMouseEnter={() => {
-              clearCloseTimer();
-              setHoveredNav("beranda");
-              setOpenDropdown((prev) => (prev === "akun" ? prev : null));
-            }}
-            className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-              isBerandaActive
-                ? "text-canvas"
-                : hoveredNav === "beranda"
-                  ? "text-ink"
-                  : "text-ink-muted hover:text-ink"
-            }`}
-          >
-            <NavPillSurface
-              isActive={isBerandaActive}
-              isHovered={hoveredNav === "beranda"}
-            />
-            <span className="relative z-10">Beranda</span>
-          </Link>
+          {/* 1. Beranda (Guest & Mahasiswa) */}
+          {!isModerator && (
+            <Link
+              href="/"
+              onClick={handleBerandaClick}
+              onMouseEnter={() => {
+                clearCloseTimer();
+                setHoveredNav("beranda");
+                setOpenDropdown((prev) => (prev === "akun" ? prev : null));
+              }}
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                isBerandaActive
+                  ? "text-canvas"
+                  : hoveredNav === "beranda"
+                    ? "text-ink"
+                    : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              <NavPillSurface
+                isActive={isBerandaActive}
+                isHovered={hoveredNav === "beranda"}
+              />
+              <span className="relative z-10">Beranda</span>
+            </Link>
+          )}
 
           {/* 2. Katalog Mega-Menu (Guest & Mahasiswa) */}
           {!isModerator && (
@@ -612,7 +534,7 @@ export default function Navbar() {
                 href="/catalog"
                 onClick={closeAllMenus}
                 aria-expanded={openDropdown === "katalog"}
-                className={`relative inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isCatalogActive
                     ? "text-canvas"
                     : hoveredNav === "katalog" || openDropdown === "katalog"
@@ -651,16 +573,15 @@ export default function Navbar() {
                       </span>
                       <span className="text-xs text-ink-subtle">
                         <span className="font-mono font-semibold text-ink">
-                          {DUMMY_ITEMS.length}
+                          {isCatalogLoading ? "–" : itemTotal}
                         </span>{" "}
-                        unit terdaftar
+                        alat terdaftar
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-1.5">
-                      {CATALOG_MEGA_CATEGORIES.map((cat) => {
-                        const Icon = cat.icon;
-                        const count = categoryCounts[cat.slug] ?? 0;
+                      {categories.map((cat) => {
+                        const Icon = categoryIcon(cat.slug);
                         return (
                           <Link
                             key={cat.slug}
@@ -677,7 +598,7 @@ export default function Navbar() {
                                   {cat.name}
                                 </span>
                                 <span className="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-muted">
-                                  {count}
+                                  {cat.itemCount}
                                 </span>
                               </div>
                             </div>
@@ -706,14 +627,14 @@ export default function Navbar() {
           {isGuest && (
             <>
               <Link
-                href="/#cara-kerja"
-                onClick={handleCaraKerjaClick}
+                href="/cara-kerja"
+                onClick={closeAllMenus}
                 onMouseEnter={() => {
                   clearCloseTimer();
                   setHoveredNav("cara-kerja");
                   setOpenDropdown((prev) => (prev === "akun" ? prev : null));
                 }}
-                className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isCaraKerjaActive
                     ? "text-canvas"
                     : hoveredNav === "cara-kerja"
@@ -736,7 +657,7 @@ export default function Navbar() {
                   setHoveredNav("sewakan");
                   setOpenDropdown((prev) => (prev === "akun" ? prev : null));
                 }}
-                className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   hoveredNav === "sewakan"
                     ? "text-ink"
                     : "text-ink-muted hover:text-ink"
@@ -811,7 +732,7 @@ export default function Navbar() {
                 setHoveredNav("bantuan");
                 setOpenDropdown((prev) => (prev === "akun" ? prev : null));
               }}
-              className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 isBantuanActive
                   ? "text-canvas"
                   : hoveredNav === "bantuan"
@@ -864,7 +785,7 @@ export default function Navbar() {
                     href={item.href}
                     onClick={closeAllMenus}
                     onMouseEnter={() => setHoveredNav(item.key)}
-                    className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                       active
                         ? "text-canvas"
                         : hoveredNav === item.key
@@ -886,7 +807,7 @@ export default function Navbar() {
 
         {/* Right Group: Header Search + Role Auth Actions */}
         <div className="flex items-center gap-2">
-          <div className="hidden md:block">
+          <div className="hidden xl:block">
             <HeaderSearch onNavigate={closeAllMenus} />
           </div>
 
@@ -913,10 +834,15 @@ export default function Navbar() {
                     }
                     size="icon"
                     title="Notifikasi"
+                    aria-label={
+                      unreadCount > 0
+                        ? `Notifikasi, ${unreadCount} belum dibaca`
+                        : "Notifikasi"
+                    }
                     className="relative"
                   >
                     <Bell className="size-4" />
-                    {pendingOwnerCount > 0 && (
+                    {unreadCount > 0 && (
                       <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-accent" />
                     )}
                   </Button>
@@ -986,6 +912,14 @@ export default function Navbar() {
                               <span>Ulasan Pengguna</span>
                             </Link>
                             <Link
+                              href="/cara-kerja"
+                              onClick={closeAllMenus}
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
+                            >
+                              <Route className="size-3.5 text-ink-muted" />
+                              <span>Cara Kerja</span>
+                            </Link>
+                            <Link
                               href="/bantuan"
                               onClick={closeAllMenus}
                               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
@@ -1044,7 +978,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="page-container lg:hidden mt-2">
           <div className="glass-panel-strong rounded-2xl border px-4 py-4 space-y-4">
-          <div className="md:hidden">
+          <div className="xl:hidden">
             <HeaderSearch
               mobile
               onNavigate={() => setMobileMenuOpen(false)}
@@ -1072,7 +1006,7 @@ export default function Navbar() {
                   : "border border-hairline bg-surface text-ink"
               }`}
             >
-              Semua Katalog ({DUMMY_ITEMS.length})
+              Semua Katalog{!isCatalogLoading && ` (${itemTotal})`}
             </Link>
           </div>
 
@@ -1082,7 +1016,7 @@ export default function Navbar() {
                 Kategori Alat
               </span>
               <div className="grid grid-cols-2 gap-1.5">
-                {CATALOG_MEGA_CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <Link
                     key={cat.slug}
                     href={`/catalog?category=${cat.slug}`}
@@ -1091,7 +1025,7 @@ export default function Navbar() {
                   >
                     <span className="truncate">{cat.name}</span>
                     <span className="ml-1.5 font-mono text-xs text-ink-subtle">
-                      {categoryCounts[cat.slug] ?? 0}
+                      {cat.itemCount}
                     </span>
                   </Link>
                 ))}
@@ -1102,9 +1036,13 @@ export default function Navbar() {
           {isGuest && (
             <div className="grid grid-cols-3 gap-1.5">
               <Link
-                href="/#cara-kerja"
-                onClick={handleCaraKerjaClick}
-                className="rounded-xl border border-hairline bg-surface px-3 py-2 text-center text-xs font-medium text-ink"
+                href="/cara-kerja"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`rounded-xl px-3 py-2 text-center text-xs font-medium ${
+                  isCaraKerjaActive
+                    ? "bg-ink text-canvas"
+                    : "border border-hairline bg-surface text-ink"
+                }`}
               >
                 Cara Kerja
               </Link>
@@ -1181,20 +1119,27 @@ export default function Navbar() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-3 gap-1.5">
+                <Link
+                  href="/cara-kerja"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
+                >
+                  Cara Kerja
+                </Link>
                 <Link
                   href="/reviews"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
                 >
-                  Ulasan Pengguna
+                  Ulasan
                 </Link>
                 <Link
                   href="/bantuan"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
                 >
-                  Pusat Bantuan
+                  Bantuan
                 </Link>
               </div>
             </>

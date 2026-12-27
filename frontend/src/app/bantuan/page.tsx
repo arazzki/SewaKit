@@ -81,7 +81,7 @@ const OWNER_DISPUTE_FAQ_ITEMS: AccordionItemData[] = [
     title: "Siapa saja yang boleh menyewakan alat di SewaKit?",
     icon: <Package className="size-4 text-ink" strokeWidth={1.75} />,
     content:
-      "Semua mahasiswa aktif Tel-U yang terverifikasi NIM dan email kampus dapat menyewakan alat dari akun yang sama.",
+      "Semua mahasiswa Tel-U yang punya akun SewaKit bisa menyewakan alat dari akun yang sama.",
     links: [{ label: "Mulai Sewakan Alat", href: "/login?redirect=/owner/items" }],
   },
   {
@@ -195,10 +195,10 @@ export default function HelpCenterPage() {
                   <ArrowUpRight className="size-3.5" />
                 </Button>
                 <Link
-                  href="/#cara-kerja"
+                  href="/cara-kerja"
                   className="px-2 text-xs font-semibold text-ink-muted underline underline-offset-4 hover:text-ink"
                 >
-                  Lihat ringkasan 4 langkah →
+                  Lihat cara kerja →
                 </Link>
               </div>
             </Card>

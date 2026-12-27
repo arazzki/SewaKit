@@ -79,7 +79,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#cara-kerja" className="transition hover:text-canvas">
+                <Link href="/cara-kerja" className="transition hover:text-canvas">
                   Cara Kerja Sewa
                 </Link>
               </li>

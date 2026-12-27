@@ -60,7 +60,6 @@ export default function BrandLogo({
           window.history.replaceState(null, "", "/");
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
-        window.dispatchEvent(new CustomEvent("sewakit:scrolltop"));
       }
     }
   };
