@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { Wallet } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import ItemManager from "./_components/ItemManager";
+
+export const metadata: Metadata = { title: "Barang Saya - SewaKit" };
 
 export default function KelolaBarangPage() {
   return (

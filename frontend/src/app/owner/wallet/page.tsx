@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { Package } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import WalletPanel from "./_components/WalletPanel";
+
+export const metadata: Metadata = { title: "Dompet - SewaKit" };
 
 export default function WalletPage() {
   return (

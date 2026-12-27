@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import AdminOnly from "../_components/AdminOnly";
 import CategoryManager from "./_components/CategoryManager";
+
+export const metadata: Metadata = { title: "Kategori Alat - SewaKit" };
 
 export default function AdminCategoriesPage() {
   return (
