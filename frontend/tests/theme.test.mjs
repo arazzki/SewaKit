@@ -31,7 +31,7 @@ function contrast(a, b) {
 test("skala teks", () => {
   assert.deepEqual(
     ["text-2xs", "text-xs", "text-sm", "text-base", "text-nav"].map(token),
-    ["0.8125rem", "0.9375rem", "1rem", "1.125rem", "0.9375rem"],
+    ["0.8125rem", "0.9375rem", "1rem", "1.125rem", "1.0625rem"],
   );
 });
 

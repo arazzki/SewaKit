@@ -9,10 +9,10 @@ function longerThan(path, pattern, max) {
   return texts.filter((text) => text.length > max);
 }
 
-test("footer hanya berisi info penting", () => {
+test("footer tidak memuat daftar titik COD", () => {
   const footer = read("components/Footer.tsx");
-  assert.doesNotMatch(footer, /COD:|rekening bersama/);
-  assert.equal(footer.match(/href="/g).length, 5);
+  assert.doesNotMatch(footer, /COD:|TULT|GKU/);
+  assert.match(footer, /href="\/catalog\?category=/);
 });
 
 test("jawaban bantuan dan langkah cara kerja singkat", () => {

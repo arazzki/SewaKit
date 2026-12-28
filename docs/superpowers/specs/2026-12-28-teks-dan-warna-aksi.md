@@ -19,7 +19,6 @@ Permintaan: teks dibesarkan sedikit, terutama navigasi; audit seluruh tampilan; 
 | W8 | "Konfirmasi Tolak" dan "Konfirmasi Pembatalan" memakai merah merek, sedangkan penolakan lain memakai merah bahaya | `owner/requests`, `CancelForm`, `NoShowForm` |
 | S1 | Label kecil di atas judul mengulang judulnya ("Notifikasi" di atas "Notifikasi Aktivitas & Pengingat Sewa") | semua `PageHeader` |
 | S2 | Judul dan isi menu terlalu panjang | tabel di bawah |
-| S3 | Footer berisi 16 tautan, sebagian besar sudah ada di navigasi | `Footer.tsx` |
 | S4 | Tulisan "deposit kembali 100%" tidak tepat, karena denda bisa memotongnya | `ItemCard`, `ItemBookingInteractive`, `bantuan` |
 | S5 | Contoh isi FAQ tidak pernah tampil | `SEWAKIT_ACCORDION_ITEMS` |
 
@@ -33,7 +32,7 @@ Permintaan: teks dibesarkan sedikit, terutama navigasi; audit seluruh tampilan; 
 | `text-xs` | 12px | 15px |
 | `text-sm` | 14px | 16px |
 | `text-base` | 16px | 18px |
-| `text-nav` (baru) | 12px | 15px di layar 1280px ke atas, 13px di 1024 sampai 1279px |
+| `text-nav` (baru) | 12px | 17px di layar 1440px ke atas, 15px di 1280 sampai 1439px, 13px di bawahnya |
 
 Navigasi tetap satu baris di 1024, 1280, dan 1440px untuk tamu, mahasiswa, dan moderator. Tidak ada halaman yang bisa digeser ke samping di 390px dan 1440px.
 
@@ -104,7 +103,7 @@ Bagian lain:
 | Bantuan | Tiga kartu ringkasan dan kartu "Butuh bantuan mediasi" dihapus. Setiap jawaban FAQ satu kalimat, maksimal 110 karakter. |
 | Cara Kerja | Setiap langkah maksimal 80 karakter |
 
-Footer: logo, satu kalimat "Sewa alat antar mahasiswa Telkom University.", dan lima tautan (Katalog, Cara Kerja, Sewakan Alat, Ulasan, Bantuan), lalu baris hak cipta "© 2026 SewaKit". Daftar titik COD dan "Transaksi dilindungi rekening bersama" dihapus. Dashboard moderator tetap bisa dibuka dari navigasi admin.
+Footer: hanya daftar titik COD yang dihapus. Kolom kategori, penyewa, dan pemilik tetap ada, dengan nama yang sama seperti di navigasi.
 
 ## Tidak termasuk
 
