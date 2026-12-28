@@ -1,0 +1,17 @@
+# Mode demo: kode disalin ke dalam image, bukan dibaca langsung dari folder laptop.
+# Dipakai kalau Docker Desktop di Windows sering kehilangan akses ke drive (I/O error).
+# Perubahan kode atau backend/.env baru terpakai setelah perintah ini dijalankan lagi:
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build backend scheduler
+services:
+  backend:
+    env_file: ./backend/.env
+    volumes: !override
+      - backend_uploads:/var/www/html/storage/app
+
+  scheduler:
+    env_file: ./backend/.env
+    volumes: !override
+      - backend_uploads:/var/www/html/storage/app
+
+volumes:
+  backend_uploads:
