@@ -2,9 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\HandoverStatus;
 use App\Models\Handover;
 use App\Models\HandoverChecklist;
 use App\Models\HandoverPhoto;
+use App\Services\HandoverService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -53,6 +55,13 @@ class HandoverResource extends JsonResource
             'resolutionNote' => $this->resolution_note,
             'pickedUpAt' => $this->picked_up_at?->toIso8601String(),
             'returnedAt' => $this->returned_at?->toIso8601String(),
+            'returnClaimedAt' => $this->return_claimed_at?->toIso8601String(),
+            'returnClaimDeniedAt' => $this->return_claim_denied_at?->toIso8601String(),
+            'hasActiveReturnClaim' => $this->hasActiveReturnClaim(),
+            // Data contoh HandoverSeeder tidak punya baris sewa dan tidak pernah selesai otomatis.
+            'confirmDeadlineAt' => $this->status === HandoverStatus::MenungguKonfirmasiPengembalian && $this->rental !== null
+                ? $this->returned_at?->addHours(HandoverService::CONFIRM_HOURS)->toIso8601String()
+                : null,
             'completedAt' => $this->completed_at?->toIso8601String(),
             'disputedAt' => $this->disputed_at?->toIso8601String(),
         ];

@@ -35,9 +35,24 @@ class SendRentalNotification
             RentalStatus::DIBATALKAN_MANUAL,
             RentalStatus::BATAL_OTOMATIS_SISTEM,
             RentalStatus::BATAL_NO_SHOW => $this->notifyCancelled($rental),
+            RentalStatus::LAPORAN_NO_SHOW => $this->notifyNoShow($rental),
             // Pelunasan diberitahukan fitur 9; status lain milik fitur 6 dan 10.
             default => null,
         };
+    }
+
+    private function notifyNoShow(Rental $rental): void
+    {
+        if ($rental->no_show_disputed_at === null) {
+            $accused = $rental->no_show_party === Rental::RENTER ? $rental->renter : $rental->owner;
+            $this->notifications->noShowReported($accused, $rental->item_name, $rental->id);
+
+            return;
+        }
+
+        foreach ([$rental->renter, $rental->owner] as $user) {
+            $this->notifications->noShowUnderReview($user, $rental->item_name, $rental->id);
+        }
     }
 
     private function notifyCancelled(Rental $rental): void
@@ -46,7 +61,9 @@ class SendRentalNotification
 
         if ($rental->status === RentalStatus::BATAL_NO_SHOW) {
             $absent = $rental->no_show_party === Rental::RENTER ? 'Penyewa' : 'Pemilik';
-            $reason = trim("{$absent} dilaporkan tidak datang saat COD. {$reason}");
+            $reason = $rental->no_show_resolution_note !== null
+                ? "Admin memutuskan {$absent} tidak hadir saat COD. {$rental->no_show_resolution_note}"
+                : trim("{$absent} dilaporkan tidak datang saat COD. {$reason}");
         }
 
         foreach ([$rental->renter, $rental->owner] as $user) {

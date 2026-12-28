@@ -47,7 +47,7 @@ class HandoverController extends Controller
                 $role === Handover::ROLE_RENTER ? 'renter_id' : 'owner_id',
                 $user->id,
             ))
-            ->with(['owner', 'renter', 'item', 'pickupChecklist.photos', 'returnChecklist.photos'])
+            ->with(['owner', 'renter', 'item', 'rental', 'pickupChecklist.photos', 'returnChecklist.photos'])
             ->orderByRaw("CASE WHEN status IN ('SELESAI', 'SENGKETA') THEN 1 ELSE 0 END")
             ->orderBy('start_date')
             ->get();
@@ -60,7 +60,7 @@ class HandoverController extends Controller
     {
         $this->ensureParty($request, $handover);
 
-        return new HandoverResource($handover->load(['owner', 'renter', 'item', 'pickupChecklist.photos', 'returnChecklist.photos']));
+        return new HandoverResource($handover->load(['owner', 'renter', 'item', 'rental', 'pickupChecklist.photos', 'returnChecklist.photos']));
     }
 
     /** POST /api/handovers/{handover}/pickup/checklist (penyewa) */
@@ -101,6 +101,22 @@ class HandoverController extends Controller
         RateLimiter::clear($key);
 
         return new HandoverResource($result);
+    }
+
+    /** POST /api/handovers/{handover}/return/claim (penyewa) */
+    public function claimReturn(Request $request, Handover $handover): HandoverResource
+    {
+        $this->ensureParty($request, $handover);
+
+        return new HandoverResource($this->handovers->claimReturn($handover, $request->user()));
+    }
+
+    /** POST /api/handovers/{handover}/return/deny (pemilik) */
+    public function denyReturn(Request $request, Handover $handover): HandoverResource
+    {
+        $this->ensureParty($request, $handover);
+
+        return new HandoverResource($this->handovers->denyReturn($handover, $request->user()));
     }
 
     /** POST /api/handovers/{handover}/return/checklist (pemilik) */

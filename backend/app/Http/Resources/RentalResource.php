@@ -14,6 +14,7 @@ class RentalResource extends JsonResource
     /** Kontak kedua pihak baru dibuka setelah pesanan lunas. */
     private const CONTACT_STATUSES = [
         RentalStatus::SIAP_COD,
+        RentalStatus::LAPORAN_NO_SHOW,
         RentalStatus::DISEWA,
         RentalStatus::MENUNGGU_KONFIRMASI_PENGEMBALIAN,
         RentalStatus::SENGKETA,
@@ -48,6 +49,11 @@ class RentalResource extends JsonResource
             'cancelReason' => $this->cancel_reason,
             'cancelledAt' => $this->cancelled_at?->toIso8601String(),
             'noShowParty' => $this->no_show_party,
+            'noShowDeadlineAt' => $this->no_show_deadline_at?->toIso8601String(),
+            'noShowDisputedAt' => $this->no_show_disputed_at?->toIso8601String(),
+            'noShowObjection' => $this->no_show_objection,
+            'noShowResolutionNote' => $this->no_show_resolution_note,
+            'hasNoShowPhoto' => $this->no_show_photo_path !== null,
             'refundAmount' => $this->refund_amount,
             'ownerCompensation' => $this->owner_compensation,
             'createdAt' => $this->created_at->toIso8601String(),

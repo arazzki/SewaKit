@@ -19,7 +19,7 @@ class DisputeController extends Controller
     {
         return HandoverResource::collection(Handover::query()
             ->whereNotNull('disputed_at')
-            ->with(['owner', 'renter', 'item', 'pickupChecklist.photos', 'returnChecklist.photos'])
+            ->with(['owner', 'renter', 'item', 'rental', 'pickupChecklist.photos', 'returnChecklist.photos'])
             ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [HandoverStatus::Sengketa->value])
             ->orderBy('disputed_at')
             ->orderBy('id')

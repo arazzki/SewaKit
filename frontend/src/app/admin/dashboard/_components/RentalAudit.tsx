@@ -17,7 +17,7 @@ const FILTERS: { label: string; statuses: readonly RentalStatus[] }[] = [
   { label: "Menunggu", statuses: ["MENUNGGU_PERSETUJUAN", "DISETUJUI_MENUNGGU_BAYAR"] },
   { label: "Siap COD", statuses: ["SIAP_COD"] },
   { label: "Disewa", statuses: ["DISEWA", "MENUNGGU_KONFIRMASI_PENGEMBALIAN"] },
-  { label: "Sengketa", statuses: ["SENGKETA"] },
+  { label: "Sengketa", statuses: ["SENGKETA", "LAPORAN_NO_SHOW"] },
   { label: "Selesai", statuses: ["SELESAI"] },
   {
     label: "Batal",

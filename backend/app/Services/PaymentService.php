@@ -7,6 +7,7 @@ use App\Exceptions\PaymentGatewayException;
 use App\Exceptions\RentalConflictException;
 use App\Models\Payment;
 use App\Models\Rental;
+use App\Models\User;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
@@ -153,14 +154,76 @@ class PaymentService
     }
 
     /** Xendit mengabari bahwa pengembalian dana yang tadinya diterima ternyata gagal. */
-    public function refundFailed(Payment $payment, string $reason): void
+    public function refundFailed(Payment $payment, string $reason, ?string $refundId = null): void
     {
+        // Kabar lama yang dikirim ulang tidak boleh membatalkan refund yang lebih baru atau yang manual.
+        $isStale = $refundId !== null && $payment->xendit_refund_id !== null && $refundId !== $payment->xendit_refund_id;
+        if ($isStale || $payment->refund_note !== null) {
+            return;
+        }
+
         $payment->update([
             'status' => Payment::STATUS_PAID,
             'refunded_amount' => 0,
             'refund_error' => $reason,
         ]);
         Log::error('Pengembalian dana gagal di Xendit.', ['payment_id' => $payment->id, 'reason' => $reason]);
+    }
+
+    /** Kirim ulang refund yang gagal sebagai permintaan baru. */
+    public function retryRefund(Payment $payment, User $admin): Payment
+    {
+        $payment = $this->takeFailedRefund($payment, $admin, fn (Payment $fresh): array => [
+            'refund_error' => null,
+            'refund_retries' => $fresh->refund_retries + 1,
+        ]);
+        // Kalau Xendit tidak bisa dihubungi, scheduler melanjutkan dengan kunci yang sama.
+        $this->refund($payment);
+
+        if ($payment->refund_error !== null) {
+            throw new RentalConflictException('Xendit masih menolak pengembalian ini. Kirim uangnya secara manual.');
+        }
+
+        return $payment;
+    }
+
+    /** Admin sudah mengirim uangnya sendiri di luar Xendit. */
+    public function refundManually(Payment $payment, User $admin, string $note): Payment
+    {
+        $payment = $this->takeFailedRefund($payment, $admin, fn (Payment $fresh): array => [
+            'refund_error' => null,
+            'refund_note' => $note,
+            'refund_handled_by_id' => $admin->id,
+            ...$this->refunded($fresh, $fresh->refundDue()),
+        ]);
+        $this->notifications->refundedManually($payment->rental->renter, $payment->refunded_amount, $payment->rental->item_name, $payment->rental_id, $note);
+
+        return $payment;
+    }
+
+    /** @param  callable(Payment): array<string, mixed>  $changes  menerima baris yang sudah terkunci */
+    private function takeFailedRefund(Payment $payment, User $admin, callable $changes): Payment
+    {
+        abort_if($payment->rental->renter_id === $admin->id, 403, 'Pengembalian dana milik sendiri harus diproses Admin lain.');
+
+        return DB::transaction(function () use ($payment, $changes): Payment {
+            $fresh = Payment::lockForUpdate()->findOrFail($payment->id);
+            if ($fresh->refund_error === null) {
+                throw new RentalConflictException('Pengembalian dana ini sudah diproses. Muat ulang halaman.');
+            }
+            $fresh->update($changes($fresh));
+
+            return $fresh;
+        });
+    }
+
+    /** @return array<string, mixed> */
+    private function refunded(Payment $payment, int $amount): array
+    {
+        return [
+            'refunded_amount' => $amount,
+            'status' => $amount >= $payment->total_amount ? Payment::STATUS_REFUNDED : Payment::STATUS_PAID,
+        ];
     }
 
     /** Dipanggil scheduler tiap menit. Satu pembayaran bermasalah tidak menahan yang lain. */
@@ -217,10 +280,7 @@ class PaymentService
             return;
         }
 
-        $payment->update([
-            'refunded_amount' => $amount,
-            'status' => $amount >= $payment->total_amount ? Payment::STATUS_REFUNDED : Payment::STATUS_PAID,
-        ]);
+        $payment->update([...$this->refunded($payment, $amount), 'xendit_refund_id' => $refund['id'] ?? null]);
     }
 
     /**

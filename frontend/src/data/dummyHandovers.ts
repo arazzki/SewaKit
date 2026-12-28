@@ -67,6 +67,12 @@ export type HandoverRental = {
   /** Denda yang dipotong dari deposit (fitur 10). Kosong untuk data contoh. */
   fineAmount?: number | null;
   disputeReason?: string | null;
+  /** Penyewa sudah mencatat pengembalian dan pemilik belum menyangkalnya. */
+  hasActiveReturnClaim?: boolean;
+  returnClaimedAt?: string | null;
+  returnClaimDeniedAt?: string | null;
+  /** Batas penyewa menanggapi hasil pengecekan. */
+  confirmDeadlineAt?: string | null;
 };
 
 /**

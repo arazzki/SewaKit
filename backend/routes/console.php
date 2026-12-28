@@ -14,6 +14,11 @@ Schedule::command('rentals:cancel-expired')
     ->everyMinute()
     ->withoutOverlapping(5);
 
+// Fitur 6 & 8: selesaikan sewa lunas yang tidak ditanggapi, supaya uangnya tidak tertahan terus.
+Schedule::command('rentals:settle-overdue')
+    ->everyMinute()
+    ->withoutOverlapping(5);
+
 // Fitur 9: susulkan pembayaran yang webhook-nya tidak sampai dan kirim pengembalian dana.
 Schedule::command('payments:reconcile')
     ->everyMinute()

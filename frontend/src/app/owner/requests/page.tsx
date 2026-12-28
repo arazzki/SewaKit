@@ -24,7 +24,7 @@ const FILTERS: { label: string; statuses: readonly RentalStatus[] }[] = [
   { label: "Semua Permohonan", statuses: [] },
   { label: "Perlu Persetujuan", statuses: ["MENUNGGU_PERSETUJUAN"] },
   { label: "Menunggu Bayar Penyewa", statuses: ["DISETUJUI_MENUNGGU_BAYAR"] },
-  { label: "Siap COD", statuses: ["SIAP_COD"] },
+  { label: "Siap COD", statuses: ["SIAP_COD", "LAPORAN_NO_SHOW"] },
   {
     label: "Ditolak & Batal",
     statuses: ["DITOLAK", "DIBATALKAN_MANUAL", "BATAL_OTOMATIS_SISTEM", "BATAL_NO_SHOW"],

@@ -30,6 +30,7 @@ class AdminDashboardController extends Controller
     /** Sudah dibayar penyewa, tapi uangnya belum dibagi ke siapa pun. */
     private const FUNDS_HELD = [
         RentalStatus::SIAP_COD,
+        RentalStatus::LAPORAN_NO_SHOW,
         RentalStatus::SENGKETA,
         ...self::ACTIVE,
     ];

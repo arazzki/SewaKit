@@ -21,6 +21,7 @@ import {
 } from "@/data/dummyHandovers";
 import { formatRupiah } from "@/lib/format";
 import { toApiError } from "@/lib/api";
+import { formatDateTime } from "@/lib/rentals";
 import type { ChecklistSubmission } from "@/lib/handover";
 import ChecklistComparison, { countWorsened } from "./ChecklistComparison";
 import ChecklistForm from "./ChecklistForm";
@@ -38,6 +39,8 @@ export type HandoverActions = {
   submitPickupChecklist: (submission: ChecklistSubmission) => Promise<void>;
   confirmPickup: (code: string) => Promise<void>;
   submitReturnChecklist: (submission: ChecklistSubmission) => Promise<void>;
+  claimReturn: () => Promise<void>;
+  denyReturn: () => Promise<void>;
   confirmReturn: () => Promise<void>;
   dispute: (reason: string) => Promise<void>;
 };
@@ -279,6 +282,100 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
 
 /* ---------- Tahap 2: masa sewa dan pengembalian (status DISEWA) ---------- */
 
+/** Tombol satu langkah yang menampilkan galat di bawahnya. */
+function StepButton({
+  action,
+  variant,
+  children,
+}: {
+  action: () => Promise<void>;
+  variant: "forest" | "danger";
+  children: ReactNode;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function run() {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (e) {
+      setError(toApiError(e).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <Button
+        variant={variant}
+        onClick={() => void run()}
+        disabled={busy}
+        className="h-auto min-h-11 whitespace-normal font-semibold"
+      >
+        {busy && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
+        {children}
+      </Button>
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-semibold text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Catatan pengembalian dari penyewa, yang menghentikan hitungan denda telat. */
+function ReturnClaim({ rental, role, actions }: Omit<PanelProps, "today">) {
+  if (rental.hasActiveReturnClaim) {
+    const claimedAt = rental.returnClaimedAt ? formatDateTime(rental.returnClaimedAt) : "";
+    return (
+      <div className="space-y-3">
+        <InfoBox tone="amber" icon={<Clock className="size-4" />}>
+          {role === "PEMILIK" ? (
+            <>
+              <strong>{rental.renterName}</strong> mencatat barang sudah kembali {claimedAt}. Isi hasil
+              pengecekan dalam 72 jam, atau sewa selesai tanpa denda kerusakan.
+            </>
+          ) : (
+            <>
+              Anda mencatat barang sudah kembali {claimedAt}. Kalau pemilik diam selama 72 jam, sewa
+              selesai otomatis.
+            </>
+          )}
+        </InfoBox>
+        {role === "PEMILIK" && (
+          <StepButton variant="danger" action={actions.denyReturn}>
+            <X className="size-3.5 shrink-0" />
+            Barang Belum Saya Terima
+          </StepButton>
+        )}
+      </div>
+    );
+  }
+
+  if (role === "PEMILIK") return null;
+  return (
+    <div className="space-y-3">
+      {rental.returnClaimDeniedAt && (
+        <InfoBox tone="rose" icon={<AlertTriangle className="size-4 text-danger" />}>
+          Pemilik menyatakan barang belum diterima ({formatDateTime(rental.returnClaimDeniedAt)}).
+        </InfoBox>
+      )}
+      <InfoBox icon={<Clock className="size-4 text-ink-muted" />}>
+        Kembalikan unit ke <strong>{rental.ownerName}</strong> di <strong>{rental.codLocation}</strong>,
+        lalu catat di sini supaya denda telat berhenti dihitung.
+      </InfoBox>
+      <StepButton variant="forest" action={actions.claimReturn}>
+        <Check className="size-3.5 shrink-0" />
+        Barang Sudah Saya Kembalikan
+      </StepButton>
+    </div>
+  );
+}
+
 export function ActiveRentalPanel({
   rental,
   role,
@@ -289,7 +386,7 @@ export function ActiveRentalPanel({
 
   return (
     <div className="space-y-6">
-      {lateDays > 0 ? (
+      {rental.hasActiveReturnClaim ? null : lateDays > 0 ? (
         <InfoBox
           tone="rose"
           icon={<AlertTriangle className="size-4 text-danger" />}
@@ -307,7 +404,9 @@ export function ActiveRentalPanel({
         </InfoBox>
       )}
 
-      {role === "PEMILIK" ? (
+      <ReturnClaim rental={rental} role={role} actions={actions} />
+
+      {role === "PEMILIK" && (
         <Section title="Cek barang yang kembali">
           <ChecklistForm
             components={rental.components}
@@ -316,11 +415,6 @@ export function ActiveRentalPanel({
             onSubmit={actions.submitReturnChecklist}
           />
         </Section>
-      ) : (
-        <InfoBox icon={<Clock className="size-4 text-ink-muted" />}>
-          Kembalikan unit ke <strong>{rental.ownerName}</strong> di{" "}
-          <strong>{rental.codLocation}</strong>.
-        </InfoBox>
       )}
 
       <Section title="Kondisi saat diambil">
@@ -418,6 +512,12 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
   return (
     <div className="space-y-6">
       <ReturnSummary rental={rental} />
+      {rental.confirmDeadlineAt && (
+        <InfoBox tone="amber" icon={<Clock className="size-4" />}>
+          Batas tanggapan penyewa: <strong>{formatDateTime(rental.confirmDeadlineAt)}</strong>. Lewat dari
+          itu, hasil ini dianggap disetujui.
+        </InfoBox>
+      )}
 
       <Section title="Perbandingan kondisi">
         <ChecklistComparison

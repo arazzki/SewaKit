@@ -13,6 +13,7 @@ export const RENTAL_STATUS: Record<RentalStatus, { label: string; variant: Badge
   SENGKETA: { label: "Dalam Sengketa", variant: "danger" },
   DIBATALKAN_MANUAL: { label: "Dibatalkan", variant: "rented" },
   BATAL_OTOMATIS_SISTEM: { label: "Batal Otomatis", variant: "rented" },
+  LAPORAN_NO_SHOW: { label: "Dilaporkan Tidak Hadir", variant: "danger" },
   BATAL_NO_SHOW: { label: "Batal - Tidak Hadir COD", variant: "danger" },
 };
 

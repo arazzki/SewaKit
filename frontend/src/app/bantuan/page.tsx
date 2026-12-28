@@ -54,7 +54,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Kapan uang deposit saya dikembalikan?",
     icon: <ShieldCheck className="size-4 text-forest" strokeWidth={1.75} />,
     content:
-      "Setelah barang dicek pemilik dan Anda menyetujui hasilnya, dikurangi denda kalau ada.",
+      "Setelah Anda menyetujui hasil cek pemilik, atau otomatis 48 jam kemudian, dikurangi denda kalau ada.",
     links: [{ label: "Deposit & Klaim", href: "/disputes" }],
   },
   {
@@ -70,7 +70,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Bagaimana kalau pemilik tidak datang saat COD?",
     icon: <UserX className="size-4 text-ink" strokeWidth={1.75} />,
     content:
-      "Tunggu 30 menit dari jam COD, lalu kirim laporan dengan foto supaya sewa dan deposit kembali penuh.",
+      "Tunggu 30 menit, lalu lapor dengan foto. Uang kembali penuh kalau tidak dibantah dalam 24 jam.",
     links: [{ label: "Lapor Tidak Hadir", href: "/rentals/cancellation" }],
   },
 ];

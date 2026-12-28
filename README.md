@@ -51,13 +51,24 @@ flowchart TB
     G -->|keputusan admin| F
     A -.->|pemilik menolak| X([Ditolak])
     B -.->|lewat batas bayar| Y([Batal])
-    C -.->|dibatalkan atau tidak datang| Y
+    C -.->|dibatalkan| Y
+    C -.->|dilaporkan tidak datang| L[Laporan]
+    L -.->|24 jam tanpa bantahan, atau diputuskan admin| Y
 
     classDef selesai fill:#1b4332,stroke:#1b4332,color:#ffffff
     classDef batal fill:#c83e2b,stroke:#c83e2b,color:#ffffff
     class F selesai
     class X,Y batal
 ```
+
+Supaya uang tidak tertahan, tahap yang tidak ditanggapi selesai otomatis:
+
+| Keadaan | Batas | Hasil |
+| :--- | :--- | :--- |
+| Laporan tidak hadir tidak dibantah | 24 jam | Laporan dianggap benar |
+| Sudah bayar, tetapi tidak ada COD | 24 jam sejak waktu COD | Uang kembali penuh ke penyewa; ke admin kalau penyewa sudah mengecek barang |
+| Penyewa mencatat barang kembali, pemilik diam | 72 jam | Selesai tanpa denda kerusakan |
+| Penyewa tidak menanggapi hasil pengecekan | 48 jam | Hasil pengecekan dianggap disetujui |
 
 Kode serah terima hanya muncul di layar penyewa. Pemilik harus memintanya langsung saat bertemu, jadi kode itu menjadi bukti barang sudah diterima.
 
