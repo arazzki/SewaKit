@@ -16,6 +16,12 @@ class XenditPaymentService
     /** Jawaban yang tidak akan berubah kalau permintaan yang sama dikirim ulang. */
     private const REFUSED = [400, 404, 422];
 
+    /**
+     * Hanya metode yang bisa refund penuh dan sebagian, karena deposit selalu dikembalikan.
+     * QRIS, transfer bank, dan gerai ritel sengaja tidak ada: refund-nya bisa ditolak Xendit.
+     */
+    private const REFUNDABLE_METHODS = ['CREDIT_CARD', 'DANA', 'SHOPEEPAY', 'GOPAY'];
+
     public function isValidWebhookToken(?string $token): bool
     {
         $expected = (string) config('services.xendit.webhook_token');
@@ -34,6 +40,7 @@ class XenditPaymentService
             'invoice_duration' => max(1, (int) now()->diffInSeconds($payment->expired_at)),
             'success_redirect_url' => $returnUrl,
             'failure_redirect_url' => $returnUrl,
+            'payment_methods' => self::REFUNDABLE_METHODS,
         ]));
     }
 

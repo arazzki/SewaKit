@@ -129,6 +129,14 @@ class PaymentTest extends TestCase
             && $r['success_redirect_url'] === "http://localhost:3000/payments?rental={$this->rental->id}");
     }
 
+    public function test_invoice_only_offers_methods_that_can_be_refunded(): void
+    {
+        $this->invoice()->assertCreated();
+
+        Http::assertSent(fn (Request $r) => $r->url() === 'https://xendit.test/v2/invoices'
+            && $r['payment_methods'] === ['CREDIT_CARD', 'DANA', 'SHOPEEPAY', 'GOPAY']);
+    }
+
     public function test_only_the_renter_can_pay(): void
     {
         $this->postJson("/api/payments/rentals/{$this->rental->id}/invoice")->assertUnauthorized();
