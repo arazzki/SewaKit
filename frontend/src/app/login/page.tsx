@@ -10,6 +10,7 @@ import {
   ArrowRight,
   Lock,
   AlertCircle,
+  MailCheck,
 } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import Button from '@/components/ui/button';
@@ -34,20 +35,43 @@ function LoginFormContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
-  const [adminOtp, setAdminOtp] = useState('');
+  const [otp, setOtp] = useState('');
+  /** Kata sandinya benar dan kode sudah dikirim ke email admin. */
+  const [isOtpStep, setIsOtpStep] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const studentDestination = sanitizeRedirect(redirectParam, '/catalog');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const switchTab = (tab: 'mahasiswa' | 'admin') => {
+    setRoleTab(tab);
     setError(null);
+    leaveOtpStep();
+  };
+
+  const leaveOtpStep = () => {
+    setIsOtpStep(false);
+    setOtp('');
+    setNotice(null);
+  };
+
+  /** Tanpa kode, server mengirim kode baru ke email admin. */
+  const logIn = async (code?: string) => {
+    setError(null);
+    setNotice(null);
     setLoading(true);
 
     try {
       const identifier = (roleTab === 'mahasiswa' ? email : adminEmail).trim();
-      const user = await loginWithApi(identifier, password);
+      const user = await loginWithApi(identifier, password, code);
+
+      if (!user) {
+        setIsOtpStep(true);
+        setOtp('');
+        setNotice('Kode 6 angka sudah dikirim ke email Anda. Berlaku 10 menit.');
+        return;
+      }
 
       if (roleTab === 'admin') {
         if (user.role !== 'moderator') {
@@ -59,7 +83,7 @@ function LoginFormContent() {
         return;
       }
 
-      router.push(studentDestination);
+      router.push(user.role === 'moderator' ? '/admin/dashboard' : studentDestination);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Email/NIM atau kata sandi salah.',
@@ -69,10 +93,15 @@ function LoginFormContent() {
     }
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void logIn(isOtpStep ? otp : undefined);
+  };
+
   return (
     <Card variant="elevated" className="w-full max-w-md p-7 sm:p-8">
       <div className="mb-6 flex items-center justify-between border-b border-surface-muted pb-5">
-        <BrandLogo size="lg" theme="light" showTagline />
+        <BrandLogo size="lg" theme="light" showTagline className="shrink" taglineClassName="whitespace-normal leading-snug" />
       </div>
 
       <div className="mb-5">
@@ -84,10 +113,7 @@ function LoginFormContent() {
       <div className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-hairline bg-canvas p-1 text-xs font-medium">
         <button
           type="button"
-          onClick={() => {
-            setRoleTab('mahasiswa');
-            setError(null);
-          }}
+          onClick={() => switchTab('mahasiswa')}
           className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition ${
             roleTab === 'mahasiswa'
               ? 'bg-ink text-canvas font-semibold'
@@ -99,10 +125,7 @@ function LoginFormContent() {
         </button>
         <button
           type="button"
-          onClick={() => {
-            setRoleTab('admin');
-            setError(null);
-          }}
+          onClick={() => switchTab('admin')}
           className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2 transition ${
             roleTab === 'admin'
               ? 'bg-ink text-canvas font-semibold'
@@ -121,8 +144,15 @@ function LoginFormContent() {
         </div>
       )}
 
+      {notice && (
+        <div role="status" className="mb-4 flex items-start gap-2 rounded-xl border border-forest/25 bg-forest-subtle p-3 text-xs font-medium text-forest">
+          <MailCheck className="mt-0.5 size-4 shrink-0" />
+          <span>{notice}</span>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
-        {roleTab === 'mahasiswa' ? (
+        {isOtpStep ? null : roleTab === 'mahasiswa' ? (
           <div>
             <label htmlFor="login" className="mb-1.5 block text-xs font-medium text-ink">
               Email atau NIM
@@ -156,10 +186,15 @@ function LoginFormContent() {
           </div>
         )}
 
-        <div>
-          <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-ink">
-            Kata Sandi
-          </label>
+        <div className={isOtpStep ? 'hidden' : undefined}>
+          <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
+            <label htmlFor="password" className="font-medium text-ink">
+              Kata Sandi
+            </label>
+            <Link href="/forgot-password" className="font-semibold text-accent-ink hover:underline">
+              Lupa kata sandi?
+            </Link>
+          </div>
           <Input
             id="password"
             autoComplete="current-password"
@@ -173,19 +208,24 @@ function LoginFormContent() {
           />
         </div>
 
-        {roleTab === 'admin' && (
+        {isOtpStep && (
           <div>
             <label htmlFor="admin-otp" className="mb-1.5 block text-xs font-medium text-ink">
-              Kode OTP (Opsional sementara)
+              Kode dari email
             </label>
             <Input
               id="admin-otp"
               autoComplete="one-time-code"
               type="text"
+              inputMode="numeric"
+              autoFocus
+              required
               maxLength={6}
-              placeholder="849201"
-              value={adminOtp}
-              onChange={(e) => setAdminOtp(e.target.value)}
+              pattern="[0-9]{6}"
+              title="6 angka"
+              placeholder="000000"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
               leftIcon={<KeyRound className="size-4 text-accent" />}
               className="bg-surface-subtle font-mono font-bold tracking-[0.25em] focus:bg-surface"
             />
@@ -201,12 +241,28 @@ function LoginFormContent() {
           <span>
             {loading
               ? 'Memproses...'
-              : roleTab === 'mahasiswa'
-                ? 'Masuk'
-                : 'Verifikasi & Masuk'}
+              : isOtpStep
+                ? 'Verifikasi & Masuk'
+                : 'Masuk'}
           </span>
           <ArrowRight className="size-3.5" />
         </Button>
+
+        {isOtpStep && (
+          <div className="flex items-center justify-between gap-3 text-xs font-semibold text-accent-ink">
+            <button type="button" onClick={leaveOtpStep} className="cursor-pointer hover:underline">
+              ← Ganti akun
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void logIn()}
+              className="cursor-pointer hover:underline disabled:opacity-60"
+            >
+              Kirim ulang kode
+            </button>
+          </div>
+        )}
       </form>
 
       <div className="mt-5 flex items-center justify-between border-t border-surface-muted pt-4 text-xs text-ink-muted">

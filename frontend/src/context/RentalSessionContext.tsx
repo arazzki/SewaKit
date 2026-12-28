@@ -86,7 +86,8 @@ function mapBackendUser(user: BackendUser): SessionUser {
 interface RentalSessionContextValue {
   session: SessionUser;
   isHydrating: boolean;
-  loginWithApi: (login: string, password: string) => Promise<SessionUser>;
+  /** Null: kata sandinya benar, tetapi akun admin masih butuh kode dari email. */
+  loginWithApi: (login: string, password: string, otp?: string) => Promise<SessionUser | null>;
   registerWithApi: (payload: RegisterPayload) => Promise<SessionUser>;
   loginAsStudent: (identifier?: string) => void;
   loginAsModerator: (username?: string) => void;
@@ -146,11 +147,13 @@ export function RentalSessionProvider({
   const loginWithApi = async (
     login: string,
     password: string,
-  ): Promise<SessionUser> => {
-    const res = await api<AuthResponse>("/auth/login", {
+    otp?: string,
+  ): Promise<SessionUser | null> => {
+    const res = await api<AuthResponse | { otpRequired: true }>("/auth/login", {
       method: "POST",
-      body: { login, password },
+      body: { login, password, otp },
     });
+    if ("otpRequired" in res) return null;
     setToken(res.token);
     const mapped = mapBackendUser(res.user);
     setIsHydrating(false);

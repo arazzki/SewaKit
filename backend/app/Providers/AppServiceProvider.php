@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
                 ->response($this->tooManyAttempts());
         });
 
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)
+            ->by($request->ip())
+            ->response($this->tooManyAttempts()));
+
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)
             ->by($request->ip())
             ->response($this->tooManyAttempts()));

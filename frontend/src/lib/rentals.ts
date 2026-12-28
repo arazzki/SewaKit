@@ -98,6 +98,9 @@ export interface NewRental {
   purpose_note: string;
 }
 
+/** Batas lama sewa. Batas sebenarnya dicek server. */
+export const MAX_RENTAL_DAYS = 14;
+
 /** Lama menunggu di titik COD sebelum boleh melapor. Batas sebenarnya dicek server. */
 export const NO_SHOW_WAIT_MINUTES = 30;
 

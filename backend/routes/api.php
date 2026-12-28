@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HandoverController;
@@ -37,6 +38,10 @@ Route::get('/health', function () {
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::middleware('throttle:password-reset')->group(function () {
+        Route::post('/forgot-password', [PasswordResetController::class, 'sendLink']);
+        Route::post('/reset-password', [PasswordResetController::class, 'reset']);
+    });
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);

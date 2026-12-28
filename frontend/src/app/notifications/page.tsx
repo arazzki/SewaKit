@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Bell, CheckCheck, Loader2, Trash2, Package, ShieldAlert, Monitor } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
@@ -18,6 +19,8 @@ interface Notification {
   message: string;
   time: string;
   isRead: boolean;
+  /** Null untuk kabar yang bukan tentang satu pesanan, misalnya penarikan dana. */
+  rentalId: number | null;
 }
 
 interface NotificationPage {
@@ -212,7 +215,7 @@ export default function NotificationsPage() {
                 </div>
 
                 <div className="flex-1 pr-10">
-                  <div className="flex items-center justify-between gap-2 mb-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1">
                     <h4
                       className={`text-sm ${
                         notif.isRead
@@ -220,7 +223,17 @@ export default function NotificationsPage() {
                           : 'font-bold text-ink'
                       }`}
                     >
-                      {notif.title}
+                      {notif.rentalId ? (
+                        // Tautannya melebar ke seluruh kartu.
+                        <Link
+                          href={`/rentals/${notif.rentalId}`}
+                          className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ink"
+                        >
+                          {notif.title}
+                        </Link>
+                      ) : (
+                        notif.title
+                      )}
                     </h4>
                     <span className="font-mono text-xs text-ink-subtle whitespace-nowrap">
                       {notif.time}
@@ -229,11 +242,14 @@ export default function NotificationsPage() {
                   <p className="text-xs leading-relaxed text-ink-muted">
                     {notif.message}
                   </p>
+                  {notif.rentalId && (
+                    <span className="mt-1.5 block text-xs font-semibold text-accent-ink">Lihat pesanan →</span>
+                  )}
                 </div>
 
                 <button
                   onClick={(e) => deleteNotification(e, notif)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-2 text-ink-subtle hover:text-accent hover:bg-surface-muted rounded-xl transition-all"
+                  className="absolute right-4 top-1/2 z-10 -translate-y-1/2 sm:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-2 text-ink-subtle hover:text-accent hover:bg-surface-muted rounded-xl transition-all"
                   aria-label="Hapus notifikasi"
                 >
                   <Trash2 className="h-4 w-4" />
