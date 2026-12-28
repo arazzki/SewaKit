@@ -38,7 +38,6 @@ import { useCatalogOverview } from "@/components/catalog/useCatalogOverview";
 interface NavMenuItem {
   href: string;
   label: string;
-  desc: string;
   icon: LucideIcon;
   badgeCount?: number;
 }
@@ -47,31 +46,26 @@ const TRANSACTION_MENU_ITEMS: NavMenuItem[] = [
   {
     href: "/rentals/request",
     label: "Ajukan Sewa",
-    desc: "Pilih tanggal dan lihat status",
     icon: Clock,
   },
   {
     href: "/payments",
     label: "Pembayaran",
-    desc: "Bayar sewa dan deposit",
     icon: CreditCard,
   },
   {
     href: "/handover",
     label: "Serah Terima",
-    desc: "Cek barang saat COD",
     icon: ShieldCheck,
   },
   {
     href: "/disputes",
     label: "Deposit & Klaim",
-    desc: "Pengembalian dan keberatan",
     icon: Scale,
   },
   {
     href: "/rentals/cancellation",
     label: "Pembatalan",
-    desc: "Batal atau lapor tidak hadir",
     icon: RotateCcw,
   },
 ];
@@ -316,9 +310,6 @@ function NavDropdown({
                             </span>
                           )}
                       </div>
-                      <p className="mt-0.5 text-xs leading-snug text-ink-subtle">
-                        {item.desc}
-                      </p>
                     </div>
                   </Link>
                 );
@@ -392,20 +383,17 @@ export default function Navbar() {
     {
       href: "/owner/requests",
       label: "Permohonan Masuk",
-      desc: "Setujui atau tolak",
       icon: Inbox,
       badgeCount: pendingOwnerCount,
     },
     {
       href: "/owner/items",
       label: "Barang Saya",
-      desc: "Atur stok dan harga",
       icon: Package,
     },
     {
       href: "/owner/wallet",
       label: "Dompet",
-      desc: "Pendapatan dan penarikan",
       icon: Wallet,
     },
   ];

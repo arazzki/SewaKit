@@ -227,9 +227,8 @@ export function AvailabilityCalendar({ itemId }: { itemId: string }) {
 
 export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
   const [days, setDays] = useState<number>(2);
-  const serviceFee = 2500;
   const rentalSubtotal = item.pricePerDay * days;
-  const grandTotal = rentalSubtotal + item.deposit + serviceFee;
+  const grandTotal = rentalSubtotal + item.deposit;
 
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-5">
@@ -297,17 +296,11 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
             {formatRupiah(item.deposit)}
           </dd>
         </div>
-        <div className="flex justify-between">
-          <dt className="text-ink-muted">Biaya Gateway Xendit</dt>
-          <dd className="font-mono font-semibold text-ink">
-            {formatRupiah(serviceFee)}
-          </dd>
-        </div>
       </dl>
 
       <div className="mt-3.5 flex items-center justify-between">
         <span className="text-xs font-bold text-ink">
-          Estimasi Total Escrow
+          Estimasi total
         </span>
         <span className="font-mono text-lg font-bold text-accent-ink">
           {formatRupiah(grandTotal)}
