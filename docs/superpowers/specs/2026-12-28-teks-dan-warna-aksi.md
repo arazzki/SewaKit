@@ -75,18 +75,18 @@ Judul halaman (label kecil di atasnya dihapus semua):
 | Kelola Kategori Alat | Kategori Alat |
 | Penarikan Dana Pemilik | Penarikan Dana |
 
-Menu navigasi, keterangan di bawah nama:
+Nama menu navigasi (keterangan di bawah nama tidak ditampilkan):
 
-| Menu | Baru |
+| Sekarang | Baru |
 |---|---|
-| Ajukan Sewa | Pilih tanggal dan lihat status |
-| Pembayaran | Bayar sewa dan deposit |
-| Serah Terima | Cek barang saat COD |
-| Deposit & Klaim | Pengembalian dan keberatan |
-| Pembatalan | Batal atau lapor tidak hadir |
-| Permohonan Masuk | Setujui atau tolak |
-| Barang Saya | Atur stok dan harga |
-| Dompet | Pendapatan dan penarikan |
+| Pembayaran Rekber | Pembayaran |
+| Serah Terima COD | Serah Terima |
+| Pembatalan Sewa | Pembatalan |
+| Permohonan Sewa Masuk | Permohonan Masuk |
+| Barang Sewaan Saya | Barang Saya |
+| Dompet & Penarikan | Dompet |
+
+Perkiraan harga di detail barang: baris "Biaya Gateway Xendit" Rp2.500 dihapus, karena tagihan sebenarnya hanya sewa dan deposit.
 
 Bagian lain:
 
