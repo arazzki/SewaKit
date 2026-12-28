@@ -118,7 +118,7 @@ function HeaderSearchInput({
         onChange={(e) => setText(e.target.value)}
         placeholder="Cari alat, SKU..."
         aria-label="Cari alat di katalog"
-        className="h-9 w-full rounded-full border border-ink/10 bg-white/60 pl-8 pr-7 text-xs text-ink placeholder:text-ink-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/40 focus:bg-white/90 focus:outline-none"
+        className="h-9 w-full rounded-full border border-ink/10 bg-white/60 pl-8 pr-7 text-nav text-ink placeholder:text-ink-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/40 focus:bg-white/90 focus:outline-none"
       />
       {text.length > 0 && (
         <button
@@ -248,7 +248,7 @@ function NavDropdown({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className={`relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+        className={`relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
           isActive
             ? "text-canvas"
             : isOpen || isHovered
@@ -306,7 +306,7 @@ function NavDropdown({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-ink">
+                        <p className="text-nav font-semibold text-ink">
                           {item.label}
                         </p>
                         {typeof item.badgeCount === "number" &&
@@ -510,7 +510,7 @@ export default function Navbar() {
                 setHoveredNav("beranda");
                 setOpenDropdown((prev) => (prev === "akun" ? prev : null));
               }}
-              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
                 isBerandaActive
                   ? "text-canvas"
                   : hoveredNav === "beranda"
@@ -541,7 +541,7 @@ export default function Navbar() {
                 href="/catalog"
                 onClick={closeAllMenus}
                 aria-expanded={openDropdown === "katalog"}
-                className={`relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
                   isCatalogActive
                     ? "text-canvas"
                     : hoveredNav === "katalog" || openDropdown === "katalog"
@@ -565,7 +565,7 @@ export default function Navbar() {
 
               {openDropdown === "katalog" && (
                 <div
-                  className="absolute left-0 top-full z-50 w-[30rem] pt-2"
+                  className="absolute left-0 top-full z-50 w-[34rem] pt-2"
                   onMouseEnter={() => {
                     clearCloseTimer();
                     setHoveredNav("katalog");
@@ -601,7 +601,7 @@ export default function Navbar() {
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-1.5">
-                                <span className="truncate text-xs font-semibold text-ink group-hover:text-accent-ink">
+                                <span className="text-nav leading-snug font-semibold text-ink group-hover:text-accent-ink">
                                   {cat.name}
                                 </span>
                                 <span className="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-muted">
@@ -618,7 +618,7 @@ export default function Navbar() {
                       <Link
                         href="/catalog"
                         onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
+                        className="inline-flex items-center gap-1 text-nav font-semibold text-accent-ink hover:underline"
                       >
                         <span>Lihat semua katalog</span>
                         <ArrowUpRight className="size-3.5" />
@@ -641,7 +641,7 @@ export default function Navbar() {
                   setHoveredNav("cara-kerja");
                   setOpenDropdown((prev) => (prev === "akun" ? prev : null));
                 }}
-                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
                   isCaraKerjaActive
                     ? "text-canvas"
                     : hoveredNav === "cara-kerja"
@@ -664,7 +664,7 @@ export default function Navbar() {
                   setHoveredNav("sewakan");
                   setOpenDropdown((prev) => (prev === "akun" ? prev : null));
                 }}
-                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
                   hoveredNav === "sewakan"
                     ? "text-ink"
                     : "text-ink-muted hover:text-ink"
@@ -739,7 +739,7 @@ export default function Navbar() {
                 setHoveredNav("bantuan");
                 setOpenDropdown((prev) => (prev === "akun" ? prev : null));
               }}
-              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
                 isBantuanActive
                   ? "text-canvas"
                   : hoveredNav === "bantuan"
@@ -792,7 +792,7 @@ export default function Navbar() {
                     href={item.href}
                     onClick={closeAllMenus}
                     onMouseEnter={() => setHoveredNav(item.key)}
-                    className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
                       active
                         ? "text-canvas"
                         : hoveredNav === item.key
@@ -865,7 +865,7 @@ export default function Navbar() {
                       )
                     }
                     aria-expanded={openDropdown === "akun"}
-                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs font-semibold transition ${
+                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs xl:text-nav font-semibold transition ${
                       isUserMenuActive || openDropdown === "akun"
                         ? "border-ink bg-ink text-canvas"
                         : "border-ink/12 bg-white/60 text-ink backdrop-blur-md hover:border-ink/35 hover:bg-white/85"
@@ -887,7 +887,7 @@ export default function Navbar() {
                   </button>
 
                   {openDropdown === "akun" && (
-                    <div className="glass-popover absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border p-2">
+                    <div className="glass-popover absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border p-2">
                       <div className="border-b border-surface-muted px-3 py-2.5">
                         <p className="truncate text-xs font-bold text-ink">
                           {session.name}
@@ -905,7 +905,7 @@ export default function Navbar() {
                             <Link
                               href="/profile"
                               onClick={closeAllMenus}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                             >
                               <User className="size-3.5 text-ink-muted" />
                               <span>Profil &amp; Identitas NIM</span>
@@ -913,7 +913,7 @@ export default function Navbar() {
                             <Link
                               href="/reviews"
                               onClick={closeAllMenus}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                             >
                               <Star className="size-3.5 text-accent" />
                               <span>Ulasan Pengguna</span>
@@ -921,7 +921,7 @@ export default function Navbar() {
                             <Link
                               href="/cara-kerja"
                               onClick={closeAllMenus}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                             >
                               <Route className="size-3.5 text-ink-muted" />
                               <span>Cara Kerja</span>
@@ -929,7 +929,7 @@ export default function Navbar() {
                             <Link
                               href="/bantuan"
                               onClick={closeAllMenus}
-                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                             >
                               <HelpCircle className="size-3.5 text-ink-muted" />
                               <span>Pusat Bantuan</span>
@@ -939,7 +939,7 @@ export default function Navbar() {
                           <Link
                             href="/admin/dashboard"
                             onClick={closeAllMenus}
-                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-ink transition hover:bg-surface-subtle"
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                           >
                             <ShieldCheck className="size-3.5 text-forest" />
                             <span>Dashboard Moderasi</span>
@@ -951,7 +951,7 @@ export default function Navbar() {
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-danger transition hover:bg-danger-subtle"
+                          className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-semibold text-danger transition hover:bg-danger-subtle"
                         >
                           <LogOut className="size-3.5" />
                           <span>Keluar dari Sesi</span>
@@ -996,7 +996,7 @@ export default function Navbar() {
             <Link
               href="/"
               onClick={handleBerandaClick}
-              className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
+              className={`rounded-xl px-3.5 py-2.5 text-nav font-semibold ${
                 isBerandaActive
                   ? "bg-ink text-canvas"
                   : "border border-hairline bg-surface text-ink"
@@ -1007,7 +1007,7 @@ export default function Navbar() {
             <Link
               href="/catalog"
               onClick={() => setMobileMenuOpen(false)}
-              className={`rounded-xl px-3.5 py-2.5 text-xs font-semibold ${
+              className={`rounded-xl px-3.5 py-2.5 text-nav font-semibold ${
                 isCatalogActive
                   ? "bg-ink text-canvas"
                   : "border border-hairline bg-surface text-ink"
@@ -1028,9 +1028,9 @@ export default function Navbar() {
                     key={cat.slug}
                     href={`/catalog?category=${cat.slug}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
+                    className="flex items-center justify-between rounded-xl border border-hairline bg-surface px-3 py-2 text-nav font-medium text-ink"
                   >
-                    <span className="truncate">{cat.name}</span>
+                    <span className="min-w-0 leading-snug">{cat.name}</span>
                     <span className="ml-1.5 font-mono text-xs text-ink-subtle">
                       {cat.itemCount}
                     </span>
@@ -1045,7 +1045,7 @@ export default function Navbar() {
               <Link
                 href="/cara-kerja"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`rounded-xl px-3 py-2 text-center text-xs font-medium ${
+                className={`rounded-xl px-3 py-2 text-center text-nav font-medium ${
                   isCaraKerjaActive
                     ? "bg-ink text-canvas"
                     : "border border-hairline bg-surface text-ink"
@@ -1056,14 +1056,14 @@ export default function Navbar() {
               <Link
                 href={sewakanHref}
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl border border-hairline bg-surface px-3 py-2 text-center text-xs font-medium text-ink"
+                className="rounded-xl border border-hairline bg-surface px-3 py-2 text-center text-nav font-medium text-ink"
               >
                 Sewakan Alat
               </Link>
               <Link
                 href="/bantuan"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`rounded-xl px-3 py-2 text-center text-xs font-medium ${
+                className={`rounded-xl px-3 py-2 text-center text-nav font-medium ${
                   isBantuanActive
                     ? "bg-ink text-canvas"
                     : "border border-hairline bg-surface text-ink"
@@ -1086,7 +1086,7 @@ export default function Navbar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`rounded-xl px-3 py-2 text-xs font-medium ${
+                      className={`rounded-xl px-3 py-2 text-nav font-medium ${
                         pathname.startsWith(item.href)
                           ? "bg-ink text-canvas"
                           : "bg-surface/80 text-ink hover:bg-surface-muted"
@@ -1108,7 +1108,7 @@ export default function Navbar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium ${
+                      className={`flex items-center justify-between rounded-xl px-3 py-2 text-nav font-medium ${
                         pathname.startsWith(item.href)
                           ? "bg-ink text-canvas"
                           : "bg-surface/80 text-ink hover:bg-surface-muted"
@@ -1130,21 +1130,21 @@ export default function Navbar() {
                 <Link
                   href="/cara-kerja"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-nav font-medium text-ink"
                 >
                   Cara Kerja
                 </Link>
                 <Link
                   href="/reviews"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-nav font-medium text-ink"
                 >
                   Ulasan
                 </Link>
                 <Link
                   href="/bantuan"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl border border-hairline bg-surface px-3 py-2 text-nav font-medium text-ink"
                 >
                   Bantuan
                 </Link>
@@ -1161,28 +1161,28 @@ export default function Navbar() {
                 <Link
                   href="/admin/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-surface/80 px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-nav font-medium text-ink"
                 >
                   Dashboard Moderasi
                 </Link>
                 <Link
                   href="/admin/categories"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-surface/80 px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-nav font-medium text-ink"
                 >
                   Kategori Alat
                 </Link>
                 <Link
                   href="/disputes"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-surface/80 px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-nav font-medium text-ink"
                 >
                   Mediasi Sengketa
                 </Link>
                 <Link
                   href="/admin/withdrawals"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-surface/80 px-3 py-2 text-xs font-medium text-ink"
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-nav font-medium text-ink"
                 >
                   Penarikan Dana
                 </Link>
