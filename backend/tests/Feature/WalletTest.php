@@ -272,6 +272,77 @@ class WalletTest extends TestCase
         $this->assertWallet(80_000, 0, 0, 80_000);
     }
 
+    /** Jalankan ulang migrasi rekening seolah penarikan $withdrawals sudah ada sebelum kolomnya dibuat. */
+    private function migrateBankAccount(array ...$withdrawals): Wallet
+    {
+        $wallet = Wallet::create(['owner_id' => $this->owner->id]);
+        $migration = require database_path('migrations/2026_12_28_110000_add_bank_account_to_wallets_table.php');
+        $migration->down();
+
+        foreach ($withdrawals as $withdrawal) {
+            Withdrawal::create([
+                'wallet_id' => $wallet->id,
+                'owner_id' => $this->owner->id,
+                'amount' => 10_000,
+                'bank_name' => 'BCA',
+                'account_number' => '1234567890',
+                'account_name' => 'Siti Aminah',
+                'status' => Withdrawal::STATUS_APPROVED,
+                ...$withdrawal,
+            ]);
+        }
+        $migration->up();
+
+        return $wallet->fresh();
+    }
+
+    public function test_bank_account_migration_copies_the_latest_withdrawal(): void
+    {
+        $wallet = $this->migrateBankAccount(
+            ['account_number' => '11111'],
+            [
+                'bank_name' => str_repeat('b', 100),
+                'account_number' => str_repeat('9', 30),
+                'account_name' => str_repeat('é', 150),
+                'status' => Withdrawal::STATUS_PENDING,
+            ],
+        );
+
+        $this->assertSame(str_repeat('b', 100), $wallet->bank_name);
+        $this->assertSame(str_repeat('9', 30), $wallet->account_number);
+        $this->assertSame(str_repeat('é', 150), $wallet->account_name);
+    }
+
+    public function test_bank_account_migration_skips_rejected_and_broken_rows(): void
+    {
+        $wallet = $this->migrateBankAccount(
+            [],
+            ['account_number' => '99999', 'status' => Withdrawal::STATUS_REJECTED],
+            ['account_number' => str_repeat('9', 31)],
+            ['account_number' => str_repeat('9', 30)."\n"],
+            ['account_number' => '1234'],
+            ['account_number' => '1234-5678'],
+            ['bank_name' => str_repeat('b', 101)],
+            ['account_name' => str_repeat('n', 151)],
+        );
+
+        $this->assertSame('BCA', $wallet->bank_name);
+        $this->assertSame('1234567890', $wallet->account_number);
+        $this->assertSame('Siti Aminah', $wallet->account_name);
+    }
+
+    public function test_bank_account_migration_leaves_wallet_empty_without_usable_withdrawals(): void
+    {
+        $wallet = $this->migrateBankAccount(['status' => Withdrawal::STATUS_REJECTED]);
+
+        $this->assertNull($wallet->account_number);
+    }
+
+    public function test_bank_account_migration_runs_on_empty_tables(): void
+    {
+        $this->assertNull($this->migrateBankAccount()->account_number);
+    }
+
     public function test_demo_data_can_be_seeded_repeatedly(): void
     {
         Storage::fake(HandoverPhoto::DISK);
