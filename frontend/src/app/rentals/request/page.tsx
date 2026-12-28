@@ -31,6 +31,7 @@ import {
   fetchRentableItems,
   formatDateTime,
   jakartaDate,
+  MAX_RENTAL_DAYS,
   type BookedSlot,
   type RentableItem,
 } from "@/lib/rentals";
@@ -105,6 +106,7 @@ function BookingForm({
     return diff > 0 ? diff : 0;
   })();
 
+  const isTooLong = totalDays > MAX_RENTAL_DAYS;
   const rentalCost = totalDays * selectedItem.pricePerDay;
   const totalPayable = rentalCost + selectedItem.deposit;
 
@@ -284,6 +286,12 @@ function BookingForm({
             </div>
           </div>
 
+          {isTooLong && (
+            <p role="alert" className="rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs font-medium text-accent-ink">
+              Lama sewa maksimal {MAX_RENTAL_DAYS} hari. Pilih tanggal pengembalian yang lebih awal.
+            </p>
+          )}
+
           {conflictingSlot && (
             <div className="flex items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-subtle p-3.5 text-xs font-medium text-accent-ink">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-accent" />
@@ -346,7 +354,7 @@ function BookingForm({
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0}
+            disabled={isSubmitting || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0 || isTooLong}
             className="h-auto min-h-11 w-full text-xs font-semibold"
           >
             {isSubmitting ? (

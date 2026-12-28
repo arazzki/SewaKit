@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'nim', 'prodi', 'email', 'phone', 'password', 'role'])]
@@ -31,6 +32,18 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /** Cari akun dari email atau NIM yang diketik pengguna. */
+    public static function findByLogin(string $login): ?self
+    {
+        $login = trim($login);
+
+        return self::whereRaw('LOWER(email) = ?', [Str::lower($login)])
+            ->orWhere('nim', $login)
+            // Akun lama bisa kembar beda huruf besar; yang diketik persis sama didahulukan.
+            ->orderByRaw('CASE WHEN email = ? THEN 0 ELSE 1 END', [$login])
+            ->first();
     }
 
     /**

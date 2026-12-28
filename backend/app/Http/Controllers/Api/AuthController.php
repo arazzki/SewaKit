@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AdminOtpService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -52,24 +53,30 @@ class AuthController extends Controller
         }
     }
 
-    public function login(Request $request)
+    /** Admin butuh dua langkah: tanpa `otp`, kodenya dikirim ke email dan belum ada token. */
+    public function login(Request $request, AdminOtpService $otp)
     {
         $validated = $request->validate([
-            'login' => 'required|string', 
+            'login' => 'required|string',
+            'otp' => 'nullable|string|max:20',
             'password' => 'required|string',
         ]);
 
-        $login = trim($validated['login']);
-        $user = User::whereRaw('LOWER(email) = ?', [Str::lower($login)])
-            ->orWhere('nim', $login)
-            // Akun lama bisa kembar beda huruf besar; yang diketik persis sama didahulukan.
-            ->orderByRaw('CASE WHEN email = ? THEN 0 ELSE 1 END', [$login])
-            ->first();
+        $user = User::findByLogin($validated['login']);
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'login' => ['Email/NIM atau password salah.'],
             ]);
+        }
+
+        if ($user->role === 'admin') {
+            if (($validated['otp'] ?? null) === null) {
+                $otp->send($user);
+
+                return response()->json(['otpRequired' => true, 'message' => 'Kode masuk sudah dikirim ke email.'], 202);
+            }
+            $otp->verify($user, trim($validated['otp']));
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;

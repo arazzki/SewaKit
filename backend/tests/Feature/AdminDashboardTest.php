@@ -131,9 +131,10 @@ class AdminDashboardTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
+        // Kata sandinya benar kalau server lanjut meminta kode.
         $this->postJson('/api/auth/login', [
             'login' => 'admin.sewakit@telkomuniversity.ac.id',
             'password' => 'password123',
-        ])->assertOk()->assertJsonPath('user.role', 'admin');
+        ])->assertStatus(202)->assertJsonPath('otpRequired', true);
     }
 }

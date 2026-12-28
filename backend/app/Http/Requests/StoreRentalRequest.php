@@ -12,6 +12,9 @@ class StoreRentalRequest extends FormRequest
     /** Tanggal dan jam dari klien selalu waktu kampus. */
     public const TIMEZONE = 'Asia/Jakarta';
 
+    /** Sama dengan batas di halaman barang dan form pengajuan. */
+    public const MAX_DAYS = 14;
+
     private ?Item $item = null;
 
     public function rules(): array
@@ -45,6 +48,11 @@ class StoreRentalRequest extends FormRequest
                 $validator->errors()->add('item', 'Anda tidak bisa menyewa barang sendiri.');
             } elseif ($this->item->units_available < 1) {
                 $validator->errors()->add('item', 'Stok barang sedang habis.');
+            }
+
+            $days = CarbonImmutable::parse($this->input('start_date'))->diffInDays(CarbonImmutable::parse($this->input('end_date'))) + 1;
+            if ($days > self::MAX_DAYS) {
+                $validator->errors()->add('end_date', 'Lama sewa maksimal '.self::MAX_DAYS.' hari.');
             }
 
             if ($this->codAt()->isPast()) {

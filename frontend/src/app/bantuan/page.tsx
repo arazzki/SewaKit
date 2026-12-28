@@ -81,7 +81,7 @@ const OWNER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Siapa saja yang boleh menyewakan alat di SewaKit?",
     icon: <Package className="size-4 text-ink" strokeWidth={1.75} />,
     content:
-      "Semua mahasiswa Tel-U yang punya akun SewaKit, dengan akun yang sama untuk menyewa.",
+      "Siapa saja yang punya akun SewaKit, dan akunnya sama dengan akun menyewa. COD tetap di kampus Tel-U.",
     links: [{ label: "Mulai Sewakan Alat", href: "/login?redirect=/owner/items" }],
   },
   {

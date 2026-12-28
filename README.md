@@ -28,7 +28,7 @@
 | Beri rating dan ulasan | Terima hasil sewa dan tarik saldo | |
 
 > [!NOTE]
-> Project masih dikembangkan. Sebagian halaman masih memakai data contoh sampai backend-nya masuk ke `main`.
+> Semua fitur sudah tersambung ke backend. Data contoh hanya tampil di Katalog saat backend mati, dan di Serah Terima saat belum masuk atau backend mati.
 
 ## Tampilan
 
@@ -116,6 +116,8 @@ Buka `http://localhost:3000` dan masuk dengan akun contoh:
 | Penyewa | `penyewa@sewakit.test` | `password123` |
 | Pemilik | `pemilik@sewakit.test` | `password123` |
 | Admin (tab Moderator) | `admin.sewakit@telkomuniversity.ac.id` | `password123` |
+
+Admin juga butuh kode 6 angka yang dikirim ke email. Kode itu, dan tautan dari **Lupa kata sandi**, bisa dibaca di Mailpit: `http://localhost:8025`.
 
 <details>
 <summary><b>Muncul error <code>Class "Laravel\Sanctum\Sanctum" not found</code></b></summary>

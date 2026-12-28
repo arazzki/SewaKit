@@ -123,10 +123,17 @@ class RentalRequestTest extends TestCase
         $this->assertDatabaseCount('rentals', 0);
     }
 
+    public function test_longest_allowed_rental_is_14_days(): void
+    {
+        $this->actingAs($this->renter)->postJson('/api/rentals', $this->payload(['end_date' => '2027-01-23']))
+            ->assertCreated()->assertJsonPath('data.totalDays', 14);
+    }
+
     public static function invalidInput(): array
     {
         return [
             'selesai sebelum mulai' => [['end_date' => '2027-01-09'], 'end_date'],
+            'lebih dari 14 hari' => [['end_date' => '2027-01-24'], 'end_date'],
             'mulai kemarin' => [['start_date' => '2027-01-03'], 'start_date'],
             'jam COD sudah lewat' => [['start_date' => '2027-01-04', 'cod_time' => '09:00'], 'cod_time'],
             'tanpa keperluan' => [['purpose_note' => ''], 'purpose_note'],

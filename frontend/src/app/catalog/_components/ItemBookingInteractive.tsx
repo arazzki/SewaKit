@@ -20,6 +20,7 @@ import {
   type CatalogListItem,
 } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
+import { MAX_RENTAL_DAYS } from "@/lib/rentals";
 
 const WEEKDAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 const MONTH_NAMES = [
@@ -270,7 +271,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
             </span>
             <button
               type="button"
-              onClick={() => setDays((d) => Math.min(14, d + 1))}
+              onClick={() => setDays((d) => Math.min(MAX_RENTAL_DAYS, d + 1))}
               aria-label="Tambah hari"
               className="flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-surface text-ink hover:border-ink"
             >
