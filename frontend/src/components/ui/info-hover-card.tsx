@@ -151,7 +151,7 @@ export function InfoHoverCard({
             {description}
           </p>
           {(footer || href) && (
-            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-surface-muted pt-2 text-[11px] text-ink-subtle">
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-surface-muted pt-2 text-2xs text-ink-subtle">
               <span>{footer}</span>
               {href && (
                 <Link

@@ -105,7 +105,7 @@ export function ExpandDetails({
           </span>
 
           {summary && !isOpen && (
-            <span className="truncate text-[11px] font-normal text-ink-subtle">
+            <span className="truncate text-2xs font-normal text-ink-subtle">
               {summary}
             </span>
           )}
@@ -136,7 +136,7 @@ export function ExpandDetails({
                     key={entry.label}
                     className={cn("min-w-0", entry.fullWidth && "col-span-2")}
                   >
-                    <div className="text-[11px] font-medium text-ink-subtle">
+                    <div className="text-2xs font-medium text-ink-subtle">
                       {entry.label}
                     </div>
                     <div className="mt-0.5 truncate text-xs font-semibold text-ink">
