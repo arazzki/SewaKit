@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\RentalResource;
 use App\Models\Rental;
+use App\Services\NoShowService;
 use App\Services\RentalCancellationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Fitur 8: pembatalan dan no-show. */
 class RentalCancellationController extends Controller
@@ -35,7 +38,7 @@ class RentalCancellationController extends Controller
         );
     }
 
-    public function noShow(Request $request, Rental $rental): RentalResource
+    public function noShow(Request $request, Rental $rental, NoShowService $noShows): RentalResource
     {
         Gate::authorize('view', $rental);
         $validated = $request->validate([
@@ -48,11 +51,35 @@ class RentalCancellationController extends Controller
             'photo.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        return new RentalResource($this->cancellations->reportNoShow(
+        return new RentalResource($noShows->report(
             $rental->id,
             $request->user(),
             $request->file('photo'),
             $validated['notes'] ?? null,
         ));
+    }
+
+    /** Bantahan dari pihak yang dilaporkan. Body: { reason } */
+    public function objectNoShow(Request $request, Rental $rental, NoShowService $noShows): RentalResource
+    {
+        Gate::authorize('view', $rental);
+        $validated = $request->validate(
+            ['reason' => ['required', 'string', 'min:10', 'max:1000']],
+            ['reason.required' => 'Tulis alasan bantahan.', 'reason.min' => 'Alasan bantahan minimal 10 karakter.'],
+        );
+
+        return new RentalResource($noShows->object($rental->id, $request->user(), trim($validated['reason'])));
+    }
+
+    /** Bukti laporan, untuk kedua pihak dan Admin. */
+    public function noShowPhoto(Request $request, Rental $rental): StreamedResponse
+    {
+        if (! $request->user()->can('admin')) {
+            Gate::authorize('view', $rental);
+        }
+        $path = $rental->no_show_photo_path;
+        abort_unless($path !== null && Storage::disk('local')->exists($path), 404, 'Foto tidak ditemukan.');
+
+        return Storage::disk('local')->response($path);
     }
 }

@@ -15,6 +15,7 @@ import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Stepper, { type StepItem } from "@/components/ui/stepper";
 import { RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
+import NoShowPanel from "@/components/rentals/NoShowPanel";
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { toApiError, type ApiError } from "@/lib/api";
@@ -54,6 +55,9 @@ const AFTER_COD: readonly RentalStatus[] = [
   "SELESAI",
   "SENGKETA",
 ];
+
+/** Masih ada langkah atau riwayat di halaman serah terima. */
+const HAS_HANDOVER: readonly RentalStatus[] = ["SIAP_COD", ...AFTER_COD];
 
 function getStepIndex(rental: Rental): number {
   if (AFTER_COD.includes(rental.status)) return ORDER_STEPS.length;
@@ -161,9 +165,13 @@ export default function RentalDetailClient({ id }: { id: string }) {
         <Stepper
           steps={ORDER_STEPS}
           currentIndex={getStepIndex(rental)}
-          status={isStopped || rental.status === "SENGKETA" ? "dispute" : "normal"}
+          status={isStopped || rental.status === "SENGKETA" || rental.status === "LAPORAN_NO_SHOW" ? "dispute" : "normal"}
           className="sm:grid-cols-3"
         />
+
+        {rental.status === "LAPORAN_NO_SHOW" && (
+          <NoShowPanel rental={rental} onChanged={() => setReloadKey((key) => key + 1)} />
+        )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Rincian Sewa */}
@@ -207,7 +215,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
               &ldquo;{rental.purposeNote}&rdquo;
             </div>
 
-            <RentalOutcome rental={rental} />
+            {rental.status !== "LAPORAN_NO_SHOW" && <RentalOutcome rental={rental} />}
 
             {isWaitingPayment && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs text-warning-ink">
@@ -304,9 +312,9 @@ export default function RentalDetailClient({ id }: { id: string }) {
                       Hubungi {counterpart.name} via {counterpart.phone ? "WhatsApp" : "Email"}
                     </span>
                   </a>
-                  {rental.status === "SIAP_COD" && (
+                  {HAS_HANDOVER.includes(rental.status) && (
                     <Button href="/handover" variant="outline" className="w-full border-ink">
-                      <span>Lanjut ke Serah Terima →</span>
+                      <span>Buka Serah Terima →</span>
                     </Button>
                   )}
                 </div>

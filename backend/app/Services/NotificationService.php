@@ -82,6 +82,20 @@ class NotificationService
             "Sewa {$itemName} dibatalkan.".($reason ? " Alasan: {$reason}" : ''), $rentalId);
     }
 
+    // Fitur 8: laporan tidak hadir
+
+    public function noShowReported(User $accused, string $itemName, int $rentalId): Notification
+    {
+        return $this->send($accused, Notification::TYPE_TRANSAKSI, 'Anda Dilaporkan Tidak Hadir',
+            "Anda dilaporkan tidak datang saat COD {$itemName}. Kalau tidak benar, bantah di halaman pesanan dalam 24 jam.", $rentalId);
+    }
+
+    public function noShowUnderReview(User $user, string $itemName, int $rentalId): Notification
+    {
+        return $this->send($user, Notification::TYPE_TRANSAKSI, 'COD Diperiksa Admin',
+            "Admin sedang memeriksa COD {$itemName}. Uang ditahan sampai ada keputusan.", $rentalId);
+    }
+
     // Fitur 9: pembayaran. Aman dipanggil berulang karena webhook bisa terkirim lebih dari sekali.
 
     public function paymentReceived(User $user, string $itemName, int $rentalId): Notification
@@ -89,6 +103,12 @@ class NotificationService
         return $this->send($user, Notification::TYPE_TRANSAKSI, 'Pembayaran Diterima',
             "Pembayaran sewa {$itemName} telah diterima. Kontak untuk janjian COD kini terbuka.", $rentalId,
             dedupeKey: "payment-received:{$rentalId}:{$user->id}");
+    }
+
+    public function refundedManually(User $renter, int $amount, string $itemName, int $rentalId, string $note): Notification
+    {
+        return $this->send($renter, Notification::TYPE_TRANSAKSI, 'Dana Dikembalikan',
+            "Admin mengembalikan {$this->formatRupiah($amount)} untuk sewa {$itemName}. Keterangan: {$note}", $rentalId);
     }
 
     // Fitur 4: penarikan saldo

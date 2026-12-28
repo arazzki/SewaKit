@@ -6,10 +6,12 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HandoverController;
+use App\Http\Controllers\NoShowReviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\ItemController;
 use App\Http\Controllers\Owner\WalletController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RefundReviewController;
 use App\Http\Controllers\RentalCancellationController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReviewController;
@@ -97,6 +99,8 @@ Route::prefix('handovers')
         Route::get('/{handover}', [HandoverController::class, 'show']);
         Route::post('/{handover}/pickup/checklist', [HandoverController::class, 'pickupChecklist']);
         Route::post('/{handover}/pickup/confirm', [HandoverController::class, 'confirmPickup']);
+        Route::post('/{handover}/return/claim', [HandoverController::class, 'claimReturn']);
+        Route::post('/{handover}/return/deny', [HandoverController::class, 'denyReturn']);
         Route::post('/{handover}/return/checklist', [HandoverController::class, 'returnChecklist']);
         Route::post('/{handover}/return/confirm', [HandoverController::class, 'confirmReturn']);
         Route::post('/{handover}/return/dispute', [HandoverController::class, 'dispute']);
@@ -117,7 +121,14 @@ Route::prefix('rentals')->group(function () {
         Route::get('/{rental}/cancellation-preview', [RentalCancellationController::class, 'preview'])->whereNumber('rental');
         Route::post('/{rental}/cancel', [RentalCancellationController::class, 'cancel'])->whereNumber('rental');
         Route::post('/{rental}/no-show', [RentalCancellationController::class, 'noShow'])->whereNumber('rental');
+        Route::post('/{rental}/no-show/objection', [RentalCancellationController::class, 'objectNoShow'])->whereNumber('rental');
+        Route::get('/{rental}/no-show/photo', [RentalCancellationController::class, 'noShowPhoto'])->whereNumber('rental');
     });
+});
+
+Route::middleware(['auth', 'can:admin'])->prefix('admin/no-shows')->group(function () {
+    Route::get('/', [NoShowReviewController::class, 'index']);
+    Route::post('/{rental}/resolve', [NoShowReviewController::class, 'resolve'])->whereNumber('rental');
 });
 
 // Fitur 9 & 10 (Fiqri): Pembayaran Xendit, Deposit, Denda & Sengketa
@@ -127,6 +138,12 @@ Route::prefix('payments')->group(function () {
         Route::post('/rentals/{rental}/invoice', [PaymentController::class, 'invoice']);
         Route::post('/rentals/{rental}/check', [PaymentController::class, 'check']);
     });
+});
+
+Route::middleware(['auth', 'can:admin'])->prefix('admin/refunds')->group(function () {
+    Route::get('/', [RefundReviewController::class, 'index']);
+    Route::post('/{payment}/retry', [RefundReviewController::class, 'retry'])->whereNumber('payment');
+    Route::post('/{payment}/manual', [RefundReviewController::class, 'manual'])->whereNumber('payment');
 });
 
 Route::middleware(['auth', 'can:admin'])->prefix('admin/disputes')->group(function () {

@@ -13,6 +13,7 @@ import {
   fetchHandovers,
   type Handover,
 } from "@/lib/deposits";
+import { formatDateTime } from "@/lib/rentals";
 import HandoverSummary from "./HandoverSummary";
 
 /** Sama dengan batas di server. */
@@ -146,6 +147,12 @@ export default function MyDeposits() {
           handover={h}
           showEvidence={h.status === "MENUNGGU_KONFIRMASI_PENGEMBALIAN" || h.status === "SENGKETA"}
         />
+        {h.confirmDeadlineAt && (
+          <p className="text-xs font-semibold text-warning-ink">
+            Batas tanggapan penyewa {formatDateTime(h.confirmDeadlineAt)}. Lewat dari itu, hasilnya dianggap
+            disetujui.
+          </p>
+        )}
         {step && <p className="text-xs text-ink-muted">{step}</p>}
         {isRenter && h.status === "MENUNGGU_KONFIRMASI_PENGEMBALIAN" && (
           <ReturnDecision handover={h} onDone={reload} />

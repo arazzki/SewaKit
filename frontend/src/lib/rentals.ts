@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api, BASE_URL } from "@/lib/api";
 
 export type RentalStatus =
   | "MENUNGGU_PERSETUJUAN"
@@ -11,7 +11,8 @@ export type RentalStatus =
   | "SENGKETA"
   | "DIBATALKAN_MANUAL"
   | "BATAL_OTOMATIS_SISTEM"
-  | "BATAL_NO_SHOW";
+  | "BATAL_NO_SHOW"
+  | "LAPORAN_NO_SHOW";
 
 export type RentalParty = "RENTER" | "OWNER";
 
@@ -45,6 +46,13 @@ export interface Rental {
   cancelledBy: RentalParty | "SYSTEM" | null;
   cancelReason: string | null;
   noShowParty: RentalParty | null;
+  /** Batas membantah laporan tidak hadir. */
+  noShowDeadlineAt: string | null;
+  /** Terisi berarti Admin yang memutuskan. */
+  noShowDisputedAt: string | null;
+  noShowObjection: string | null;
+  noShowResolutionNote: string | null;
+  hasNoShowPhoto: boolean;
   refundAmount: number | null;
   ownerCompensation: number | null;
   createdAt: string;
@@ -155,10 +163,17 @@ export function reportNoShow(id: number, photo: File, notes: string) {
   return post(`/rentals/${id}/no-show`, body);
 }
 
+export const objectNoShow = (id: number, reason: string) =>
+  post(`/rentals/${id}/no-show/objection`, { reason });
+
+/** Foto privat; tampilkan lewat PrivatePhoto. */
+export const noShowPhotoUrl = (id: number) => `${BASE_URL}/rentals/${id}/no-show/photo`;
+
 /** Batas waktu yang sedang berjalan untuk sewa ini, kalau ada. */
 export function activeDeadline(rental: Rental): string | null {
   if (rental.status === "MENUNGGU_PERSETUJUAN") return rental.holdExpiresAt;
   if (rental.status === "DISETUJUI_MENUNGGU_BAYAR") return rental.paymentExpiresAt;
+  if (rental.status === "LAPORAN_NO_SHOW" && !rental.noShowDisputedAt) return rental.noShowDeadlineAt;
   return null;
 }
 

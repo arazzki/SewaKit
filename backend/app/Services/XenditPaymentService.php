@@ -69,13 +69,14 @@ class XenditPaymentService
 
     /**
      * Aman diulang: Xendit mengenali permintaan yang sama dari idempotency-key.
+     * Kuncinya baru berganti kalau Admin mencoba lagi refund yang sudah pasti gagal.
      *
      * @return array<string, mixed>
      */
     public function createRefund(Payment $payment, int $amount): array
     {
         return $this->send(fn (PendingRequest $http) => $http
-            ->withHeaders(['idempotency-key' => "refund-{$payment->external_id}-{$amount}"])
+            ->withHeaders(['idempotency-key' => "refund-{$payment->external_id}-{$amount}".($payment->refund_retries > 0 ? "-{$payment->refund_retries}" : '')])
             ->post('/refunds', [
                 'reference_id' => $payment->external_id,
                 'invoice_id' => $payment->xendit_invoice_id,

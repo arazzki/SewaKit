@@ -11,8 +11,10 @@ export interface Payment {
   invoiceUrl: string | null;
   paidAt: string | null;
   refundedAmount: number;
-  /** PENDING: segera dikirim. SENT: diterima Xendit. FAILED: ditangani Admin. */
-  refundStatus: "PENDING" | "SENT" | "FAILED" | null;
+  /** PENDING: segera dikirim. SENT: diterima Xendit. FAILED: ditangani Admin. MANUAL: dikirim Admin. */
+  refundStatus: "PENDING" | "SENT" | "FAILED" | "MANUAL" | null;
+  /** Keterangan Admin untuk pengembalian manual. */
+  refundNote: string | null;
 }
 
 /** Buat tagihan, atau ambil yang masih terbuka. */

@@ -9,6 +9,7 @@ use App\Models\Notification;
 use App\Models\Rental;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\NoShowService;
 use App\Services\NotificationService;
 use App\Services\RentalBookingService;
 use App\Services\RentalCancellationService;
@@ -110,7 +111,11 @@ class RentalIntegrationTest extends TestCase
 
         $service->cancel($manual->id, $manual->renter, 'Praktikum diundur');
         $service->cancelExpired();
-        $service->reportNoShow($noShow->id, $noShow->owner, UploadedFile::fake()->create('lokasi.png', 1), 'Ditunggu di lobi.');
+        app(NoShowService::class)->report($noShow->id, $noShow->owner, UploadedFile::fake()->create('lokasi.png', 1), 'Ditunggu di lobi.');
+        $this->assertNotified($noShow, 'Anda Dilaporkan Tidak Hadir', ['renter']);
+        Notification::where('rental_id', $noShow->id)->delete();
+        $this->travel(NoShowService::OBJECTION_HOURS)->hours();
+        app(NoShowService::class)->settleOverdue();
 
         $this->assertNotified($manual, 'Sewa Dibatalkan', ['owner', 'renter'], 'Praktikum diundur');
         $this->assertNotified($expired, 'Sewa Dibatalkan', ['owner', 'renter'], 'Pemilik tidak merespons dalam 24 jam.');

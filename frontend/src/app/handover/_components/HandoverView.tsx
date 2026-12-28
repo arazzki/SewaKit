@@ -211,6 +211,10 @@ export default function HandoverView() {
             handoverApi.submitReturnChecklist(handoverId, submission),
             "Hasil pengecekan dikirim ke penyewa.",
           ),
+        claimReturn: () =>
+          call(handoverApi.claimReturn(handoverId), "Pengembalian dicatat. Pemilik sudah dikabari."),
+        denyReturn: () =>
+          call(handoverApi.denyReturn(handoverId), "Tercatat belum diterima. Penyewa sudah dikabari."),
         confirmReturn: () =>
           call(handoverApi.confirmReturn(handoverId), "Sewa selesai."),
         dispute: (reason) =>
@@ -242,6 +246,12 @@ export default function HandoverView() {
           returnChecklist: toRecord(submission, "PEMILIK"),
           returnLateDays: getLateDays(rental.endDate, today),
         }),
+      claimReturn: () =>
+        update({
+          hasActiveReturnClaim: true,
+          returnClaimedAt: `${today}T12:00:00+07:00`,
+        }),
+      denyReturn: () => update({ hasActiveReturnClaim: false }),
       confirmReturn: () => update({ status: "SELESAI" }),
       dispute: (reason) =>
         update({ status: "SENGKETA", disputeReason: reason }),

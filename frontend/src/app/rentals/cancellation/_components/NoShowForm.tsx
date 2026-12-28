@@ -49,7 +49,7 @@ export default function NoShowForm({
     try {
       const reported = await reportNoShow(rental.id, photo, notes);
       onDone(
-        `Laporan untuk pesanan #${reported.id} tercatat dan pesanan dibatalkan. Hak penyewa ${formatRupiah(reported.refundAmount ?? 0)}, hak pemilik ${formatRupiah(reported.ownerCompensation ?? 0)}.`,
+        `Laporan untuk pesanan #${reported.id} tercatat. ${isRenterAbsent ? "Penyewa" : "Pemilik"} punya 24 jam untuk membantah sebelum uangnya dibagi.`,
       );
     } catch (err) {
       const error = toApiError(err);
@@ -79,7 +79,8 @@ export default function NoShowForm({
             <strong>
               {isRenterAbsent ? `penyewa (${rental.renterName})` : `pemilik (${rental.ownerName})`}
             </strong>{" "}
-            tidak datang. Laporan langsung membatalkan pesanan dan tidak bisa ditarik kembali.
+            tidak datang. Laporan tidak bisa ditarik kembali. Kalau dibantah dalam 24 jam, Admin yang
+            memutuskan.
           </p>
 
           <div>
@@ -143,6 +144,7 @@ export default function NoShowForm({
           {formatDateTime(rental.codAt)}
         </p>
 
+        <p className="text-xs font-semibold text-ink">Kalau laporan tidak dibantah:</p>
         <dl className="space-y-2.5 border-y border-surface-muted py-4 text-xs">
           <div className="flex justify-between">
             <dt className="text-ink-muted">Kembali ke Penyewa</dt>

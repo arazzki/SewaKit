@@ -2,6 +2,7 @@ import { StatusBadge } from "@/app/handover/_components/Badges";
 import ChecklistComparison from "@/app/handover/_components/ChecklistComparison";
 import { formatRupiah } from "@/lib/format";
 import type { Handover } from "@/lib/deposits";
+import { formatDateTime } from "@/lib/rentals";
 import PrivatePhoto from "./PrivatePhoto";
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -57,6 +58,12 @@ export default function HandoverSummary({
 
       <dl className="space-y-2.5 text-xs">
         <Row label="Deposit" value={formatRupiah(h.depositAmount)} />
+        {h.returnClaimedAt && (
+          <Row label="Penyewa mencatat pengembalian" value={formatDateTime(h.returnClaimedAt)} />
+        )}
+        {h.returnClaimDeniedAt && (
+          <Row label="Disangkal pemilik" value={formatDateTime(h.returnClaimDeniedAt)} />
+        )}
         {h.fineAmount !== null && (
           <>
             {!isDecidedByAdmin && (

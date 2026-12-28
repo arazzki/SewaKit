@@ -32,6 +32,9 @@ export interface Handover {
   fineAmount: number | null;
   depositRefund: number | null;
   disputeReason: string | null;
+  returnClaimedAt: string | null;
+  returnClaimDeniedAt: string | null;
+  confirmDeadlineAt: string | null;
   resolutionNote: string | null;
 }
 

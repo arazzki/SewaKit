@@ -50,7 +50,7 @@ class PaymentController extends Controller
 
         if ($isRefund) {
             if ($request->input('event') === 'refund.failed') {
-                $this->payments->refundFailed($payment, (string) $request->input('data.failure_code', 'REFUND_FAILED'));
+                $this->payments->refundFailed($payment, (string) $request->input('data.failure_code', 'REFUND_FAILED'), $request->input('data.id'));
             }
 
             return response()->json(['message' => 'ok']);

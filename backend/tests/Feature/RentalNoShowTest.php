@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Enums\RentalStatus;
 use App\Models\Rental;
 use App\Models\User;
-use App\Services\RentalCancellationService;
+use App\Services\NoShowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -44,16 +44,28 @@ class RentalNoShowTest extends TestCase
         );
     }
 
+    /** Tanpa bantahan, uangnya dibagi setelah 24 jam. */
+    private function assertSettledAs(int $refund, int $ownerShare): void
+    {
+        $this->assertNull($this->rental->fresh()->refund_amount);
+        $this->travel(24)->hours();
+        $this->artisan('rentals:settle-overdue')->assertSuccessful();
+
+        $rental = $this->rental->fresh();
+        $this->assertSame(
+            [RentalStatus::BATAL_NO_SHOW, 'SYSTEM', $refund, $ownerShare],
+            [$rental->status, $rental->cancelled_by, $rental->refund_amount, $rental->owner_compensation],
+        );
+    }
+
     public function test_owner_reports_absent_renter(): void
     {
         $this->report($this->rental->owner, ['notes' => 'Sudah ditunggu di lobi.'])
             ->assertOk()
-            ->assertJsonPath('data.status', 'BATAL_NO_SHOW')
+            ->assertJsonPath('data.status', 'LAPORAN_NO_SHOW')
             ->assertJsonPath('data.noShowParty', 'RENTER')
-            ->assertJsonPath('data.cancelledBy', 'SYSTEM')
-            ->assertJsonPath('data.cancelReason', 'Sudah ditunggu di lobi.')
-            ->assertJsonPath('data.refundAmount', 200_000)
-            ->assertJsonPath('data.ownerCompensation', 100_000);
+            ->assertJsonPath('data.cancelReason', 'Sudah ditunggu di lobi.');
+        $this->assertSettledAs(200_000, 100_000);
 
         Storage::disk('local')->assertExists($this->rental->fresh()->no_show_photo_path);
     }
@@ -62,9 +74,8 @@ class RentalNoShowTest extends TestCase
     {
         $this->report($this->rental->renter)
             ->assertOk()
-            ->assertJsonPath('data.noShowParty', 'OWNER')
-            ->assertJsonPath('data.refundAmount', 300_000)
-            ->assertJsonPath('data.ownerCompensation', 0);
+            ->assertJsonPath('data.noShowParty', 'OWNER');
+        $this->assertSettledAs(300_000, 0);
     }
 
     public function test_cannot_report_before_30_minutes(): void
@@ -110,7 +121,7 @@ class RentalNoShowTest extends TestCase
         };
 
         try {
-            app(RentalCancellationService::class)->reportNoShow($this->rental->id, $this->rental->owner, $photo, null);
+            app(NoShowService::class)->report($this->rental->id, $this->rental->owner, $photo, null);
             $this->fail('Laporan tanpa foto tersimpan seharusnya gagal.');
         } catch (RuntimeException $e) {
             $this->assertSame('Foto no-show gagal disimpan.', $e->getMessage());

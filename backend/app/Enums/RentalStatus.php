@@ -21,6 +21,8 @@ enum RentalStatus: string
     case DIBATALKAN_MANUAL = 'DIBATALKAN_MANUAL';
     case BATAL_OTOMATIS_SISTEM = 'BATAL_OTOMATIS_SISTEM';
     case BATAL_NO_SHOW = 'BATAL_NO_SHOW';
+    /** Uangnya ditahan sampai batas bantahan lewat atau Admin memutuskan. */
+    case LAPORAN_NO_SHOW = 'LAPORAN_NO_SHOW';
 
     public const CANCELLED = [self::DIBATALKAN_MANUAL, self::BATAL_OTOMATIS_SISTEM, self::BATAL_NO_SHOW];
 }

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Jangan mengubah status langsung; pakai App\Services\RentalTransition
@@ -37,6 +38,8 @@ class Rental extends Model
             'payment_expires_at' => 'immutable_datetime',
             'paid_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
+            'no_show_deadline_at' => 'immutable_datetime',
+            'no_show_disputed_at' => 'immutable_datetime',
         ];
     }
 
@@ -48,6 +51,12 @@ class Rental extends Model
     public function renter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'renter_id');
+    }
+
+    /** Serah terima fitur 6, ada sejak sewa lunas. */
+    public function handover(): HasOne
+    {
+        return $this->hasOne(Handover::class);
     }
 
     /** Peran pengguna di sewa ini. Pastikan dulu ia memang salah satu pihak. */
@@ -73,6 +82,7 @@ class Rental extends Model
         $query->where(fn (Builder $q) => $q
             ->whereIn('status', [
                 RentalStatus::SIAP_COD,
+                RentalStatus::LAPORAN_NO_SHOW,
                 RentalStatus::DISEWA,
                 RentalStatus::MENUNGGU_KONFIRMASI_PENGEMBALIAN,
                 RentalStatus::SENGKETA,

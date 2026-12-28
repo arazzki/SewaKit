@@ -46,6 +46,10 @@ export type ApiHandover = {
   returnLateDays: number | null;
   fineAmount: number | null;
   disputeReason: string | null;
+  hasActiveReturnClaim: boolean;
+  returnClaimedAt: string | null;
+  returnClaimDeniedAt: string | null;
+  confirmDeadlineAt: string | null;
 };
 
 /** Checklist yang dikirim dari form: kondisi tiap komponen + file foto asli. */
@@ -91,6 +95,10 @@ export function toHandoverRental(handover: ApiHandover): HandoverRental {
     returnLateDays: handover.returnLateDays,
     fineAmount: handover.fineAmount,
     disputeReason: handover.disputeReason,
+    hasActiveReturnClaim: handover.hasActiveReturnClaim,
+    returnClaimedAt: handover.returnClaimedAt,
+    returnClaimDeniedAt: handover.returnClaimDeniedAt,
+    confirmDeadlineAt: handover.confirmDeadlineAt,
   };
 }
 
@@ -134,6 +142,8 @@ export const handoverApi = {
     act(id, "/pickup/confirm", { code }),
   submitReturnChecklist: (id: number, submission: ChecklistSubmission) =>
     act(id, "/return/checklist", checklistForm(submission)),
+  claimReturn: (id: number) => act(id, "/return/claim"),
+  denyReturn: (id: number) => act(id, "/return/deny"),
   confirmReturn: (id: number) => act(id, "/return/confirm"),
   dispute: (id: number, reason: string) =>
     act(id, "/return/dispute", { reason }),

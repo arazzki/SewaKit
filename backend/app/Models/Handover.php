@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'rental_id', 'item_id', 'item_name', 'owner_id', 'renter_id', 'start_date', 'end_date',
     'cod_location', 'cod_time', 'deposit_amount', 'components', 'code', 'status',
     'late_days', 'dispute_reason', 'picked_up_at', 'returned_at', 'completed_at', 'disputed_at',
+    'return_claimed_at', 'return_claim_denied_at',
     'late_fine', 'damage_fine', 'fine_amount', 'resolution_note', 'resolved_by_id',
 ])]
 #[Hidden(['code'])]
@@ -46,6 +47,8 @@ class Handover extends Model
             'returned_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
             'disputed_at' => 'immutable_datetime',
+            'return_claimed_at' => 'immutable_datetime',
+            'return_claim_denied_at' => 'immutable_datetime',
         ];
     }
 
@@ -102,6 +105,13 @@ class Handover extends Model
         };
     }
 
+    /** Penyewa sudah mencatat pengembalian dan pemilik belum menyangkalnya. */
+    public function hasActiveReturnClaim(): bool
+    {
+        return $this->return_claimed_at !== null
+            && ($this->return_claim_denied_at === null || $this->return_claim_denied_at < $this->return_claimed_at);
+    }
+
     /** Denda akhir, atau hitungan sistem kalau belum disepakati. Null sebelum barang dikembalikan. */
     public function fine(): ?int
     {
@@ -119,13 +129,14 @@ class Handover extends Model
     }
 
     /**
-     * Serah terima milik pengguna. Yang sewanya sudah dibatalkan tidak ikut, karena tidak ada lagi yang perlu dikerjakan.
+     * Serah terima milik pengguna. Yang sewanya batal atau sedang dilaporkan tidak hadir tidak ikut,
+     * karena tidak ada yang bisa dikerjakan di sini.
      *
      * @param  Builder<Handover>  $query
      */
     public function scopeInvolving(Builder $query, User $user): void
     {
         $query->where(fn (Builder $q) => $q->where('renter_id', $user->id)->orWhere('owner_id', $user->id))
-            ->whereDoesntHave('rental', fn (Builder $q) => $q->whereIn('status', RentalStatus::CANCELLED));
+            ->whereDoesntHave('rental', fn (Builder $q) => $q->whereIn('status', [RentalStatus::LAPORAN_NO_SHOW, ...RentalStatus::CANCELLED]));
     }
 }

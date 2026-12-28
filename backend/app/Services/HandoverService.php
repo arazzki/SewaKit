@@ -11,6 +11,7 @@ use App\Models\HandoverPhoto;
 use App\Models\Rental;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -20,6 +21,7 @@ use Throwable;
  * Aturan alur Fitur 6 (Serah Terima dan Pengembalian):
  *
  * SIAP_COD ── penyewa isi checklist + foto ── pemilik masukkan kode ──▶ DISEWA
+ * DISEWA ── penyewa mencatat sudah mengembalikan (opsional, menghentikan hitungan denda telat)
  * DISEWA ── pemilik isi checklist pengembalian + foto ──▶ MENUNGGU_KONFIRMASI_PENGEMBALIAN
  * MENUNGGU_... ── penyewa setuju ──▶ SELESAI
  *              └─ penyewa tidak setuju ──▶ SENGKETA ── Admin memutuskan denda ──▶ SELESAI (Fitur 10)
@@ -28,6 +30,12 @@ use Throwable;
  */
 class HandoverService
 {
+    /** Tanpa jawaban penyewa selama ini, hasil pengecekan pemilik dianggap disetujui. */
+    public const CONFIRM_HOURS = 48;
+
+    /** Tanpa checklist pemilik selama ini sejak penyewa mencatat pengembalian, barang dianggap kembali baik. */
+    public const CHECK_HOURS = 72;
+
     public function __construct(
         private readonly NotificationService $notifications,
         private readonly RentalTransition $rentals,
@@ -112,9 +120,41 @@ class HandoverService
         });
     }
 
+    /** Penyewa mencatat bahwa barangnya sudah dikembalikan, supaya denda tidak terus bertambah. */
+    public function claimReturn(Handover $handover, User $user): Handover
+    {
+        return $this->locked($handover, function (Handover $handover) use ($user) {
+            $this->ensureRole($handover, $user, Handover::ROLE_RENTER, 'Pengembalian dicatat oleh penyewa.');
+            $this->ensureStatus($handover, HandoverStatus::Disewa);
+            abort_if($handover->hasActiveReturnClaim(), 409, 'Pengembalian sudah dicatat.');
+
+            $handover->update(['return_claimed_at' => now()]);
+            $this->notify($handover->owner, $handover, 'Penyewa sudah mengembalikan barang',
+                "{$user->name} mencatat {$handover->item_name} sudah dikembalikan. Isi hasil pengecekan dalam ".self::CHECK_HOURS.' jam, atau sangkal kalau barang belum Anda terima.');
+
+            return $handover;
+        });
+    }
+
+    /** Pemilik menyangkal catatan pengembalian; dendanya kembali dihitung seperti biasa. */
+    public function denyReturn(Handover $handover, User $user): Handover
+    {
+        return $this->locked($handover, function (Handover $handover) use ($user) {
+            $this->ensureRole($handover, $user, Handover::ROLE_OWNER, 'Catatan pengembalian disangkal oleh pemilik barang.');
+            $this->ensureStatus($handover, HandoverStatus::Disewa);
+            abort_unless($handover->hasActiveReturnClaim(), 409, 'Tidak ada catatan pengembalian yang bisa disangkal.');
+
+            $handover->update(['return_claim_denied_at' => now()]);
+            $this->notify($handover->renter, $handover, 'Pemilik belum menerima barang',
+                "{$user->name} menyatakan {$handover->item_name} belum diterima. Hubungi pemilik, lalu catat lagi setelah barang diserahkan.");
+
+            return $handover;
+        });
+    }
+
     /**
      * Langkah 3: pemilik mencatat kondisi barang yang dikembalikan.
-     * Keterlambatan dihitung dari tanggal selesai sewa sampai hari ini (WIB).
+     * Keterlambatan dihitung dari tanggal selesai sewa sampai barang dikembalikan (WIB).
      *
      * @param  list<array{component_id: string, condition: string, note?: string|null}>  $entries
      * @param  list<UploadedFile>  $photos
@@ -127,19 +167,14 @@ class HandoverService
 
             $this->storeChecklist($handover, $user, HandoverChecklist::STAGE_RETURN, $entries, $note, $photos);
 
-            // Bandingkan tanggal kalender di zona WIB, bukan jam, supaya tidak meleset karena UTC.
-            $today = CarbonImmutable::today(NotificationService::TIMEZONE);
-            $due = CarbonImmutable::parse($handover->end_date->toDateString(), NotificationService::TIMEZONE);
-            $lateDays = max(0, (int) round($due->diffInDays($today, false)));
             $handover->update([
                 'status' => HandoverStatus::MenungguKonfirmasiPengembalian,
-                'late_days' => $lateDays,
-                'late_fine' => $this->fines->late($handover->rental, $lateDays),
+                ...$this->lateness($handover),
                 'damage_fine' => $this->fines->damage($handover),
                 'returned_at' => now(),
             ]);
             $this->notify($handover->renter, $handover, 'Cek hasil pengembalian',
-                "Pemilik sudah mencatat kondisi {$handover->item_name} saat dikembalikan. Setujui atau ajukan keberatan di aplikasi.");
+                "Pemilik sudah mencatat kondisi {$handover->item_name} saat dikembalikan. Setujui atau ajukan keberatan dalam ".self::CONFIRM_HOURS.' jam, atau dianggap setuju.');
 
             return $handover;
         });
@@ -194,6 +229,84 @@ class HandoverService
 
             return $handover;
         });
+    }
+
+    /** Selesaikan pengembalian yang tidak ditanggapi sampai batas waktunya. Mengembalikan jumlahnya. */
+    public function settleOverdue(): int
+    {
+        return $this->settleEach(
+            Handover::where('status', HandoverStatus::MenungguKonfirmasiPengembalian)
+                ->where('returned_at', '<=', now()->subHours(self::CONFIRM_HOURS)),
+            fn (Handover $handover): bool => $handover->status === HandoverStatus::MenungguKonfirmasiPengembalian,
+            fn (): array => [],
+        ) + $this->settleEach(
+            Handover::where('status', HandoverStatus::Disewa)
+                ->where('return_claimed_at', '<=', now()->subHours(self::CHECK_HOURS))
+                ->where(fn (Builder $q) => $q
+                    ->whereNull('return_claim_denied_at')
+                    ->orWhereColumn('return_claim_denied_at', '<', 'return_claimed_at')),
+            fn (Handover $handover): bool => $handover->status === HandoverStatus::Disewa && $handover->hasActiveReturnClaim(),
+            fn (Handover $handover): array => [
+                ...$this->lateness($handover),
+                'damage_fine' => 0,
+                'returned_at' => $handover->return_claimed_at,
+            ],
+        );
+    }
+
+    /**
+     * @param  Builder<Handover>  $query
+     * @param  callable(Handover): bool  $isStillDue  dicek ulang setelah barisnya terkunci
+     * @param  callable(Handover): array<string, mixed>  $changes  dicatat sebelum denda dihitung
+     */
+    private function settleEach(Builder $query, callable $isStillDue, callable $changes): int
+    {
+        $settled = 0;
+
+        // Data contoh HandoverSeeder tidak punya baris sewa, jadi dibiarkan.
+        foreach ($query->whereHas('rental')->get() as $overdue) {
+            try {
+                $this->locked($overdue, function (Handover $handover) use ($isStillDue, $changes, &$settled) {
+                    if (! $isStillDue($handover)) {
+                        return $handover;
+                    }
+
+                    $handover->fill($changes($handover));
+                    $this->complete($handover, $handover->fine());
+                    foreach ([$handover->renter, $handover->owner] as $user) {
+                        $this->notify($user, $handover, 'Sewa selesai otomatis',
+                            "Batas waktu tanggapan lewat. {$this->depositMessage($handover)}");
+                    }
+                    $settled++;
+
+                    return $handover;
+                });
+            } catch (RentalConflictException) {
+                // Statusnya baru saja berubah.
+            } catch (Throwable $e) {
+                // Satu sewa bermasalah tidak boleh menahan yang lain.
+                report($e);
+            }
+        }
+
+        return $settled;
+    }
+
+    /**
+     * Dihitung sampai hari penyewa mencatat pengembalian, atau hari ini kalau tidak ada catatannya,
+     * supaya pemilik yang lambat mengisi checklist tidak menambah denda.
+     *
+     * @return array<string, int>
+     */
+    private function lateness(Handover $handover): array
+    {
+        // Bandingkan tanggal kalender di zona WIB, bukan jam, supaya tidak meleset karena UTC.
+        $returned = ($handover->hasActiveReturnClaim() ? $handover->return_claimed_at : CarbonImmutable::now())
+            ->setTimezone(NotificationService::TIMEZONE)->startOfDay();
+        $due = CarbonImmutable::parse($handover->end_date->toDateString(), NotificationService::TIMEZONE);
+        $lateDays = max(0, (int) round($due->diffInDays($returned, false)));
+
+        return ['late_days' => $lateDays, 'late_fine' => $this->fines->late($handover->rental, $lateDays)];
     }
 
     /** @param  array<string, mixed>  $extra */
@@ -265,6 +378,9 @@ class HandoverService
     {
         if (in_array($rental->status, RentalStatus::CANCELLED, true)) {
             throw new RentalConflictException('Sewa ini sudah dibatalkan.');
+        }
+        if ($rental->status === RentalStatus::LAPORAN_NO_SHOW) {
+            throw new RentalConflictException('Sewa ini sedang dalam laporan tidak hadir.');
         }
         if ($rental->status->value !== $status->value) {
             throw new RentalConflictException('Status sewa sudah berubah. Muat ulang halaman.');

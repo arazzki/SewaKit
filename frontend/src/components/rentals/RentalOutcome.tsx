@@ -12,6 +12,8 @@ export default function RentalOutcome({ rental }: { rental: Rental }) {
 
   if (rental.status === "DITOLAK") {
     summary = "Ditolak pemilik.";
+  } else if (rental.noShowParty && rental.noShowResolutionNote) {
+    summary = `Admin memutuskan ${rental.noShowParty === "RENTER" ? "penyewa" : "pemilik"} tidak hadir saat COD.`;
   } else if (rental.noShowParty) {
     summary = `${rental.noShowParty === "RENTER" ? "Penyewa" : "Pemilik"} dilaporkan tidak datang saat COD.`;
   } else if (rental.cancelledBy) {
@@ -20,7 +22,7 @@ export default function RentalOutcome({ rental }: { rental: Rental }) {
     return null;
   }
 
-  const reason = rental.rejectReason ?? rental.cancelReason;
+  const reason = rental.rejectReason ?? rental.noShowResolutionNote ?? rental.cancelReason;
 
   return (
     <div className="mt-3 rounded-xl border border-accent/30 bg-accent-subtle p-3 text-xs text-accent-ink">

@@ -22,14 +22,16 @@ class PaymentResource extends JsonResource
             'paidAt' => $this->paid_at?->toIso8601String(),
             'refundedAmount' => (int) $this->refunded_amount,
             'refundStatus' => $this->refundStatus(),
+            'refundNote' => $this->refund_note,
         ];
     }
 
-    /** FAILED: perlu Admin. SENT: diterima Xendit. PENDING: segera dikirim. */
+    /** FAILED: perlu Admin. MANUAL: dikirim Admin di luar Xendit. SENT: diterima Xendit. PENDING: segera dikirim. */
     private function refundStatus(): ?string
     {
         return match (true) {
             $this->refund_error !== null => 'FAILED',
+            $this->refund_note !== null => 'MANUAL',
             $this->refunded_amount > 0 => 'SENT',
             $this->refundDue() > 0 => 'PENDING',
             default => null,

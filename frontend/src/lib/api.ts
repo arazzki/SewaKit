@@ -1,6 +1,6 @@
 /** Klien kecil untuk REST API Laravel. Dipakai dari komponen client. */
 
-const BASE_URL = (
+export const BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api'
 ).replace(/\/$/, '');
 

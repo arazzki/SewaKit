@@ -16,6 +16,7 @@ import { fetchRental, formatDateTime, type Rental } from "@/lib/rentals";
 const REFUND_TEXT = {
   PENDING: "Pengembalian dana sedang diproses.",
   SENT: "Pengembalian dana sudah dikirim ke metode pembayaran Anda.",
+  MANUAL: "Admin sudah mengirim pengembalian dana Anda.",
   FAILED: "Pengembalian dana otomatis gagal. Admin perlu memprosesnya secara manual.",
 } as const;
 
@@ -198,9 +199,10 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
         {payment?.refundStatus && (
           <p role="status" className="rounded-xl border border-hairline bg-canvas p-3.5 text-xs text-ink-muted">
             {REFUND_TEXT[payment.refundStatus]}
-            {payment.refundStatus === "SENT" && (
+            {(payment.refundStatus === "SENT" || payment.refundStatus === "MANUAL") && (
               <> Jumlahnya <strong className="text-ink">{formatRupiah(payment.refundedAmount)}</strong>.</>
             )}
+            {payment.refundNote && <> Keterangan: {payment.refundNote}</>}
           </p>
         )}
       </Card>

@@ -19,6 +19,7 @@ const ACTIVE: readonly RentalStatus[] = [
   "DISETUJUI_MENUNGGU_BAYAR",
   "SIAP_COD",
 ];
+const REPORTED: readonly RentalStatus[] = ["LAPORAN_NO_SHOW"];
 const CANCELLED: readonly RentalStatus[] = [
   "DIBATALKAN_MANUAL",
   "BATAL_OTOMATIS_SISTEM",
@@ -68,6 +69,11 @@ function RentalCard({ rental }: { rental: Rental }) {
         <strong className="text-ink">{rental.ownerName}</strong>
       </p>
       <RentalOutcome rental={rental} />
+      {rental.status === "LAPORAN_NO_SHOW" && (
+        <Button href={`/rentals/${rental.id}`} variant="outline" size="sm" className="mt-3">
+          Lihat Laporan
+        </Button>
+      )}
     </div>
   );
 }
@@ -75,6 +81,7 @@ function RentalCard({ rental }: { rental: Rental }) {
 function CancellationContent() {
   const requestedId = Number(useSearchParams().get("rental")) || null;
   const active = useAllRentals(ACTIVE);
+  const reported = useAllRentals(REPORTED);
   const cancelled = useAllRentals(CANCELLED);
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("cancel");
   const [notice, setNotice] = useState<string | null>(null);
@@ -85,12 +92,14 @@ function CancellationContent() {
   );
   const readyForCod = active.rentals.filter((r) => r.status === "SIAP_COD");
   const history = [
+    ...reported.rentals,
     ...active.rentals.filter((r) => activeDeadline(r) !== null),
     ...cancelled.rentals,
   ];
 
   const refresh = () => {
     active.refresh();
+    reported.refresh();
     cancelled.refresh();
   };
   const handleDone = (message: string) => {
@@ -98,9 +107,9 @@ function CancellationContent() {
     refresh();
   };
 
-  const isLoading = active.isLoading || cancelled.isLoading;
-  const error = active.error ?? cancelled.error;
-  const hasMore = active.hasMore || (tab === "history" && cancelled.hasMore);
+  const isLoading = active.isLoading || reported.isLoading || cancelled.isLoading;
+  const error = active.error ?? reported.error ?? cancelled.error;
+  const hasMore = active.hasMore || (tab === "history" && (reported.hasMore || cancelled.hasMore));
 
   return (
     <main className="page-container flex-1 py-8">
@@ -197,9 +206,10 @@ function CancellationContent() {
               <Button
                 variant="outline"
                 size="sm"
-                disabled={active.isLoadingMore || cancelled.isLoadingMore}
+                disabled={active.isLoadingMore || reported.isLoadingMore || cancelled.isLoadingMore}
                 onClick={() => {
                   if (active.hasMore) active.loadMore();
+                  if (tab === "history" && reported.hasMore) reported.loadMore();
                   if (tab === "history" && cancelled.hasMore) cancelled.loadMore();
                 }}
               >
