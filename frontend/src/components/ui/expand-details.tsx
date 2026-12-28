@@ -93,7 +93,7 @@ export function ExpandDetails({
           aria-controls={contentId}
           className="flex w-full cursor-pointer items-center justify-between gap-2 text-left text-xs font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none"
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <motion.span
               animate={{ rotate: isOpen ? 0 : -90 }}
               transition={{ duration: 0.2, ease: "easeOut" }}

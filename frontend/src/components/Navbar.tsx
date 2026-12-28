@@ -812,10 +812,10 @@ export default function Navbar() {
           <div className="hidden sm:flex items-center gap-2">
             {isGuest ? (
               <>
-                <Button href="/login" variant="outline" size="sm" className="rounded-full px-4">
+                <Button href="/login" variant="outline" size="sm" className="rounded-full px-4 xl:text-nav">
                   Masuk
                 </Button>
-                <Button href="/register" variant="accent" size="sm" className="rounded-full px-4">
+                <Button href="/register" variant="accent" size="sm" className="rounded-full px-4 xl:text-nav">
                   <span>Daftar</span>
                   <ArrowUpRight className="size-3.5" />
                 </Button>
@@ -1188,6 +1188,7 @@ export default function Navbar() {
                   href="/login"
                   variant="outline"
                   size="sm"
+                  className="text-nav"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Masuk
@@ -1196,6 +1197,7 @@ export default function Navbar() {
                   href="/register"
                   variant="accent"
                   size="sm"
+                  className="text-nav"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Daftar Akun
@@ -1209,6 +1211,7 @@ export default function Navbar() {
                       href="/notifications"
                       variant="outline"
                       size="sm"
+                      className="text-nav"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Notifikasi
@@ -1217,13 +1220,14 @@ export default function Navbar() {
                       href="/profile"
                       variant="outline"
                       size="sm"
+                      className="text-nav"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Profil
                     </Button>
                   </>
                 )}
-                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                <Button variant="ghost" size="sm" className="text-nav" onClick={handleLogout}>
                   Keluar
                 </Button>
               </>

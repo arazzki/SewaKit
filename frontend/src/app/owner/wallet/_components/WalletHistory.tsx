@@ -131,8 +131,8 @@ export default function WalletHistory({
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Cari kode atau rincian..."
-              className="sm:w-64"
+              placeholder="Cari kode atau rincian"
+              className="sm:w-72"
             />
             <select
               value={filter}

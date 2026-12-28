@@ -41,7 +41,7 @@ const RENTER_STEPS: Step[] = [
   },
   {
     title: "Bayar sewa dan deposit",
-    detail: "Bayar lewat e-wallet atau kartu. Uang ditahan sampai alat kembali.",
+    detail: "Setelah disetujui, bayar lewat e-wallet atau kartu. Uang ditahan dulu.",
     limit: "Batas 2 jam",
     icon: CreditCard,
   },

@@ -129,7 +129,7 @@ const AccordionItem: FC<AccordionItemProps> = ({
               </div>
 
               <div className="min-w-0">
-                <span className="block truncate text-sm font-semibold tracking-tight text-ink">
+                <span className="block text-sm font-semibold tracking-tight text-ink">
                   {item.title}
                 </span>
               </div>

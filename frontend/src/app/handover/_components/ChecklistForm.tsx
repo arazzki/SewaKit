@@ -251,7 +251,7 @@ export default function ChecklistForm({
                   type="button"
                   onClick={() => removePhoto(photo.url)}
                   aria-label={`Hapus foto ${photo.name}`}
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white hover:bg-ink-muted"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-white hover:bg-danger-hover"
                 >
                   <X className="size-3" />
                 </button>

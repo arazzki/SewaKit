@@ -217,7 +217,7 @@ export function ExpandableCard({
         layout="position"
         transition={morph}
         id={variant === "open" ? layout("label") : undefined}
-        className="mt-4 text-sm font-bold leading-snug tracking-tight text-ink sm:text-sm"
+        className="mt-4 text-sm font-bold leading-snug tracking-tight text-ink"
       >
         {title}
       </motion.h3>

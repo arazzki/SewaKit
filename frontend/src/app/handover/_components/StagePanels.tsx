@@ -463,7 +463,7 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
               disabled={busy}
               className="h-auto min-h-11 whitespace-normal font-semibold"
             >
-              {busy && <Loader2 className="size-3.5 animate-spin" />}
+              {busy && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
               Kirim Keberatan ke Admin
             </Button>
             <Button
