@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Fitur 9: pembayaran lewat Xendit dan pengembalian dana. Xendit selalu ditiru di sini. */
@@ -135,6 +136,31 @@ class PaymentTest extends TestCase
 
         Http::assertSent(fn (Request $r) => $r->url() === 'https://xendit.test/v2/invoices'
             && $r['payment_methods'] === ['CREDIT_CARD', 'DANA', 'SHOPEEPAY', 'GOPAY']);
+    }
+
+    /** @param  list<string>  $methods */
+    #[DataProvider('refundWindows')]
+    public function test_invoice_skips_methods_whose_refund_window_ends_too_early(int $daysUntilEnd, array $methods): void
+    {
+        $this->rental->update(['end_date' => now()->addDays($daysUntilEnd)->toDateString()]);
+
+        $this->invoice()->assertCreated();
+
+        $sent = Http::recorded(fn (Request $r) => str_ends_with($r->url(), '/v2/invoices'))->sole()[0];
+        $this->assertSame($methods, $sent['payment_methods']);
+    }
+
+    /** @return array<string, array{int, list<string>}> */
+    public static function refundWindows(): array
+    {
+        return [
+            'tepat batas DANA' => [16, ['CREDIT_CARD', 'DANA', 'SHOPEEPAY', 'GOPAY']],
+            'lewat batas DANA' => [17, ['CREDIT_CARD', 'SHOPEEPAY', 'GOPAY']],
+            '20 hari lagi' => [20, ['CREDIT_CARD', 'SHOPEEPAY', 'GOPAY']],
+            'tepat batas GoPay' => [31, ['CREDIT_CARD', 'SHOPEEPAY', 'GOPAY']],
+            '40 hari lagi' => [40, ['CREDIT_CARD', 'SHOPEEPAY']],
+            'lebih dari setahun' => [400, ['CREDIT_CARD', 'SHOPEEPAY']],
+        ];
     }
 
     public function test_only_the_renter_can_pay(): void

@@ -140,8 +140,8 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
         {isWaiting && isRenter && !isSettling && (
           <>
             <p className="text-sm leading-relaxed text-ink-muted">
-              Anda akan diarahkan ke halaman Xendit untuk membayar lewat DANA, GoPay, ShopeePay, atau
-              kartu. Setelah selesai, Anda kembali ke halaman ini.
+              Pilih kartu atau e-wallet yang tersedia (DANA, GoPay, ShopeePay) di halaman Xendit.
+              Setelah selesai, Anda kembali ke halaman ini.
               {rental.paymentExpiresAt && (
                 <>
                   {" "}
