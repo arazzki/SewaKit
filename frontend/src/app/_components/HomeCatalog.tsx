@@ -54,7 +54,7 @@ export function HomeSpotlight() {
             size="sm"
             className="h-48 w-full rounded-2xl"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/50 to-transparent" />
           <div className="absolute left-3 top-3 flex items-center gap-2">
             <Badge variant="dark">Rekomendasi</Badge>
             <Badge variant={isAvailable ? "available" : "rented"} dot>
@@ -63,7 +63,7 @@ export function HomeSpotlight() {
           </div>
           <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-3 text-white">
             <div className="min-w-0">
-              <span className="text-xs text-ink-inverse-muted">{item.categoryName}</span>
+              <span className="text-xs text-white">{item.categoryName}</span>
               <h2 className="line-clamp-2 text-sm font-bold leading-snug sm:text-base">{item.name}</h2>
             </div>
             {item.rating !== null && (
@@ -114,7 +114,7 @@ export function HomeCategories() {
                   <span className="font-mono font-semibold text-ink">{category.itemCount}</span> alat
                 </span>
               </div>
-              <h3 className="text-base font-bold text-ink transition group-hover:text-accent">
+              <h3 className="text-base font-bold text-ink transition group-hover:text-accent-ink">
                 {category.name}
               </h3>
             </div>

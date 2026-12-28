@@ -410,7 +410,7 @@ function BookingForm({
             <span className="text-xs font-bold text-ink">
               Total dibayar setelah disetujui
             </span>
-            <span className="font-mono text-lg font-bold text-accent">
+            <span className="font-mono text-lg font-bold text-accent-ink">
               {formatRupiah(totalDays > 0 ? totalPayable : 0)}
             </span>
           </div>

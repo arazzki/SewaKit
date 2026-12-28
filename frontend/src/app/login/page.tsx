@@ -211,7 +211,7 @@ function LoginFormContent() {
 
       <div className="mt-5 flex items-center justify-between border-t border-surface-muted pt-4 text-xs text-ink-muted">
         <span>Belum punya akun?</span>
-        <Link href="/register" className="font-semibold text-accent hover:underline">
+        <Link href="/register" className="font-semibold text-accent-ink hover:underline">
           Daftar sekarang →
         </Link>
       </div>

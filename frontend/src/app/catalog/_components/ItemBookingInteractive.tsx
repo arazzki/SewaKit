@@ -163,7 +163,7 @@ export function AvailabilityCalendar({ itemId }: { itemId: string }) {
               "border-forest/20 bg-forest-subtle/60 text-forest hover:border-forest";
             if (isPast) {
               toneClass =
-                "border-surface-muted bg-canvas/60 text-ink-inverse-subtle cursor-default";
+                "border-surface-muted bg-canvas/60 text-ink-faint cursor-default";
             } else if (day.status === "booked") {
               toneClass =
                 "border-hairline bg-surface-muted text-ink-subtle line-through";
@@ -204,7 +204,7 @@ export function AvailabilityCalendar({ itemId }: { itemId: string }) {
                 Status: Siap Dibooking (Hold 24J Tersedia)
               </span>
             ) : (
-              <span className="font-mono font-semibold text-accent">
+              <span className="font-mono font-semibold text-accent-ink">
                 Status: {selectedDay.note ?? (selectedDay.status === "hold" ? "Hold 24 Jam" : "Disewa")} (Tidak Tersedia)
               </span>
             )}
@@ -309,7 +309,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
         <span className="text-xs font-bold text-ink">
           Estimasi Total Escrow
         </span>
-        <span className="font-mono text-lg font-bold text-accent">
+        <span className="font-mono text-lg font-bold text-accent-ink">
           {formatRupiah(grandTotal)}
         </span>
       </div>

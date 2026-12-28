@@ -137,7 +137,7 @@ export default function OwnerIncomingRequestsPage() {
                       </div>
                       <div>
                         <span className="block text-xs text-ink-subtle">Jadwal Sewa</span>
-                        <strong className="font-mono text-accent">
+                        <strong className="font-mono text-accent-ink">
                           {rental.startDate} s/d {rental.endDate} ({rental.totalDays} hari)
                         </strong>
                       </div>

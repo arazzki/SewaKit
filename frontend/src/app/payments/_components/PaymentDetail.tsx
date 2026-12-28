@@ -226,7 +226,7 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
         </dl>
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-bold text-ink">Total</span>
-          <span className="font-mono text-2xl font-bold text-accent">
+          <span className="font-mono text-2xl font-bold text-accent-ink">
             {formatRupiah(rental.rentalCost + rental.depositAmount)}
           </span>
         </div>

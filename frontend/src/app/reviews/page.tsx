@@ -341,7 +341,7 @@ function ReviewsContent() {
                   <div className="flex items-center gap-4 pt-4 border-t border-surface-muted">
                     <button
                       onClick={() => toggleHelpful(review.id)}
-                      className="flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted hover:text-accent transition"
+                      className="flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted hover:text-accent-ink transition"
                     >
                       <ThumbsUp className="h-3.5 w-3.5" /> Membantu ({review.helpful})
                     </button>

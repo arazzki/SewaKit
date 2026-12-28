@@ -24,7 +24,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="relative flex items-center">
         {leftIcon && (
-          <span className="pointer-events-none absolute left-3.5 flex items-center text-ink-subtle">
+          <span className="pointer-events-none absolute left-3.5 z-10 flex items-center text-ink-subtle">
             {leftIcon}
           </span>
         )}

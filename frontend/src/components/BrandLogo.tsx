@@ -129,7 +129,7 @@ export default function BrandLogo({
           <span
             className={cx(
               "mt-1 block truncate",
-              isDark ? "text-ink-faint" : "text-ink-subtle",
+              isDark ? "text-ink-inverse-subtle" : "text-ink-subtle",
               s.tagline,
               taglineClassName,
             )}

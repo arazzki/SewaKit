@@ -134,7 +134,7 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
     return (
       <Section title="Langkah 2 - Tunjukkan Token OTP 6-Digit kepada Pemilik Alat">
         <div className="bg-tech-grid rounded-2xl border border-hairline bg-surface-subtle p-6 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent-ink">
             <KeyRound className="size-3" />
             TOKEN VERIFIKASI SERAH TERIMA
           </div>

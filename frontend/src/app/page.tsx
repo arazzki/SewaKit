@@ -87,7 +87,7 @@ export default function HomePage() {
                       hrefLabel="Detail →"
                     />
                   </span>
-                  <span className="mt-1 block font-mono text-xl font-bold text-accent">
+                  <span className="mt-1 block font-mono text-xl font-bold text-accent-ink">
                     <NumberTicker value={2} delay={0.1} /> Jam
                   </span>
                 </div>
@@ -128,7 +128,7 @@ export default function HomePage() {
                   </div>
                   <Link
                     href="/cara-kerja"
-                    className="text-xs font-semibold text-accent hover:underline"
+                    className="text-xs font-semibold text-accent-ink hover:underline"
                   >
                     Panduan COD →
                   </Link>
@@ -161,7 +161,7 @@ export default function HomePage() {
             action={
               <Link
                 href="/catalog"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition hover:text-accent"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition hover:text-accent-ink"
               >
                 <span>Semua Kategori</span>
                 <ArrowUpRight className="size-4" />

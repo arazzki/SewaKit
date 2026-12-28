@@ -310,7 +310,7 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
               <Star className="size-3.5 fill-accent text-accent" />
               <span>Lihat Ulasan &amp; Reputasi 2 Arah</span>
             </span>
-            <span className="font-mono text-accent">→</span>
+            <span className="font-mono text-accent-ink">→</span>
           </Link>
         </div>
       </aside>

@@ -152,7 +152,7 @@ export default function CancelForm({
           </div>
           <div className="flex justify-between">
             <dt className="font-bold text-ink">Kompensasi Pemilik</dt>
-            <dd className="font-mono text-sm font-bold text-accent">
+            <dd className="font-mono text-sm font-bold text-accent-ink">
               {current?.settlement ? formatRupiah(current.settlement.ownerCompensation) : "-"}
             </dd>
           </div>

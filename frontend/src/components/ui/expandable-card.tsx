@@ -274,7 +274,7 @@ export function ExpandableCard({
               {summary}
             </p>
           )}
-          <span className="mt-auto flex items-center gap-1 border-t border-surface-muted pt-3.5 text-xs font-semibold text-ink transition-colors group-hover:text-accent">
+          <span className="mt-auto flex items-center gap-1 border-t border-surface-muted pt-3.5 text-xs font-semibold text-ink transition-colors group-hover:text-accent-ink">
             <span>{cue}</span>
             <ArrowUpRight
               className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -308,7 +308,7 @@ export function ExpandableCard({
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby={layout("label")}
-                  className="glass-panel-strong relative flex max-h-[85dvh] w-full flex-col overflow-hidden border text-ink sm:max-h-[min(640px,85dvh)] sm:max-w-[520px]"
+                  className="glass-popover relative flex max-h-[85dvh] w-full flex-col overflow-hidden border text-ink sm:max-h-[min(640px,85dvh)] sm:max-w-[520px]"
                   style={{ borderRadius: phone ? "16px 16px 0 0" : 16 }}
                   drag={phone && !reduce ? "y" : false}
                   dragControls={drag}

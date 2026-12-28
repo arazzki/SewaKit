@@ -25,7 +25,7 @@ export default function AmbientBackdrop() {
         className="glass-orb-slow absolute -left-[4%] top-[10%] h-[34rem] w-[34rem] rounded-full blur-[68px] sm:h-[42rem] sm:w-[42rem]"
         style={{
           background:
-            "radial-gradient(circle at 46% 46%, rgba(210, 62, 43, 0.56) 0%, rgba(234, 122, 60, 0.30) 46%, transparent 72%)",
+            "radial-gradient(circle at 46% 46%, rgba(210, 62, 43, 0.32) 0%, rgba(234, 122, 60, 0.22) 46%, transparent 72%)",
         }}
       />
 
@@ -34,7 +34,7 @@ export default function AmbientBackdrop() {
         className="glass-orb-slow-reverse absolute -right-[2%] -top-[6%] h-[34rem] w-[34rem] rounded-full blur-[74px] sm:h-[44rem] sm:w-[44rem]"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(22, 98, 72, 0.50) 0%, rgba(56, 152, 118, 0.28) 48%, transparent 74%)",
+            "radial-gradient(circle at 50% 50%, rgba(22, 98, 72, 0.36) 0%, rgba(56, 152, 118, 0.22) 48%, transparent 74%)",
         }}
       />
 

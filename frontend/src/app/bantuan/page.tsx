@@ -161,7 +161,7 @@ export default function HelpCenterPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <section className="space-y-4 lg:col-span-7">
             <div>
-              <span className="text-xs font-semibold text-accent">
+              <span className="text-xs font-semibold text-accent-ink">
                 Panduan Penyewa
               </span>
               <h2 className="mt-1 text-xl font-bold tracking-tight text-ink">

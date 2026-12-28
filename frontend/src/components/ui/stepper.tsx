@@ -45,7 +45,7 @@ export function Stepper({
                       : isDone
                         ? "border-ink bg-ink text-canvas"
                         : isActive
-                          ? "border-accent bg-accent/10 text-accent"
+                          ? "border-accent bg-accent/10 text-accent-ink"
                           : "border-hairline bg-canvas text-ink-subtle",
                   )}
                 >
@@ -73,7 +73,7 @@ export function Stepper({
                     isDisputeStep
                       ? "text-danger"
                       : isActive
-                        ? "text-accent"
+                        ? "text-accent-ink"
                         : isDone
                           ? "text-ink"
                           : "text-ink-subtle",
@@ -130,7 +130,7 @@ export function Stepper({
                   isDisputeStep
                     ? "text-danger"
                     : isActive
-                      ? "text-accent"
+                      ? "text-accent-ink"
                       : isDone
                         ? "text-forest"
                         : "text-ink-subtle",

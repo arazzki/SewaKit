@@ -339,7 +339,7 @@ export default function HandoverView() {
 
             {/* Active COD Transactions Queue */}
             <div className="space-y-2.5">
-              <div className="px-1 text-xs font-semibold text-ink-subtle">
+              <div className="px-1 text-xs font-semibold text-ink-muted">
                 Daftar Transaksi COD ({rentals.length})
               </div>
               {rentals.map((rental) => {

@@ -34,7 +34,7 @@ const VARIANT_MAP: Record<BadgeVariant, { badge: string; dot: string }> = {
   },
   accent: {
     badge:
-      "border-accent/25 bg-accent-subtle/85 text-accent backdrop-blur-md",
+      "border-accent/25 bg-accent-subtle/85 text-accent-ink backdrop-blur-md",
     dot: "bg-accent",
   },
   danger: {

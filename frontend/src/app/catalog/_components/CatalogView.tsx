@@ -210,7 +210,7 @@ function CatalogFilterContent({
 
           <div className="lg:col-span-3">
             <div className="relative flex items-center">
-              <MapPin className="pointer-events-none absolute left-3.5 size-4 text-ink-subtle" />
+              <MapPin className="pointer-events-none absolute left-3.5 z-10 size-4 text-ink-subtle" />
               <select
                 aria-label="Filter Titik COD"
                 value={codPoint}
@@ -228,7 +228,7 @@ function CatalogFilterContent({
 
           <div className="lg:col-span-3">
             <div className="relative flex items-center">
-              <ArrowUpDown className="pointer-events-none absolute left-3.5 size-4 text-ink-subtle" />
+              <ArrowUpDown className="pointer-events-none absolute left-3.5 z-10 size-4 text-ink-subtle" />
               <select
                 aria-label="Urutkan Katalog"
                 value={sort}
@@ -303,7 +303,7 @@ function CatalogFilterContent({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent transition hover:bg-accent hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent-ink transition hover:bg-accent hover:text-white"
               >
                 <RotateCcw className="size-3" />
                 <span>Reset</span>

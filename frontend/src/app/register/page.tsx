@@ -204,7 +204,7 @@ export default function RegisterPage() {
 
         <div className="mt-6 flex items-center justify-between border-t border-surface-muted pt-4 text-xs text-ink-muted">
           <span>Sudah punya akun?</span>
-          <Link href="/login" className="font-semibold text-accent hover:underline">
+          <Link href="/login" className="font-semibold text-accent-ink hover:underline">
             Masuk di sini →
           </Link>
         </div>

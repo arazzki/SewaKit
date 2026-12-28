@@ -111,7 +111,7 @@ function HeaderSearchInput({
       role="search"
       className={mobile ? "relative w-full" : "relative w-48 2xl:w-72"}
     >
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
+      <Search className="pointer-events-none absolute left-3 z-10 top-1/2 size-3.5 -translate-y-1/2 text-ink-subtle" />
       <input
         type="search"
         value={text}
@@ -276,7 +276,7 @@ function NavDropdown({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          <div className="glass-panel-strong rounded-2xl border p-2">
+          <div className="glass-popover rounded-2xl border p-2">
             <div className="px-2.5 py-1.5 text-xs font-semibold text-ink-subtle">
               {heading}
             </div>
@@ -573,7 +573,7 @@ export default function Navbar() {
                   }}
                   onMouseLeave={scheduleCloseNavDropdown}
                 >
-                  <div className="glass-panel-strong rounded-2xl border p-3">
+                  <div className="glass-popover rounded-2xl border p-3">
                     <div className="mb-2 flex items-center justify-between px-1.5">
                       <span className="text-xs font-semibold text-ink-subtle">
                         Kategori Peralatan Kampus
@@ -601,7 +601,7 @@ export default function Navbar() {
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-1.5">
-                                <span className="truncate text-xs font-semibold text-ink group-hover:text-accent">
+                                <span className="truncate text-xs font-semibold text-ink group-hover:text-accent-ink">
                                   {cat.name}
                                 </span>
                                 <span className="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-muted">
@@ -618,7 +618,7 @@ export default function Navbar() {
                       <Link
                         href="/catalog"
                         onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink hover:underline"
                       >
                         <span>Lihat semua katalog</span>
                         <ArrowUpRight className="size-3.5" />
@@ -887,7 +887,7 @@ export default function Navbar() {
                   </button>
 
                   {openDropdown === "akun" && (
-                    <div className="glass-panel-strong absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border p-2">
+                    <div className="glass-popover absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border p-2">
                       <div className="border-b border-surface-muted px-3 py-2.5">
                         <p className="truncate text-xs font-bold text-ink">
                           {session.name}
@@ -984,7 +984,7 @@ export default function Navbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="page-container lg:hidden mt-2">
-          <div className="glass-panel-strong rounded-2xl border px-4 py-4 space-y-4">
+          <div className="glass-popover rounded-2xl border px-4 py-4 space-y-4">
           <div className="xl:hidden">
             <HeaderSearch
               mobile

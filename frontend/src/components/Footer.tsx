@@ -125,7 +125,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-ink-border pt-6 text-xs text-ink-subtle sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-ink-border pt-6 text-xs text-ink-inverse-subtle sm:flex-row">
           <p>
             © 2026 SewaKit - S1 Teknologi Informasi, Telkom University.
           </p>

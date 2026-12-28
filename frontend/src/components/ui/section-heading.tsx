@@ -25,7 +25,7 @@ export function SectionHeading({
     >
       <div>
         {eyebrow && (
-          <span className="text-xs font-semibold text-accent">
+          <span className="text-xs font-semibold text-accent-ink">
             {eyebrow}
           </span>
         )}

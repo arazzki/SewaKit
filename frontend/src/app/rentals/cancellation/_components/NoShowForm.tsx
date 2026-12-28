@@ -149,7 +149,7 @@ export default function NoShowForm({
           </div>
           <div className="flex justify-between">
             <dt className="text-ink-muted">Kompensasi Pemilik</dt>
-            <dd className="font-mono text-sm font-bold text-accent">
+            <dd className="font-mono text-sm font-bold text-accent-ink">
               {formatRupiah(isRenterAbsent ? rental.rentalCost : 0)}
             </dd>
           </div>

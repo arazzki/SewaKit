@@ -48,13 +48,13 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <span className="mb-1 truncate text-xs font-medium text-accent">
+        <span className="mb-1 truncate text-xs font-medium text-accent-ink">
           {item.categoryName ?? getCategoryName(item.category)}
         </span>
 
         <Link
           href={`/catalog/${item.id}`}
-          className="line-clamp-1 text-base font-bold tracking-tight text-ink transition group-hover:text-accent"
+          className="line-clamp-1 text-base font-bold tracking-tight text-ink transition group-hover:text-accent-ink"
         >
           {item.name}
         </Link>
