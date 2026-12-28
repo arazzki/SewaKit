@@ -204,7 +204,7 @@ function CatalogFilterContent({
               onChange={setQuery}
               enableSlashFocus
               shortcut="/"
-              placeholder="Cari nama alat, kode SKU, atau pemilik..."
+              placeholder="Cari alat, SKU, atau pemilik"
             />
           </div>
 
@@ -376,7 +376,7 @@ function CatalogFilterContent({
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:border-ink disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:border-ink disabled:cursor-wait disabled:bg-surface-strong disabled:text-ink-subtle"
               >
                 {loadingMore && <Loader2 className="size-3.5 animate-spin" />}
                 <span>Tampilkan lebih banyak</span>

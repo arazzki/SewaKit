@@ -113,7 +113,7 @@ export default function ItemForm({
           <input
             {...bind("name")}
             maxLength={150}
-            placeholder="Contoh: Logic Analyzer 8-Channel 24MHz + Klip Uji"
+            placeholder="Contoh: Logic Analyzer 8 Channel"
             className={FIELD}
           />
         </div>

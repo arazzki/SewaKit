@@ -209,7 +209,7 @@ export default function CategoryManager() {
             required
             aria-label="Nama kategori baru"
             maxLength={NAME_MAX}
-            placeholder="Nama kategori baru, contoh: Instrumen Jaringan"
+            placeholder="Nama kategori baru"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             className="flex-1 bg-canvas focus:bg-surface"

@@ -249,6 +249,7 @@ export default function OwnerIncomingRequestsPage() {
                             type="button"
                             variant="outline"
                             size="xs"
+                            disabled={busyId !== null}
                             onClick={() => setRejectingId(null)}
                           >
                             Batal

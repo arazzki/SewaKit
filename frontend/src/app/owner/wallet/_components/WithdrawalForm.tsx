@@ -97,7 +97,7 @@ export default function WithdrawalForm({
               <button
                 type="button"
                 onClick={() => setAmount(String(balance))}
-                className="mb-1.5 text-xs font-semibold text-accent-ink hover:underline disabled:opacity-50"
+                className="mb-1.5 text-xs font-semibold text-accent-ink hover:underline disabled:text-ink-subtle disabled:no-underline"
               >
                 Tarik semua
               </button>

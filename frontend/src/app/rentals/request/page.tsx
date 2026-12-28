@@ -348,7 +348,7 @@ function BookingForm({
             type="submit"
             size="lg"
             disabled={isSubmitting || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0}
-            className="w-full text-xs font-semibold"
+            className="h-auto min-h-11 w-full text-xs font-semibold"
           >
             {isSubmitting ? (
               <Loader2 className="size-4 animate-spin" />

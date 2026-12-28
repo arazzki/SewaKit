@@ -245,15 +245,14 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
             placeholder="000000"
             className="h-11 w-44 rounded-xl border border-hairline bg-surface px-4 font-mono text-lg font-bold tracking-[0.25em] text-ink focus:border-ink focus:outline-none"
           />
-          <button
-            type="button"
+          <Button
             onClick={confirmCode}
             disabled={confirming}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-xs font-semibold text-canvas transition hover:bg-ink-muted disabled:cursor-wait disabled:opacity-70"
+            className="h-auto min-h-11 whitespace-normal px-5 font-semibold"
           >
-            {confirming && <Loader2 className="size-3.5 animate-spin" />}
+            {confirming && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
             Verifikasi &amp; Mulai Masa Sewa
-          </button>
+          </Button>
           {/* Hanya di mode simulasi: di data asli, kode tidak pernah dikirim ke pemilik. */}
           {code && (
             <button

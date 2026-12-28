@@ -117,7 +117,7 @@ export default function HomePage() {
 
               {/* Campus COD Locations */}
               <Card className="flex-1 rounded-3xl p-5">
-                <div className="mb-3.5 flex items-center justify-between">
+                <div className="mb-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <MapPin className="size-4 text-accent" />
                     <h3 className="text-xs font-bold text-ink">
@@ -126,7 +126,7 @@ export default function HomePage() {
                   </div>
                   <Link
                     href="/cara-kerja"
-                    className="text-xs font-semibold text-accent-ink hover:underline"
+                    className="shrink-0 text-xs font-semibold text-accent-ink hover:underline"
                   >
                     Panduan COD →
                   </Link>
