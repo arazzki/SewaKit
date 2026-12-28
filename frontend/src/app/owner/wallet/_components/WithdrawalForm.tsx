@@ -1,38 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Info, Landmark } from "lucide-react";
 import { toast } from "sonner";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { toApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
-import { MIN_WITHDRAWAL, requestWithdrawal, type Withdrawal } from "@/lib/owner";
+import { MIN_WITHDRAWAL, requestWithdrawal, type BankAccount } from "@/lib/owner";
 
-const BANKS = ["BCA", "Mandiri", "BNI", "BRI", "BSI", "CIMB Niaga", "Bank Jago", "SeaBank"];
-
-const LABEL = "mb-1.5 block text-xs font-semibold text-ink";
+const ACCOUNT_SETTINGS = "/profile#rekening";
 
 export default function WithdrawalForm({
   balance,
-  lastUsed,
+  bankAccount,
   onRequested,
 }: {
   balance: number;
-  /** Rekening penarikan terakhir dipakai sebagai isian awal. */
-  lastUsed?: Withdrawal;
+  /** Diatur di Profil. `null` kalau belum pernah diisi. */
+  bankAccount: BankAccount | null;
   onRequested: () => void;
 }) {
   const [amount, setAmount] = useState("");
-  const [bank, setBank] = useState(lastUsed?.bankName ?? BANKS[0]);
-  const [accountNumber, setAccountNumber] = useState(lastUsed?.accountNumber ?? "");
-  const [accountName, setAccountName] = useState(lastUsed?.accountName ?? "");
   const [isConfirming, setIsConfirming] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  const canWithdraw = balance >= MIN_WITHDRAWAL;
+  const hasBalance = balance >= MIN_WITHDRAWAL;
+  const canWithdraw = hasBalance && bankAccount !== null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!bankAccount) return;
     if (!isConfirming) {
       setIsConfirming(true);
       return;
@@ -40,12 +38,7 @@ export default function WithdrawalForm({
 
     setIsSending(true);
     try {
-      await requestWithdrawal({
-        amount: Number(amount),
-        bank_name: bank,
-        account_number: accountNumber,
-        account_name: accountName,
-      });
+      await requestWithdrawal(Number(amount), bankAccount);
       toast.success("Penarikan diajukan. Admin akan mentransfer ke rekening Anda.");
       setAmount("");
       onRequested();
@@ -62,13 +55,45 @@ export default function WithdrawalForm({
         Tarik Dana ke Rekening
       </h2>
 
+      {!hasBalance && (
+        <p className="mb-4 flex items-start gap-2 rounded-xl border border-warning-border bg-warning-subtle p-3.5 text-xs leading-relaxed text-warning-ink">
+          <Info className="mt-px size-4 shrink-0" />
+          <span>
+            Saldo Anda belum bisa ditarik. Minimal penarikan {formatRupiah(MIN_WITHDRAWAL)}, dan saldo
+            terisi setelah sewa barang Anda selesai.
+          </span>
+        </p>
+      )}
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-canvas p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Landmark className="size-5 shrink-0 text-ink-subtle" />
+          <div className="min-w-0 text-xs">
+            <p className="text-ink-subtle">Rekening tujuan</p>
+            {bankAccount ? (
+              <p className="mt-0.5 break-words font-semibold text-ink">
+                {bankAccount.bankName} <span className="font-mono">{bankAccount.accountNumber}</span> a.n.{" "}
+                {bankAccount.accountName}
+              </p>
+            ) : (
+              <p className="mt-0.5 font-semibold text-ink">Belum diatur</p>
+            )}
+          </div>
+        </div>
+        {!isConfirming && (
+          <Link href={ACCOUNT_SETTINGS} className="text-xs font-semibold text-accent-ink hover:underline">
+            {bankAccount ? "Ubah" : "Atur rekening"}
+          </Link>
+        )}
+      </div>
+
       <form onSubmit={handleSubmit}>
-        <fieldset disabled={isConfirming || !canWithdraw} className="space-y-4">
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="amount" className={LABEL}>
-                Nominal (Rp)
-              </label>
+        <fieldset disabled={isConfirming || !canWithdraw}>
+          <div className="flex items-center justify-between">
+            <label htmlFor="amount" className="mb-1.5 block text-xs font-semibold text-ink">
+              Nominal (Rp)
+            </label>
+            {canWithdraw && (
               <button
                 type="button"
                 onClick={() => setAmount(String(balance))}
@@ -76,71 +101,28 @@ export default function WithdrawalForm({
               >
                 Tarik semua
               </button>
-            </div>
-            <Input
-              id="amount"
-              type="number"
-              required
-              min={MIN_WITHDRAWAL}
-              max={balance}
-              step={1}
-              placeholder="100000"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="font-mono"
-            />
+            )}
           </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="bank" className={LABEL}>
-                Bank
-              </label>
-              <select
-                id="bank"
-                value={bank}
-                onChange={(e) => setBank(e.target.value)}
-                className="h-10 w-full rounded-xl border border-hairline bg-surface px-3.5 text-sm text-ink focus:border-ink focus:outline-none"
-              >
-                {[...new Set([...BANKS, bank])].map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="account-number" className={LABEL}>
-                Nomor rekening
-              </label>
-              <Input
-                id="account-number"
-                required
-                inputMode="numeric"
-                pattern="[0-9]{5,30}"
-                title="5 sampai 30 angka, tanpa spasi"
-                value={accountNumber}
-                onChange={(e) => setAccountNumber(e.target.value)}
-                className="font-mono"
-              />
-            </div>
-          </div>
-          <div>
-            <label htmlFor="account-name" className={LABEL}>
-              Nama pemilik rekening
-            </label>
-            <Input
-              id="account-name"
-              required
-              maxLength={150}
-              value={accountName}
-              onChange={(e) => setAccountName(e.target.value)}
-            />
-          </div>
+          <Input
+            id="amount"
+            type="number"
+            required
+            min={MIN_WITHDRAWAL}
+            max={balance}
+            step={1}
+            placeholder="100000"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="font-mono"
+          />
         </fieldset>
 
-        {isConfirming ? (
+        {isConfirming && bankAccount ? (
           <div role="alert" className="mt-5 space-y-3 rounded-xl border border-hairline bg-canvas p-4 text-xs text-ink">
             <p>
-              Tarik <strong>{formatRupiah(Number(amount))}</strong> ke {bank} {accountNumber} a.n.{" "}
-              {accountName}? Sisa saldo {formatRupiah(balance - Number(amount))}.
+              Tarik <strong>{formatRupiah(Number(amount))}</strong> ke {bankAccount.bankName}{" "}
+              {bankAccount.accountNumber} a.n. {bankAccount.accountName}? Sisa saldo{" "}
+              {formatRupiah(balance - Number(amount))}.
             </p>
             <div className="flex gap-2">
               <Button type="submit" size="sm" disabled={isSending}>
@@ -157,10 +139,8 @@ export default function WithdrawalForm({
             <ArrowUpRight className="size-4" />
           </Button>
         )}
-        {!canWithdraw && (
-          <p className="mt-3 text-xs text-ink-muted">
-            Penarikan minimal {formatRupiah(MIN_WITHDRAWAL)}. Saldo terisi setelah sewa selesai.
-          </p>
+        {hasBalance && !bankAccount && (
+          <p className="mt-3 text-xs text-ink-muted">Atur rekening tujuan dulu sebelum menarik dana.</p>
         )}
       </form>
     </section>

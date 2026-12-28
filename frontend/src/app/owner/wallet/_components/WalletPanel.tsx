@@ -35,7 +35,7 @@ export default function WalletPanel() {
   if (error) return <RentalError error={error} redirect="/owner/wallet" onRetry={reload} />;
   if (!wallet) return <RentalLoading />;
 
-  const { summary, credits, withdrawals, week } = wallet;
+  const { summary, credits, withdrawals, week, bankAccount } = wallet;
   const stats = [
     { label: "Total pendapatan", value: summary.totalEarned, icon: TrendingUp },
     { label: "Penarikan diproses", value: summary.pendingWithdrawal, icon: Clock },
@@ -66,7 +66,7 @@ export default function WalletPanel() {
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <WithdrawalForm balance={summary.balance} lastUsed={withdrawals[0]} onRequested={reload} />
+        <WithdrawalForm balance={summary.balance} bankAccount={bankAccount} onRequested={reload} />
         <WeeklyIncome week={week} />
       </div>
 

@@ -62,6 +62,8 @@ Route::prefix('owner')->middleware('auth')->group(function () {
 
     Route::get('wallet', [WalletController::class, 'show']);
     Route::get('wallet/credits', [WalletController::class, 'credits']);
+    Route::get('bank-account', [WalletController::class, 'bankAccount']);
+    Route::put('bank-account', [WalletController::class, 'updateBankAccount']);
     Route::get('withdrawals', [WalletController::class, 'withdrawals']);
     Route::post('withdrawals', [WalletController::class, 'requestWithdrawal']);
 });

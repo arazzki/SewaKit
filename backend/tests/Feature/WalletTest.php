@@ -82,6 +82,44 @@ class WalletTest extends TestCase
         $this->assertWallet(0, 0, 0, 0);
     }
 
+    public function test_owner_saves_bank_account_even_with_empty_wallet(): void
+    {
+        $url = '/api/owner/bank-account';
+        $account = ['bank_name' => 'BCA', 'account_number' => '0123456789', 'account_name' => 'Siti Aminah'];
+
+        $this->getJson($url)->assertUnauthorized();
+        $this->putJson($url, $account)->assertUnauthorized();
+        $this->actingAs($this->owner)->getJson($url)->assertOk()->assertExactJson(['data' => null]);
+
+        $this->putJson($url, $account)->assertOk();
+        $this->putJson($url, [...$account, 'bank_name' => 'BRI'])->assertOk();
+        $this->getJson($url)->assertExactJson(['data' => [
+            'bankName' => 'BRI', 'accountNumber' => '0123456789', 'accountName' => 'Siti Aminah',
+        ]]);
+
+        $this->actingAs($this->admin)->getJson($url)->assertExactJson(['data' => null]);
+        $this->assertWallet(0, 0, 0, 0);
+    }
+
+    public function test_bank_account_must_be_valid(): void
+    {
+        $this->actingAs($this->owner)->putJson('/api/owner/bank-account', ['account_number' => '12-34'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['bank_name', 'account_number', 'account_name']);
+    }
+
+    public function test_changing_bank_account_keeps_earlier_withdrawals(): void
+    {
+        $this->earn(100_000);
+        $this->withdraw(20_000)->assertCreated();
+
+        $this->putJson('/api/owner/bank-account', [
+            'bank_name' => 'BRI', 'account_number' => '99999', 'account_name' => 'Siti',
+        ])->assertOk();
+
+        $this->assertSame('1234567890', Withdrawal::firstOrFail()->account_number);
+    }
+
     public function test_finished_rentals_fill_the_wallet(): void
     {
         $rental = $this->earn(100_000);

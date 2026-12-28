@@ -10,6 +10,7 @@ import Input from '@/components/ui/input';
 import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
 import { api, ApiError, toApiError } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
+import BankAccountCard from './_components/BankAccountCard';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -245,6 +246,8 @@ export default function ProfilePage() {
             </Button>
           </form>
         </Card>
+
+        {session.role !== 'moderator' && <BankAccountCard />}
 
         <Card className="p-6">
           <h3 className="text-base font-bold text-ink mb-4">
