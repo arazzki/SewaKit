@@ -398,7 +398,7 @@ function CatalogFilterContent({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-accent"
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-ink-muted"
           >
             <RotateCcw className="size-3.5" />
             <span>Reset Seluruh Filter</span>

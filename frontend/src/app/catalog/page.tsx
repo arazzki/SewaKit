@@ -35,7 +35,7 @@ export default function CatalogPage() {
         actions={
           <Link
             href="/rentals/request"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas transition hover:bg-accent"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas transition hover:bg-ink-muted"
           >
             <span>Ajukan Sewa</span>
             <ArrowUpRight className="size-3.5" />

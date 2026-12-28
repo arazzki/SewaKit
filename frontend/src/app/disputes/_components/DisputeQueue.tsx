@@ -67,7 +67,7 @@ function DecisionForm({ handover, onDone }: { handover: Handover; onDone: () => 
           className="w-full rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink focus:border-ink focus:outline-none"
         />
       </div>
-      <Button type="submit" variant="accent" disabled={isSending}>
+      <Button type="submit" disabled={isSending}>
         {isSending ? "Menyimpan..." : "Simpan Keputusan"}
       </Button>
     </form>

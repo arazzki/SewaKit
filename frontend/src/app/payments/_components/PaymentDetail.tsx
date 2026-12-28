@@ -150,7 +150,6 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
               )}
             </p>
             <Button
-              variant="accent"
               size="lg"
               className="w-full"
               disabled={isRedirecting}

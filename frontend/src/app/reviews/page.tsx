@@ -275,7 +275,7 @@ function ReviewsContent() {
                         <img src={image.preview} alt="Preview" className="w-full h-32 object-cover" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                           <Button
-                            variant="accent"
+                            variant="danger-solid"
                             size="icon"
                             type="button"
                             aria-label="Hapus foto"

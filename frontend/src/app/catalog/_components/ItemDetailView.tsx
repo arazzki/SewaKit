@@ -129,7 +129,7 @@ function EmptyState({
       <p className="mt-1 text-xs text-ink-muted">{message}</p>
       <Link
         href="/catalog"
-        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-accent"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-ink-muted"
       >
         Kembali ke katalog
       </Link>

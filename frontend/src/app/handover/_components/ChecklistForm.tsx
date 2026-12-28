@@ -251,7 +251,7 @@ export default function ChecklistForm({
                   type="button"
                   onClick={() => removePhoto(photo.url)}
                   aria-label={`Hapus foto ${photo.name}`}
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white hover:bg-accent"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white hover:bg-ink-muted"
                 >
                   <X className="size-3" />
                 </button>
@@ -288,7 +288,7 @@ export default function ChecklistForm({
         type="button"
         onClick={handleSubmit}
         disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-accent disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-ink-muted disabled:cursor-wait disabled:opacity-70"
       >
         {submitting && <Loader2 className="size-3.5 animate-spin" />}
         {submitLabel}

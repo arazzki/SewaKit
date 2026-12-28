@@ -229,7 +229,7 @@ export default function CancellationAndNoShowPage() {
             </Link>
             <Link
               href="/disputes"
-              className="rounded-xl border border-ink bg-ink px-3.5 py-2 text-xs font-semibold text-canvas transition hover:bg-accent hover:border-accent"
+              className="rounded-xl border border-ink bg-ink px-3.5 py-2 text-xs font-semibold text-canvas transition hover:bg-ink-muted hover:border-ink-muted"
             >
               Pusat Deposit &amp; Klaim →
             </Link>

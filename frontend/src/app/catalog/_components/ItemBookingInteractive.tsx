@@ -317,7 +317,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
       <div className="mt-5 space-y-2">
         <Link
           href={`/rentals/request?item=${item.id}`}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition hover:bg-accent"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition hover:bg-ink-muted"
         >
           <Clock className="size-4" />
           <span>Ajukan Sewa &amp; Hold 24 Jam</span>

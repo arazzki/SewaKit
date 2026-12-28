@@ -238,11 +238,12 @@ export default function OwnerIncomingRequestsPage() {
                         <div className="flex gap-2">
                           <Button
                             type="submit"
-                            variant="accent"
+                            variant="danger-solid"
                             size="xs"
                             disabled={busyId !== null}
                             className="flex-1"
                           >
+                            <X className="size-3.5" />
                             Konfirmasi Tolak
                           </Button>
                           <Button

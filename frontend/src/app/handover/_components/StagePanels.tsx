@@ -14,6 +14,7 @@ import {
   Wallet,
   Scale,
   Loader2,
+  X,
 } from "lucide-react";
 import {
   formatDate,
@@ -26,6 +27,7 @@ import type { ChecklistSubmission } from "@/lib/handover";
 import ChecklistComparison, { countWorsened } from "./ChecklistComparison";
 import ChecklistForm from "./ChecklistForm";
 import ChecklistPhotos from "./ChecklistPhotos";
+import Button from "@/components/ui/button";
 
 export type Role = "PENYEWA" | "PEMILIK";
 
@@ -258,7 +260,7 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
             type="button"
             onClick={confirmCode}
             disabled={confirming}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-xs font-semibold text-canvas transition hover:bg-accent disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-xs font-semibold text-canvas transition hover:bg-ink-muted disabled:cursor-wait disabled:opacity-70"
           >
             {confirming && <Loader2 className="size-3.5 animate-spin" />}
             Verifikasi &amp; Mulai Masa Sewa
@@ -466,43 +468,50 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
             </p>
           )}
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              variant="danger-solid"
               onClick={submitObjection}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-danger-hover disabled:cursor-wait disabled:opacity-70"
+              className="h-auto min-h-11 whitespace-normal font-semibold"
             >
               {busy && <Loader2 className="size-3.5 animate-spin" />}
               Eskalasi Sengketa ke Admin
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setObjecting(false)}
-              className="rounded-xl border border-hairline bg-surface px-4 py-2.5 text-xs font-medium text-ink-muted hover:bg-canvas"
+              disabled={busy}
+              className="h-auto min-h-11 whitespace-normal"
             >
               Batal
-            </button>
+            </Button>
           </div>
         </Section>
       ) : (
         <div className="space-y-2">
           <div className="flex flex-col gap-2.5 sm:flex-row">
-            <button
-              type="button"
+            <Button
+              variant="forest"
               onClick={() => void run(actions.confirmReturn, setActionError)}
               disabled={busy}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-forest disabled:cursor-wait disabled:opacity-70"
+              className="h-auto min-h-11 flex-1 whitespace-normal font-semibold"
             >
-              {busy && <Loader2 className="size-3.5 animate-spin" />}
+              {busy ? (
+                <Loader2 className="size-3.5 shrink-0 animate-spin" />
+              ) : (
+                <Check className="size-3.5 shrink-0" />
+              )}
               Setujui Pemeriksaan &amp; Selesaikan Sewa
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
               onClick={() => setObjecting(true)}
-              className="flex-1 rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-xs font-semibold text-danger transition hover:bg-danger hover:text-white"
+              disabled={busy}
+              className="h-auto min-h-11 flex-1 whitespace-normal font-semibold"
             >
+              <X className="size-3.5 shrink-0" />
               Ajukan Sengketa Pemeriksaan
-            </button>
+            </Button>
           </div>
           {actionError && (
             <p role="alert" className="text-xs font-semibold text-danger">
@@ -551,7 +560,7 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
           <div className="flex flex-wrap gap-2.5">
             <Link
               href="/reviews"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-accent"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-ink-muted"
             >
               <Star className="size-3.5" />
               <span>Beri Rating &amp; Ulasan Transaksi →</span>

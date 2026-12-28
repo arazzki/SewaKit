@@ -35,6 +35,14 @@ function tsxFiles() {
     .map((file) => `${src}${file}`);
 }
 
+/** Nama file .tsx di `dir` (relatif ke frontend) yang isinya cocok dengan `pattern`. */
+function filesMatching(dir, pattern) {
+  return tsxFiles()
+    .filter((file) => `src/${file.slice(src.length).replaceAll("\\", "/")}`.startsWith(`${dir}/`))
+    .filter((file) => pattern.test(readFileSync(file, "utf8")))
+    .map((file) => file.slice(src.length));
+}
+
 test("skala teks", () => {
   assert.deepEqual(
     ["text-2xs", "text-xs", "text-sm", "text-base", "text-nav"].map(token),
@@ -76,4 +84,10 @@ test("tombol netral tidak berubah merah saat disorot", () => {
   const source = readFileSync(`${src}components/ui/button.tsx`, "utf8");
   assert.doesNotMatch(source, /bg-ink text-canvas[^"]*hover:bg-accent/);
   assert.doesNotMatch(source, /disabled:opacity-50/);
+});
+
+test("merah merek tidak dipakai untuk tombol di halaman", () => {
+  // Merah merek hanya untuk ajakan "Daftar" di components/Navbar.tsx.
+  assert.deepEqual(filesMatching("src/app", /variant="accent"|\bbg-accent px-/), []);
+  assert.deepEqual(filesMatching("src", /\bbg-ink\b[^"'`]*(?<!group-)hover:bg-accent\b/), []);
 });

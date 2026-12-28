@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import Button from "@/components/ui/button";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { toApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
@@ -116,13 +117,15 @@ export default function CancelForm({
             />
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="danger-solid"
+            size="lg"
             disabled={isSubmitting || !reason.trim() || !current?.settlement}
-            className="w-full rounded-xl bg-accent px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-hairline disabled:text-ink-subtle"
+            className="w-full font-semibold"
           >
             Konfirmasi Pembatalan
-          </button>
+          </Button>
         </form>
       </div>
 

@@ -43,7 +43,7 @@ function UnpaidRentals() {
               {formatRupiah(rental.rentalCost + rental.depositAmount)}
             </p>
           </div>
-          <Button href={`/payments?rental=${rental.id}`} variant="accent" size="sm">
+          <Button href={`/payments?rental=${rental.id}`} size="sm">
             <span>Bayar</span>
             <ArrowRight className="size-3.5" />
           </Button>

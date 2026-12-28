@@ -163,7 +163,7 @@ export default function NotificationsPage() {
           unreadCount > 0 ? (
             <button
               onClick={markAllAsRead}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas hover:bg-accent transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas hover:bg-ink-muted transition"
             >
               <CheckCheck className="h-4 w-4" /> Tandai Semua Dibaca ({unreadCount})
             </button>

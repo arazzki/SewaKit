@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import Button from "@/components/ui/button";
 import { useNow } from "@/components/rentals/Countdown";
 import { toApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
@@ -121,14 +122,16 @@ export default function NoShowForm({
             />
           </div>
 
-          <button
+          <Button
             type="submit"
+            variant="danger-solid"
+            size="lg"
             disabled={isSubmitting || isTooEarly || !photo || isPhotoTooLarge}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-xs font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-hairline disabled:text-ink-subtle"
+            className="w-full font-semibold"
           >
             <AlertTriangle className="size-4" />
             <span>Kirim Laporan</span>
-          </button>
+          </Button>
         </form>
       </div>
 

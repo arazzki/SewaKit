@@ -421,7 +421,7 @@ export function ExpandableCard({
                               action.onClick?.();
                               setOpen(false);
                             }}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-accent"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-ink-muted"
                           >
                             <span>{action.label}</span>
                             <ArrowUpRight className="size-3.5" />
@@ -430,7 +430,7 @@ export function ExpandableCard({
                           <button
                             type="button"
                             onClick={action.onClick}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-accent"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-ink-muted"
                           >
                             {action.label}
                           </button>
