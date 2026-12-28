@@ -46,6 +46,11 @@ export default function BankAccountCard() {
     }
   }, []);
 
+  const retry = () => {
+    setLoadError(null);
+    setReloadKey((key) => key + 1);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
@@ -68,7 +73,7 @@ export default function BankAccountCard() {
       {loadError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-xs text-danger">
           <span>{loadError}</span>
-          <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
+          <Button variant="outline" size="sm" onClick={retry}>
             Coba lagi
           </Button>
         </div>

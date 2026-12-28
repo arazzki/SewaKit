@@ -182,7 +182,7 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
                 {formatDateTime(rental.paidAt)}.
                 {rental.status === "SIAP_COD" && " Kontak untuk janjian COD sudah terbuka."}
               </p>
-              <Button href={`/rentals/${rental.id}`} variant="forest" size="sm">
+              <Button href={`/rentals/${rental.id}`} size="sm">
                 {rental.status === "SIAP_COD" ? "Lihat Kontak COD" : "Lihat Pesanan"}
               </Button>
             </div>

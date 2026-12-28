@@ -201,7 +201,7 @@ export default function OwnerIncomingRequestsPage() {
                     ) : (
                       <Button
                         href={`/rentals/${rental.id}`}
-                        variant={rental.status === "SIAP_COD" ? "forest" : "outline"}
+                        variant={rental.status === "SIAP_COD" ? "default" : "outline"}
                         className="w-full"
                       >
                         <span>

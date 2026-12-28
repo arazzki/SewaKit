@@ -184,7 +184,6 @@ function BookingForm({
             {formFeedback.createdId && (
               <Button
                 href={`/rentals/${formFeedback.createdId}`}
-                variant="forest"
                 size="xs"
               >
                 <span>Lihat Pesanan</span>
@@ -351,9 +350,9 @@ function BookingForm({
             className="h-auto min-h-11 w-full text-xs font-semibold"
           >
             {isSubmitting ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 shrink-0 animate-spin" />
             ) : (
-              <Clock className="size-4" />
+              <Clock className="size-4 shrink-0" />
             )}
             <span>
               {isOutOfStock ? "Stok Alat Sedang Habis" : "Kirim Pengajuan & Tahan Jadwal 24 Jam"}
@@ -548,7 +547,7 @@ function RenterBookingContent() {
                     )}
                     <Button
                       href={`/rentals/${rental.id}`}
-                      variant={rental.status === "SIAP_COD" ? "forest" : "outline"}
+                      variant={rental.status === "SIAP_COD" ? "default" : "outline"}
                       size="xs"
                     >
                       <span>
