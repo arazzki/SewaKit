@@ -29,11 +29,11 @@ Permintaan: teks dibesarkan sedikit, terutama navigasi; audit seluruh tampilan; 
 
 | Nama | Sekarang | Baru |
 |---|---|---|
-| `text-2xs` (baru, paling kecil di web) | 10px dan 11px | 12px |
-| `text-xs` | 12px | 13px |
-| `text-sm` | 14px | 15px |
-| `text-base` | 16px | 17px |
-| `text-nav` (baru) | 12px | 14px di layar 1280px ke atas, 13px di 1024 sampai 1279px |
+| `text-2xs` (baru, paling kecil di web) | 10px dan 11px | 13px |
+| `text-xs` | 12px | 15px |
+| `text-sm` | 14px | 16px |
+| `text-base` | 16px | 18px |
+| `text-nav` (baru) | 12px | 15px di layar 1280px ke atas, 13px di 1024 sampai 1279px |
 
 Navigasi tetap satu baris di 1024, 1280, dan 1440px untuk tamu, mahasiswa, dan moderator. Tidak ada halaman yang bisa digeser ke samping di 390px dan 1440px.
 

@@ -242,7 +242,7 @@ function NavDropdown({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        className={`relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+        className={`relative inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
           isActive
             ? "text-canvas"
             : isOpen || isHovered
@@ -253,7 +253,7 @@ function NavDropdown({
         <NavPillSurface isActive={isActive} isHovered={isHovered || isOpen} />
         <span className="relative z-10">{label}</span>
         {typeof badgeCount === "number" && badgeCount > 0 && (
-          <span className="relative z-10 rounded-full bg-accent px-1.5 py-0.2 font-mono text-xs font-bold text-white">
+          <span className="relative z-10 rounded-full bg-accent px-1.5 py-0.2 font-mono text-2xs font-bold text-white">
             {badgeCount}
           </span>
         )}
@@ -501,7 +501,7 @@ export default function Navbar() {
                 setHoveredNav("beranda");
                 setOpenDropdown((prev) => (prev === "akun" ? prev : null));
               }}
-              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
                 isBerandaActive
                   ? "text-canvas"
                   : hoveredNav === "beranda"
@@ -532,7 +532,7 @@ export default function Navbar() {
                 href="/catalog"
                 onClick={closeAllMenus}
                 aria-expanded={openDropdown === "katalog"}
-                className={`relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+                className={`relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
                   isCatalogActive
                     ? "text-canvas"
                     : hoveredNav === "katalog" || openDropdown === "katalog"
@@ -632,7 +632,7 @@ export default function Navbar() {
                   setHoveredNav("cara-kerja");
                   setOpenDropdown((prev) => (prev === "akun" ? prev : null));
                 }}
-                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
                   isCaraKerjaActive
                     ? "text-canvas"
                     : hoveredNav === "cara-kerja"
@@ -655,7 +655,7 @@ export default function Navbar() {
                   setHoveredNav("sewakan");
                   setOpenDropdown((prev) => (prev === "akun" ? prev : null));
                 }}
-                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
                   hoveredNav === "sewakan"
                     ? "text-ink"
                     : "text-ink-muted hover:text-ink"
@@ -730,7 +730,7 @@ export default function Navbar() {
                 setHoveredNav("bantuan");
                 setOpenDropdown((prev) => (prev === "akun" ? prev : null));
               }}
-              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
                 isBantuanActive
                   ? "text-canvas"
                   : hoveredNav === "bantuan"
@@ -783,7 +783,7 @@ export default function Navbar() {
                     href={item.href}
                     onClick={closeAllMenus}
                     onMouseEnter={() => setHoveredNav(item.key)}
-                    className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs xl:text-nav font-medium transition-colors ${
+                    className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-2xs xl:text-nav font-medium transition-colors ${
                       active
                         ? "text-canvas"
                         : hoveredNav === item.key
@@ -856,7 +856,7 @@ export default function Navbar() {
                       )
                     }
                     aria-expanded={openDropdown === "akun"}
-                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-xs xl:text-nav font-semibold transition ${
+                    className={`inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-2xs xl:text-nav font-semibold transition ${
                       isUserMenuActive || openDropdown === "akun"
                         ? "border-ink bg-ink text-canvas"
                         : "border-ink/12 bg-white/60 text-ink backdrop-blur-md hover:border-ink/35 hover:bg-white/85"
@@ -1108,7 +1108,7 @@ export default function Navbar() {
                       <span>{item.label}</span>
                       {typeof item.badgeCount === "number" &&
                         item.badgeCount > 0 && (
-                          <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-xs font-bold text-white">
+                          <span className="rounded bg-accent px-1.5 py-0.5 font-mono text-2xs font-bold text-white">
                             {item.badgeCount}
                           </span>
                         )}
