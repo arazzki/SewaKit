@@ -1,18 +1,20 @@
+import type { Metadata } from "next";
 import { Package } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import WalletPanel from "./_components/WalletPanel";
 
+export const metadata: Metadata = { title: "Dompet - SewaKit" };
+
 export default function WalletPage() {
   return (
     <div className="flex min-h-screen flex-col text-ink">
       <PageHeader
-        eyebrow="Panel Pemilik"
-        title="Dompet Pendapatan & Penarikan Dana"
+        title="Dompet"
         actions={
           <Button href="/owner/items" variant="outline">
             <Package className="size-3.5" />
-            Kelola Barang
+            Barang Saya
           </Button>
         }
       />

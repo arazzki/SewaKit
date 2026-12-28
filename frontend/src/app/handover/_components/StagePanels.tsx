@@ -5,8 +5,6 @@ import { useState, type ReactNode } from "react";
 import {
   Copy,
   Check,
-  KeyRound,
-  ShieldCheck,
   AlertTriangle,
   Clock,
   CheckCircle2,
@@ -14,6 +12,7 @@ import {
   Wallet,
   Scale,
   Loader2,
+  X,
 } from "lucide-react";
 import {
   formatDate,
@@ -26,6 +25,7 @@ import type { ChecklistSubmission } from "@/lib/handover";
 import ChecklistComparison, { countWorsened } from "./ChecklistComparison";
 import ChecklistForm from "./ChecklistForm";
 import ChecklistPhotos from "./ChecklistPhotos";
+import Button from "@/components/ui/button";
 
 export type Role = "PENYEWA" | "PEMILIK";
 
@@ -117,29 +117,20 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
   if (role === "PENYEWA") {
     if (!rental.pickupChecklist) {
       return (
-        <Section title="Langkah 1 - Inspeksi Fisik Komponen Saat Pengambilan COD">
-          <InfoBox icon={<ShieldCheck className="size-4 text-ink" />}>
-            Periksa setiap komponen di titik COD lalu isi checklist kondisi
-            awal.
-          </InfoBox>
+        <Section title="1. Cek kondisi barang">
           <ChecklistForm
             components={rental.components}
             filledBy="PENYEWA"
-            submitLabel="Simpan Checklist Awal & Terbitkan Token OTP 6-Digit"
+            submitLabel="Simpan & Tampilkan Kode"
             onSubmit={actions.submitPickupChecklist}
           />
         </Section>
       );
     }
     return (
-      <Section title="Langkah 2 - Tunjukkan Token OTP 6-Digit kepada Pemilik Alat">
+      <Section title="2. Tunjukkan kode ke pemilik">
         <div className="bg-tech-grid rounded-2xl border border-hairline bg-surface-subtle p-6 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
-            <KeyRound className="size-3" />
-            TOKEN VERIFIKASI SERAH TERIMA
-          </div>
-
-          <div className="mt-4 flex items-center justify-center gap-3">
+          <div className="flex items-center justify-center gap-3">
             <span className="rounded-xl border border-ink bg-surface px-5 py-3 font-mono text-3xl font-black tracking-[0.25em] text-ink sm:text-4xl">
               {formattedOtp}
             </span>
@@ -151,7 +142,7 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
                 setTimeout(() => setCopiedOtp(false), 2000);
               }}
               className="flex h-11 w-11 items-center justify-center rounded-xl border border-hairline bg-surface text-ink transition hover:border-ink"
-              title="Salin kode OTP"
+              title="Salin kode"
             >
               {copiedOtp ? (
                 <Check className="size-4 text-forest" />
@@ -162,8 +153,8 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
           </div>
 
           <p className="mx-auto mt-3 max-w-md text-xs text-ink-muted">
-            Berikan kode 6 digit ini ke <strong>{rental.ownerName}</strong>{" "}
-            setelah unit diterima.
+            Berikan ke <strong>{rental.ownerName}</strong> setelah barang Anda
+            terima.
           </p>
         </div>
 
@@ -179,10 +170,10 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
   // Sudut pandang Pemilik
   if (!rental.pickupChecklist) {
     return (
-      <Section title="Menunggu Penyewa Menyelesaikan Inspeksi Awal">
+      <Section title="Menunggu penyewa mengecek barang">
         <InfoBox icon={<Clock className="size-4 text-ink-muted" />}>
-          Serahkan unit ke <strong>{rental.renterName}</strong> untuk diperiksa
-          agar Token OTP terbit.
+          Serahkan barang ke <strong>{rental.renterName}</strong>. Kode muncul di
+          layar penyewa setelah dicek.
         </InfoBox>
         <div className="rounded-xl border border-hairline bg-surface-subtle p-4">
           <span className="block text-xs font-semibold text-ink-subtle">
@@ -208,7 +199,7 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
 
   async function confirmCode() {
     if (!/^\d{6}$/.test(codeInput)) {
-      setCodeError("Kode OTP wajib terdiri dari 6 digit angka.");
+      setCodeError("Kode wajib terdiri dari 6 digit angka.");
       return;
     }
     setConfirming(true);
@@ -222,9 +213,9 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
   }
 
   return (
-    <Section title="Verifikasi Token OTP 6-Digit dari Penyewa">
+    <Section title="Masukkan kode dari penyewa">
       <p className="text-xs text-ink-muted">
-        Hasil checklist awal yang dicatat oleh Penyewa:
+        Hasil pengecekan penyewa:
       </p>
       <ChecklistComparison
         components={rental.components}
@@ -239,7 +230,7 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
           htmlFor="handover-code"
           className="block text-xs font-bold uppercase tracking-wider text-ink"
         >
-          Masukkan Token OTP Serah Terima (6 Digit)
+          Kode 6 digit
         </label>
         <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
           <input
@@ -254,15 +245,14 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
             placeholder="000000"
             className="h-11 w-44 rounded-xl border border-hairline bg-surface px-4 font-mono text-lg font-bold tracking-[0.25em] text-ink focus:border-ink focus:outline-none"
           />
-          <button
-            type="button"
+          <Button
             onClick={confirmCode}
             disabled={confirming}
-            className="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-5 text-xs font-semibold text-canvas transition hover:bg-accent disabled:cursor-wait disabled:opacity-70"
+            className="h-auto min-h-11 whitespace-normal px-5 font-semibold"
           >
-            {confirming && <Loader2 className="size-3.5 animate-spin" />}
+            {confirming && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
             Verifikasi &amp; Mulai Masa Sewa
-          </button>
+          </Button>
           {/* Hanya di mode simulasi: di data asli, kode tidak pernah dikirim ke pemilik. */}
           {code && (
             <button
@@ -273,7 +263,7 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
               }}
               className="h-11 rounded-xl border border-hairline bg-surface px-3.5 font-mono text-xs font-medium text-ink-muted transition hover:border-ink hover:text-ink"
             >
-              Isi OTP Demo ({code})
+              Isi kode demo ({code})
             </button>
           )}
         </div>
@@ -318,11 +308,11 @@ export function ActiveRentalPanel({
       )}
 
       {role === "PEMILIK" ? (
-        <Section title="Inspeksi Pengembalian Alat oleh Pemilik">
+        <Section title="Cek barang yang kembali">
           <ChecklistForm
             components={rental.components}
             filledBy="PEMILIK"
-            submitLabel="Kirim Hasil Audit Pengembalian ke Penyewa"
+            submitLabel="Kirim Hasil ke Penyewa"
             onSubmit={actions.submitReturnChecklist}
           />
         </Section>
@@ -333,7 +323,7 @@ export function ActiveRentalPanel({
         </InfoBox>
       )}
 
-      <Section title="Rekaman Kondisi Awal Saat Pengambilan">
+      <Section title="Kondisi saat diambil">
         <ChecklistComparison
           components={rental.components}
           pickup={rental.pickupChecklist}
@@ -429,7 +419,7 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
     <div className="space-y-6">
       <ReturnSummary rental={rental} />
 
-      <Section title="Komparasi Kondisi Awal vs Pengembalian">
+      <Section title="Perbandingan kondisi">
         <ChecklistComparison
           components={rental.components}
           pickup={rental.pickupChecklist}
@@ -449,7 +439,7 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
           <strong>{rental.renterName}</strong>.
         </InfoBox>
       ) : objecting ? (
-        <Section title="Formulir Keberatan ke Moderator Admin">
+        <Section title="Ajukan keberatan">
           <textarea
             value={reason}
             onChange={(event) => {
@@ -466,43 +456,50 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
             </p>
           )}
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              variant="danger-solid"
               onClick={submitObjection}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-danger-hover disabled:cursor-wait disabled:opacity-70"
+              className="h-auto min-h-11 whitespace-normal font-semibold"
             >
-              {busy && <Loader2 className="size-3.5 animate-spin" />}
-              Eskalasi Sengketa ke Admin
-            </button>
-            <button
-              type="button"
+              {busy && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
+              Kirim Keberatan ke Admin
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => setObjecting(false)}
-              className="rounded-xl border border-hairline bg-surface px-4 py-2.5 text-xs font-medium text-ink-muted hover:bg-canvas"
+              disabled={busy}
+              className="h-auto min-h-11 whitespace-normal"
             >
               Batal
-            </button>
+            </Button>
           </div>
         </Section>
       ) : (
         <div className="space-y-2">
           <div className="flex flex-col gap-2.5 sm:flex-row">
-            <button
-              type="button"
+            <Button
+              variant="forest"
               onClick={() => void run(actions.confirmReturn, setActionError)}
               disabled={busy}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-forest disabled:cursor-wait disabled:opacity-70"
+              className="h-auto min-h-11 flex-1 whitespace-normal font-semibold"
             >
-              {busy && <Loader2 className="size-3.5 animate-spin" />}
+              {busy ? (
+                <Loader2 className="size-3.5 shrink-0 animate-spin" />
+              ) : (
+                <Check className="size-3.5 shrink-0" />
+              )}
               Setujui Pemeriksaan &amp; Selesaikan Sewa
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
               onClick={() => setObjecting(true)}
-              className="flex-1 rounded-xl border border-danger-border bg-danger-subtle px-4 py-3 text-xs font-semibold text-danger transition hover:bg-danger hover:text-white"
+              disabled={busy}
+              className="h-auto min-h-11 flex-1 whitespace-normal font-semibold"
             >
-              Ajukan Sengketa Pemeriksaan
-            </button>
+              <X className="size-3.5 shrink-0" />
+              Ajukan Keberatan
+            </Button>
           </div>
           {actionError && (
             <p role="alert" className="text-xs font-semibold text-danger">
@@ -551,7 +548,7 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
           <div className="flex flex-wrap gap-2.5">
             <Link
               href="/reviews"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-accent"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-ink-muted"
             >
               <Star className="size-3.5" />
               <span>Beri Rating &amp; Ulasan Transaksi →</span>

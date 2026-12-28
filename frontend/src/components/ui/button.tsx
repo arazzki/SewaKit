@@ -36,13 +36,13 @@ export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps;
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   default:
-    "border border-ink bg-ink text-canvas hover:bg-accent hover:border-accent shadow-[0_8px_20px_-10px_rgba(20,20,19,0.5)]",
+    "border border-ink bg-ink text-canvas hover:bg-ink-muted hover:border-ink-muted shadow-[0_8px_20px_-10px_rgba(20,20,19,0.5)]",
   primary:
-    "border border-ink bg-ink text-canvas hover:bg-accent hover:border-accent shadow-[0_8px_20px_-10px_rgba(20,20,19,0.5)]",
+    "border border-ink bg-ink text-canvas hover:bg-ink-muted hover:border-ink-muted shadow-[0_8px_20px_-10px_rgba(20,20,19,0.5)]",
   accent:
     "border border-accent bg-accent text-white hover:bg-accent-hover hover:border-accent-hover shadow-[0_8px_22px_-8px_rgba(200,62,43,0.55)]",
   forest:
-    "border border-forest bg-forest text-white hover:bg-forest-hover hover:border-forest-hover shadow-[0_8px_20px_-10px_rgba(27,67,50,0.45)]",
+    "border border-confirm bg-confirm text-white hover:bg-confirm-hover hover:border-confirm-hover shadow-[0_8px_20px_-10px_rgba(31,122,77,0.45)]",
   outline:
     "border border-ink/12 bg-white/60 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md hover:border-ink/35 hover:bg-white/85",
   secondary:
@@ -50,7 +50,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   ghost:
     "border border-transparent bg-transparent text-ink-muted hover:bg-white/55 hover:text-ink hover:backdrop-blur-md",
   danger:
-    "border border-danger-border bg-danger-subtle/80 text-danger backdrop-blur-md hover:bg-danger hover:border-danger hover:text-white",
+    "border border-danger bg-surface text-danger hover:bg-danger hover:text-white",
   "danger-solid":
     "border border-danger bg-danger text-white hover:bg-danger-hover hover:border-danger-hover shadow-2xs",
 };
@@ -63,6 +63,10 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   icon: "h-9 w-9 rounded-xl p-0",
 };
 
+/** Sama untuk semua varian, supaya tombol nonaktif tetap terbaca dan jelas tidak bisa diklik. */
+const DISABLED_CLASSES =
+  "disabled:pointer-events-none disabled:border-hairline disabled:bg-surface-strong disabled:text-ink-subtle disabled:shadow-none";
+
 export function buttonClasses({
   variant = "default",
   size = "md",
@@ -73,7 +77,8 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cx(
-    "inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-150 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 select-none",
+    "inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-150 active:scale-[0.985] select-none",
+    DISABLED_CLASSES,
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className,

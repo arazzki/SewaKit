@@ -125,7 +125,7 @@ export function InfoHoverCard({
         onFocus={handleOpen}
         onBlur={handleDelayedClose}
         onClick={() => setOpen((prev) => !prev)}
-        className="group inline-flex size-4.5 cursor-pointer items-center justify-center rounded-full border border-ink/10 bg-white/65 text-ink-subtle backdrop-blur-sm transition-colors hover:border-accent/30 hover:bg-accent-subtle hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:outline-none"
+        className="group inline-flex size-4.5 cursor-pointer items-center justify-center rounded-full border border-ink/10 bg-white/65 text-ink-subtle backdrop-blur-sm transition-colors hover:border-accent/30 hover:bg-accent-subtle hover:text-accent-ink focus-visible:ring-2 focus-visible:ring-accent/30 focus-visible:outline-none"
       >
         <Info className="size-3 transition-transform duration-200 group-hover:scale-110" />
       </button>
@@ -137,7 +137,7 @@ export function InfoHoverCard({
           onMouseEnter={handleOpen}
           onMouseLeave={handleDelayedClose}
           className={cn(
-            "glass-panel-strong absolute bottom-full z-40 mb-2 w-64 rounded-xl border p-3.5 text-left",
+            "glass-popover absolute bottom-full z-40 mb-2 w-64 rounded-xl border p-3.5 text-left",
             alignClasses,
           )}
         >
@@ -151,12 +151,12 @@ export function InfoHoverCard({
             {description}
           </p>
           {(footer || href) && (
-            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-surface-muted pt-2 text-[11px] text-ink-subtle">
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-surface-muted pt-2 text-2xs text-ink-subtle">
               <span>{footer}</span>
               {href && (
                 <Link
                   href={href}
-                  className="shrink-0 font-semibold text-accent hover:underline"
+                  className="shrink-0 font-semibold text-accent-ink hover:underline"
                 >
                   {hrefLabel}
                 </Link>

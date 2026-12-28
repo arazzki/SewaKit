@@ -217,7 +217,7 @@ export function ExpandableCard({
         layout="position"
         transition={morph}
         id={variant === "open" ? layout("label") : undefined}
-        className="mt-4 text-sm font-bold leading-snug tracking-tight text-ink sm:text-[15px]"
+        className="mt-4 text-sm font-bold leading-snug tracking-tight text-ink"
       >
         {title}
       </motion.h3>
@@ -274,7 +274,7 @@ export function ExpandableCard({
               {summary}
             </p>
           )}
-          <span className="mt-auto flex items-center gap-1 border-t border-surface-muted pt-3.5 text-xs font-semibold text-ink transition-colors group-hover:text-accent">
+          <span className="mt-auto flex items-center gap-1 border-t border-surface-muted pt-3.5 text-xs font-semibold text-ink transition-colors group-hover:text-accent-ink">
             <span>{cue}</span>
             <ArrowUpRight
               className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -308,7 +308,7 @@ export function ExpandableCard({
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby={layout("label")}
-                  className="glass-panel-strong relative flex max-h-[85dvh] w-full flex-col overflow-hidden border text-ink sm:max-h-[min(640px,85dvh)] sm:max-w-[520px]"
+                  className="glass-popover relative flex max-h-[85dvh] w-full flex-col overflow-hidden border text-ink sm:max-h-[min(640px,85dvh)] sm:max-w-[520px]"
                   style={{ borderRadius: phone ? "16px 16px 0 0" : 16 }}
                   drag={phone && !reduce ? "y" : false}
                   dragControls={drag}
@@ -421,7 +421,7 @@ export function ExpandableCard({
                               action.onClick?.();
                               setOpen(false);
                             }}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-accent"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-ink-muted"
                           >
                             <span>{action.label}</span>
                             <ArrowUpRight className="size-3.5" />
@@ -430,7 +430,7 @@ export function ExpandableCard({
                           <button
                             type="button"
                             onClick={action.onClick}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-accent"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition-colors hover:bg-ink-muted"
                           >
                             {action.label}
                           </button>

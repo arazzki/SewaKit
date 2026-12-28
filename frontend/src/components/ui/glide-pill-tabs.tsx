@@ -205,7 +205,7 @@ export function GlidePillTabs({
             {option.count !== undefined && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 font-mono text-[11px] leading-none transition-colors",
+                  "rounded-full px-1.5 py-0.5 font-mono text-2xs leading-none transition-colors",
                   selected
                     ? "bg-surface/15 text-canvas"
                     : "bg-surface-muted text-ink-subtle",

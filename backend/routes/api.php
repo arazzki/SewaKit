@@ -33,8 +33,8 @@ Route::get('/health', function () {
 
 // Fitur 1 & 2 (Azriel): Login, Manajemen Akun, Kategori & Dashboard Admin
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
@@ -62,6 +62,8 @@ Route::prefix('owner')->middleware('auth')->group(function () {
 
     Route::get('wallet', [WalletController::class, 'show']);
     Route::get('wallet/credits', [WalletController::class, 'credits']);
+    Route::get('bank-account', [WalletController::class, 'bankAccount']);
+    Route::put('bank-account', [WalletController::class, 'updateBankAccount']);
     Route::get('withdrawals', [WalletController::class, 'withdrawals']);
     Route::post('withdrawals', [WalletController::class, 'requestWithdrawal']);
 });

@@ -113,7 +113,7 @@ export default function DashboardSummary() {
                 >
                   <div className="flex items-start justify-between gap-2 text-xs">
                     <span className="font-bold text-ink">{location}</span>
-                    <span className="font-mono font-bold text-accent">{share}%</span>
+                    <span className="font-mono font-bold text-accent-ink">{share}%</span>
                   </div>
                   <div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">

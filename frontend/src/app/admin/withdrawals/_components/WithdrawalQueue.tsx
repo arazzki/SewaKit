@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Check, X } from "lucide-react";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
@@ -44,9 +45,11 @@ function Decision({ withdrawal, onDone }: { withdrawal: Withdrawal; onDone: () =
     return (
       <div className="flex gap-2 border-t border-surface-muted pt-4">
         <Button size="sm" variant="forest" onClick={() => setMode("approve")}>
+          <Check className="size-3.5" />
           Sudah Ditransfer
         </Button>
         <Button size="sm" variant="danger" onClick={() => setMode("reject")}>
+          <X className="size-3.5" />
           Tolak
         </Button>
       </div>
@@ -73,6 +76,7 @@ function Decision({ withdrawal, onDone }: { withdrawal: Withdrawal; onDone: () =
       )}
       <div className="flex gap-2">
         <Button type="submit" size="sm" variant={mode === "approve" ? "forest" : "danger-solid"} disabled={isSending}>
+          {mode === "approve" ? <Check className="size-3.5" /> : <X className="size-3.5" />}
           {isSending ? "Menyimpan..." : mode === "approve" ? "Ya, sudah ditransfer" : "Tolak penarikan"}
         </Button>
         <Button size="sm" variant="outline" disabled={isSending} onClick={() => setMode(null)}>

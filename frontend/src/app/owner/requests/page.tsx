@@ -60,8 +60,7 @@ export default function OwnerIncomingRequestsPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Panel Pemilik"
-        title="Permohonan Sewa Masuk"
+        title="Permohonan Masuk"
         actions={
           <>
             <Button href="/owner/items" variant="outline">
@@ -70,7 +69,7 @@ export default function OwnerIncomingRequestsPage() {
             </Button>
             <Button href="/owner/wallet" variant="outline" className="border-ink">
               <Wallet className="size-3.5 text-forest" />
-              <span>Dompet Pendapatan</span>
+              <span>Dompet</span>
             </Button>
           </>
         }
@@ -137,7 +136,7 @@ export default function OwnerIncomingRequestsPage() {
                       </div>
                       <div>
                         <span className="block text-xs text-ink-subtle">Jadwal Sewa</span>
-                        <strong className="font-mono text-accent">
+                        <strong className="font-mono text-accent-ink">
                           {rental.startDate} s/d {rental.endDate} ({rental.totalDays} hari)
                         </strong>
                       </div>
@@ -202,7 +201,7 @@ export default function OwnerIncomingRequestsPage() {
                     ) : (
                       <Button
                         href={`/rentals/${rental.id}`}
-                        variant={rental.status === "SIAP_COD" ? "forest" : "outline"}
+                        variant={rental.status === "SIAP_COD" ? "default" : "outline"}
                         className="w-full"
                       >
                         <span>
@@ -238,17 +237,19 @@ export default function OwnerIncomingRequestsPage() {
                         <div className="flex gap-2">
                           <Button
                             type="submit"
-                            variant="accent"
+                            variant="danger-solid"
                             size="xs"
                             disabled={busyId !== null}
                             className="flex-1"
                           >
+                            <X className="size-3.5" />
                             Konfirmasi Tolak
                           </Button>
                           <Button
                             type="button"
                             variant="outline"
                             size="xs"
+                            disabled={busyId !== null}
                             onClick={() => setRejectingId(null)}
                           >
                             Batal

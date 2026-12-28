@@ -129,7 +129,7 @@ function EmptyState({
       <p className="mt-1 text-xs text-ink-muted">{message}</p>
       <Link
         href="/catalog"
-        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-accent"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-ink-muted"
       >
         Kembali ke katalog
       </Link>
@@ -268,7 +268,7 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
         {/* Verified Student Owner Card */}
         <div className="rounded-2xl border border-hairline bg-surface p-5">
           <span className="block text-xs font-semibold text-ink-subtle">
-            IDENTITAS PEMILIK TERVERIFIKASI
+            PEMILIK ALAT
           </span>
           <div className="mt-3 flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink font-mono text-sm font-bold text-canvas">
@@ -291,7 +291,7 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-surface-muted pt-3.5 font-mono text-xs">
+          <div className="mt-4 border-t border-surface-muted pt-3.5 font-mono text-xs">
             <div className="rounded-xl bg-canvas p-2.5">
               <span className="block text-xs text-ink-subtle">
                 TRANSAKSI SUKSES
@@ -299,12 +299,6 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
               <span className="font-bold text-ink">
                 {item.completedRentals}× Sewa
               </span>
-            </div>
-            <div className="rounded-xl bg-canvas p-2.5">
-              <span className="block text-xs text-ink-subtle">
-                RESPON RATA-RATA
-              </span>
-              <span className="font-bold text-forest">&lt; 25 Menit</span>
             </div>
           </div>
 
@@ -316,7 +310,7 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
               <Star className="size-3.5 fill-accent text-accent" />
               <span>Lihat Ulasan &amp; Reputasi 2 Arah</span>
             </span>
-            <span className="font-mono text-accent">→</span>
+            <span className="font-mono text-accent-ink">→</span>
           </Link>
         </div>
       </aside>

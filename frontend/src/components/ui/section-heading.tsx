@@ -2,7 +2,6 @@ import React from "react";
 import { cx } from "@/utils/cx";
 
 export interface SectionHeadingProps {
-  eyebrow?: string;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -10,7 +9,6 @@ export interface SectionHeadingProps {
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   action,
@@ -24,17 +22,7 @@ export function SectionHeading({
       )}
     >
       <div>
-        {eyebrow && (
-          <span className="text-xs font-semibold text-accent">
-            {eyebrow}
-          </span>
-        )}
-        <h2
-          className={cx(
-            "text-2xl font-bold tracking-tight text-ink sm:text-3xl",
-            eyebrow && "mt-1",
-          )}
-        >
+        <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
           {title}
         </h2>
         {description && (

@@ -4,18 +4,24 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'nim' => 'nullable|string|max:30|unique:users,nim',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => ['bail', 'required', 'string', 'email', 'max:255', $this->emailIsFree(...)],
             'phone' => 'nullable|string|max:25',
             'password' => 'required|string|min:8|confirmed',
         ]);
@@ -38,6 +44,14 @@ class AuthController extends Controller
         ], 201);
     }
 
+    /** Akun lama bisa tersimpan dengan huruf besar, jadi dibandingkan tanpa beda huruf besar. */
+    private function emailIsFree(string $attribute, string $value, Closure $fail): void
+    {
+        if (User::whereRaw('LOWER(email) = ?', [$value])->exists()) {
+            $fail('Email ini sudah terdaftar.');
+        }
+    }
+
     public function login(Request $request)
     {
         $validated = $request->validate([
@@ -45,8 +59,11 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::where('email', $validated['login'])
-            ->orWhere('nim', $validated['login'])
+        $login = trim($validated['login']);
+        $user = User::whereRaw('LOWER(email) = ?', [Str::lower($login)])
+            ->orWhere('nim', $login)
+            // Akun lama bisa kembar beda huruf besar; yang diketik persis sama didahulukan.
+            ->orderByRaw('CASE WHEN email = ? THEN 0 ELSE 1 END', [$login])
             ->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {

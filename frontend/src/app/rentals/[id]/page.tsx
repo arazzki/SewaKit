@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import RentalDetailClient from "./RentalDetailClient";
+
+export const metadata: Metadata = { title: "Detail Pesanan - SewaKit" };
 
 async function RentalDetailLoader({
   params,

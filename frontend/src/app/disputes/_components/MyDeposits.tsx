@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import Button from "@/components/ui/button";
@@ -43,9 +44,11 @@ function ReturnDecision({ handover, onDone }: { handover: Handover; onDone: () =
           disabled={isSending}
           onClick={() => send(confirmReturn(handover.id), "Pengembalian disetujui. Sewa selesai.")}
         >
+          <Check className="size-3.5" />
           {isSending ? "Memproses..." : "Setuju & Selesaikan"}
         </Button>
         <Button variant="danger" disabled={isSending} onClick={() => setIsDisputing(true)}>
+          <X className="size-3.5" />
           Ajukan Keberatan
         </Button>
       </div>

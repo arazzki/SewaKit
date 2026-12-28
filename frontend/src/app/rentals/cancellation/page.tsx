@@ -217,21 +217,20 @@ export default function CancellationAndNoShowPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Pembatalan Sewa"
-        title="Pembatalan Pesanan & Laporan Tidak Hadir COD"
+        title="Pembatalan & Tidak Hadir"
         actions={
           <>
             <Link
               href="/rentals/request"
               className="rounded-xl border border-hairline bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted"
             >
-              ← Pengajuan Sewa
+              ← Ajukan Sewa
             </Link>
             <Link
               href="/disputes"
-              className="rounded-xl border border-ink bg-ink px-3.5 py-2 text-xs font-semibold text-canvas transition hover:bg-accent hover:border-accent"
+              className="rounded-xl border border-ink bg-ink px-3.5 py-2 text-xs font-semibold text-canvas transition hover:bg-ink-muted hover:border-ink-muted"
             >
-              Pusat Deposit &amp; Klaim →
+              Deposit &amp; Klaim →
             </Link>
           </>
         }

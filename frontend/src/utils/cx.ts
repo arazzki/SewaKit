@@ -25,6 +25,8 @@ const twMerge = extendTailwindMerge({
                 "forest",
                 "forest-hover",
                 "forest-subtle",
+                "confirm",
+                "confirm-hover",
                 "warning",
                 "warning-ink",
                 "warning-subtle",
@@ -35,7 +37,7 @@ const twMerge = extendTailwindMerge({
                 "danger-border",
             ],
             shadow: ["card", "popover"],
-            text: ["display-xs", "display-sm", "display-md", "display-lg", "display-xl", "display-2xl"],
+            text: ["2xs", "nav", "display-xs", "display-sm", "display-md", "display-lg", "display-xl", "display-2xl"],
         },
     },
 });

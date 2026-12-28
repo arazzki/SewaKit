@@ -60,7 +60,6 @@ export default function BrandLogo({
           window.history.replaceState(null, "", "/");
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
-        window.dispatchEvent(new CustomEvent("sewakit:scrolltop"));
       }
     }
   };
@@ -130,7 +129,7 @@ export default function BrandLogo({
           <span
             className={cx(
               "mt-1 block truncate",
-              isDark ? "text-ink-faint" : "text-ink-subtle",
+              isDark ? "text-ink-inverse-subtle" : "text-ink-subtle",
               s.tagline,
               taglineClassName,
             )}

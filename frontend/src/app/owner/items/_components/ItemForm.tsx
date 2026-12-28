@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import Button from "@/components/ui/button";
 import type { AdminCategory } from "@/lib/admin";
 import { toApiError } from "@/lib/api";
-import { ITEM_COD_LOCATIONS } from "@/lib/catalog";
+import { COD_LABELS } from "@/lib/cod";
 import { ITEM_CONDITIONS, MAX_ITEM_PHOTO_BYTES, saveItem, type OwnerItem } from "@/lib/owner";
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -33,7 +33,7 @@ export default function ItemForm({
     price: item ? String(item.pricePerDay) : "",
     deposit: item ? String(item.deposit) : "",
     units: item ? String(item.unitsAvailable) : "1",
-    codLocation: item?.codLocation ?? ITEM_COD_LOCATIONS[0],
+    codLocation: item?.codLocation ?? COD_LABELS[0],
     condition: item?.condition ?? "Baik",
     description: item?.description ?? "",
   });
@@ -50,7 +50,7 @@ export default function ItemForm({
   });
 
   // Titik COD lama yang tidak ada di daftar tetap bisa dipertahankan.
-  const locations = [...new Set([...ITEM_COD_LOCATIONS, draft.codLocation])];
+  const locations = [...new Set([...COD_LABELS, draft.codLocation])];
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -113,7 +113,7 @@ export default function ItemForm({
           <input
             {...bind("name")}
             maxLength={150}
-            placeholder="Contoh: Logic Analyzer 8-Channel 24MHz + Klip Uji"
+            placeholder="Contoh: Logic Analyzer 8 Channel"
             className={FIELD}
           />
         </div>

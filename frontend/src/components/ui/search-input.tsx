@@ -43,7 +43,7 @@ export function SearchInput({
 
   return (
     <div className={cx("relative flex items-center", className)}>
-      <Search className="pointer-events-none absolute left-3.5 size-4 text-ink-subtle" />
+      <Search className="pointer-events-none absolute left-3.5 z-10 size-4 text-ink-subtle" />
       <input
         ref={inputRef}
         type="text"

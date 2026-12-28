@@ -124,13 +124,15 @@ function LoginFormContent() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {roleTab === 'mahasiswa' ? (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink">
-              Email Kampus / NIM
+            <label htmlFor="login" className="mb-1.5 block text-xs font-medium text-ink">
+              Email atau NIM
             </label>
             <Input
+              id="login"
               type="text"
               required
-              placeholder="nama@student.telkomuniversity.ac.id"
+              autoComplete="username"
+              placeholder="nama@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="bg-surface-subtle focus:bg-surface"
@@ -138,13 +140,15 @@ function LoginFormContent() {
           </div>
         ) : (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink">
+            <label htmlFor="admin-email" className="mb-1.5 block text-xs font-medium text-ink">
               Email Moderator
             </label>
             <Input
+              id="admin-email"
               type="email"
               required
-              placeholder="admin.sewakit@telkomuniversity.ac.id"
+              autoComplete="username"
+              placeholder="nama@email.com"
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
               className="bg-surface-subtle font-mono focus:bg-surface"
@@ -153,10 +157,12 @@ function LoginFormContent() {
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-ink">
+          <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-ink">
             Kata Sandi
           </label>
           <Input
+            id="password"
+            autoComplete="current-password"
             type="password"
             required
             placeholder="••••••••"
@@ -169,10 +175,12 @@ function LoginFormContent() {
 
         {roleTab === 'admin' && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-ink">
+            <label htmlFor="admin-otp" className="mb-1.5 block text-xs font-medium text-ink">
               Kode OTP (Opsional sementara)
             </label>
             <Input
+              id="admin-otp"
+              autoComplete="one-time-code"
               type="text"
               maxLength={6}
               placeholder="849201"
@@ -203,7 +211,7 @@ function LoginFormContent() {
 
       <div className="mt-5 flex items-center justify-between border-t border-surface-muted pt-4 text-xs text-ink-muted">
         <span>Belum punya akun?</span>
-        <Link href="/register" className="font-semibold text-accent hover:underline">
+        <Link href="/register" className="font-semibold text-accent-ink hover:underline">
           Daftar sekarang →
         </Link>
       </div>

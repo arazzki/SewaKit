@@ -64,19 +64,16 @@ class OwnerSeeder extends Seeder
             'owner_compensation' => 120_000,
         ]);
         $wallets->credit($rental);
-        $wallets->requestWithdrawal($owner, [
-            'amount' => 50_000,
-            'bank_name' => 'BCA',
-            'account_number' => '1234567890',
-            'account_name' => $owner->name,
-        ]);
+        $bankAccount = ['bank_name' => 'BCA', 'account_number' => '1234567890', 'account_name' => $owner->name];
+        $wallets->walletOf($owner)->update($bankAccount);
+        $wallets->requestWithdrawal($owner, ['amount' => 50_000, ...$bankAccount]);
     }
 
     /** @param array<string, mixed> $attributes */
     private function item(User $owner, string $category, string $sku, array $attributes): Item
     {
         return Item::firstOrCreate(['sku' => $sku], [
-            'cod_location' => 'Student Center',
+            'cod_location' => 'Student Center / Area Sekre UKM',
             'condition' => 'Baik',
             ...$attributes,
             'owner_id' => $owner->id,

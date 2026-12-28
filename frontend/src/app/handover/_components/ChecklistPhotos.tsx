@@ -43,7 +43,7 @@ function PrivatePhoto({
         title={name}
       >
         <ImageOff className="size-4" />
-        <span className="text-[10px]">Gagal dimuat</span>
+        <span className="text-2xs">Gagal dimuat</span>
       </div>
     );
   }

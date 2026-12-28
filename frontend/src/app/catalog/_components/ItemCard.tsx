@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Star, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { Star, ArrowUpRight } from "lucide-react";
 import { getCategoryName } from "@/data/dummyItems";
 import type { CatalogListItem } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
@@ -48,13 +48,13 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <span className="mb-1 truncate text-xs font-medium text-accent">
+        <span className="mb-1 truncate text-xs font-medium text-accent-ink">
           {item.categoryName ?? getCategoryName(item.category)}
         </span>
 
         <Link
           href={`/catalog/${item.id}`}
-          className="line-clamp-1 text-base font-bold tracking-tight text-ink transition group-hover:text-accent"
+          className="line-clamp-1 text-base font-bold tracking-tight text-ink transition group-hover:text-accent-ink"
         >
           {item.name}
         </Link>
@@ -66,15 +66,7 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
           items={[
             {
               label: "Pemilik",
-              value: (
-                <span className="inline-flex items-center gap-1">
-                  <span className="truncate">{item.ownerName}</span>
-                  <ShieldCheck
-                    className="size-3.5 shrink-0 text-forest"
-                    aria-label="Terverifikasi Tel-U"
-                  />
-                </span>
-              ),
+              value: item.ownerName,
             },
             {
               label: "Kondisi",
@@ -99,8 +91,8 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
               <span>Sewa / hari</span>
               <InfoHoverCard
                 label={`deposit ${item.name}`}
-                title="Deposit Aman via Rekber"
-                description={`Deposit ${formatRupiah(item.deposit)} ditahan sementara oleh rekber kampus dan cair 100% setelah alat kembali dalam kondisi baik.`}
+                title={`Deposit ${formatRupiah(item.deposit)}`}
+                description="Deposit kembali setelah barang dicek, dikurangi denda kalau ada."
                 footer={`COD: ${item.codLocation}`}
                 href="/disputes"
                 hrefLabel="Aturan →"

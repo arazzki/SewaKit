@@ -93,7 +93,7 @@ export function ExpandDetails({
           aria-controls={contentId}
           className="flex w-full cursor-pointer items-center justify-between gap-2 text-left text-xs font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-none"
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <motion.span
               animate={{ rotate: isOpen ? 0 : -90 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
@@ -105,7 +105,7 @@ export function ExpandDetails({
           </span>
 
           {summary && !isOpen && (
-            <span className="truncate text-[11px] font-normal text-ink-subtle">
+            <span className="truncate text-2xs font-normal text-ink-subtle">
               {summary}
             </span>
           )}
@@ -136,7 +136,7 @@ export function ExpandDetails({
                     key={entry.label}
                     className={cn("min-w-0", entry.fullWidth && "col-span-2")}
                   >
-                    <div className="text-[11px] font-medium text-ink-subtle">
+                    <div className="text-2xs font-medium text-ink-subtle">
                       {entry.label}
                     </div>
                     <div className="mt-0.5 truncate text-xs font-semibold text-ink">

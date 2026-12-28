@@ -60,7 +60,7 @@ const DEMO_REASON_TEXT: Record<
   "guest" | "unauthorized" | "offline" | "error",
   string
 > = {
-  guest: "Kamu belum masuk.",
+  guest: "Anda belum masuk.",
   unauthorized:
     "Sesi login sudah berakhir atau akun demo tidak terhubung ke server.",
   offline: "Server tidak bisa dihubungi.",
@@ -230,7 +230,7 @@ export default function HandoverView() {
       confirmPickup: async (code) => {
         if (code !== rental.handoverCode) {
           throw new ApiError(
-            "Token OTP tidak cocok. Periksa kembali kode di layar Penyewa.",
+            "Kode tidak cocok. Periksa kembali kode di layar penyewa.",
             422,
           );
         }
@@ -276,7 +276,7 @@ export default function HandoverView() {
           {source.reason !== "offline" && (
             <Link
               href="/login?redirect=/handover"
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-accent"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:bg-ink-muted"
             >
               Masuk untuk data asli
             </Link>
@@ -295,7 +295,7 @@ export default function HandoverView() {
           </p>
           <Link
             href="/catalog"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-accent"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-ink-muted"
           >
             Cari alat untuk disewa
           </Link>
@@ -339,7 +339,7 @@ export default function HandoverView() {
 
             {/* Active COD Transactions Queue */}
             <div className="space-y-2.5">
-              <div className="px-1 text-xs font-semibold text-ink-subtle">
+              <div className="px-1 text-xs font-semibold text-ink-muted">
                 Daftar Transaksi COD ({rentals.length})
               </div>
               {rentals.map((rental) => {
@@ -366,7 +366,7 @@ export default function HandoverView() {
                     </div>
                     {!isDemo && rental.myRole && (
                       <span className="mt-1.5 inline-block text-xs text-ink-muted">
-                        Kamu sebagai{" "}
+                        Anda sebagai{" "}
                         {rental.myRole === "PENYEWA" ? "penyewa" : "pemilik"}
                       </span>
                     )}
@@ -436,7 +436,7 @@ export default function HandoverView() {
                     <div className="rounded-xl border border-surface-muted bg-surface-subtle p-3">
                       <span className="flex items-center gap-1.5 font-mono text-xs uppercase text-ink-subtle">
                         <Calendar className="size-3 text-ink" />
-                        Pihak Terverifikasi NIM
+                        Penyewa dan Pemilik
                       </span>
                       <p className="mt-1 text-xs text-ink">
                         Penyewa: <strong>{selected.renterName}</strong>

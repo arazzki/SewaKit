@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import PageHeader from '@/components/PageHeader';
 import Button from '@/components/ui/button';
 import { api, toApiError, type ApiError } from '@/lib/api';
+import { announceUnread } from '@/lib/notifications';
 
 type NotifType = 'transaksi' | 'pengingat' | 'sistem';
 
@@ -42,6 +43,11 @@ export default function NotificationsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Titik merah di navbar mengikuti angka di halaman ini.
+  useEffect(() => {
+    if (!isLoading && !error) announceUnread(unreadCount);
+  }, [isLoading, error, unreadCount]);
 
   useEffect(() => {
     // Abaikan jawaban lama kalau pengguna sudah pindah tab.
@@ -151,13 +157,12 @@ export default function NotificationsPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Notifikasi"
-        title="Notifikasi Aktivitas & Pengingat Sewa"
+        title="Notifikasi"
         actions={
           unreadCount > 0 ? (
             <button
               onClick={markAllAsRead}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas hover:bg-accent transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-medium text-canvas hover:bg-ink-muted transition"
             >
               <CheckCheck className="h-4 w-4" /> Tandai Semua Dibaca ({unreadCount})
             </button>

@@ -36,8 +36,8 @@ const ORDER_STEPS: readonly StepItem[] = [
   {
     key: "DISETUJUI_MENUNGGU_BAYAR",
     code: "Tahap 2",
-    label: "Pembayaran Rekber",
-    description: "Sewa + deposit via QRIS/VA",
+    label: "Pembayaran",
+    description: "Sewa + deposit via e-wallet/kartu",
   },
   {
     key: "SIAP_COD",
@@ -98,7 +98,6 @@ export default function RentalDetailClient({ id }: { id: string }) {
     return (
       <div className="flex min-h-screen flex-col">
         <PageHeader
-          eyebrow="Detail Pesanan"
           title={isMissing ? "Pesanan Tidak Ditemukan" : `Pesanan #${id}`}
           description={
             isMissing ? `Pesanan #${id} tidak ada atau bukan milik Anda.` : undefined
@@ -135,7 +134,6 @@ export default function RentalDetailClient({ id }: { id: string }) {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Detail Pesanan"
         title={rental.itemName}
         description={`Pesanan #${rental.id} • Diajukan ${formatDateTime(rental.createdAt)}`}
         actions={
@@ -150,7 +148,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
               </Button>
             )}
             {isRenter && isWaitingPayment && (
-              <Button href={`/payments?rental=${rental.id}`} variant="accent">
+              <Button href={`/payments?rental=${rental.id}`}>
                 <CreditCard className="size-3.5" />
                 <span>Bayar Rekber</span>
               </Button>
@@ -197,7 +195,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-ink-subtle">Deposit Jaminan (Kembali 100%)</dt>
+                <dt className="text-ink-subtle">Deposit</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink">
                   {formatRupiah(rental.depositAmount)}
                 </dd>
@@ -219,7 +217,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
                     : "Menunggu pembayaran penyewa. Kontak COD terbuka setelah lunas."}
                 </span>
                 {isRenter && (
-                  <Button href={`/payments?rental=${rental.id}`} variant="accent" size="xs">
+                  <Button href={`/payments?rental=${rental.id}`} size="xs">
                     <span>Halaman Pembayaran</span>
                     <ArrowRight className="size-3" />
                   </Button>
@@ -308,7 +306,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
                   </a>
                   {rental.status === "SIAP_COD" && (
                     <Button href="/handover" variant="outline" className="w-full border-ink">
-                      <span>Lanjut ke Checklist Serah Terima COD →</span>
+                      <span>Lanjut ke Serah Terima →</span>
                     </Button>
                   )}
                 </div>

@@ -34,7 +34,7 @@ const VARIANT_MAP: Record<BadgeVariant, { badge: string; dot: string }> = {
   },
   accent: {
     badge:
-      "border-accent/25 bg-accent-subtle/85 text-accent backdrop-blur-md",
+      "border-accent/25 bg-accent-subtle/85 text-accent-ink backdrop-blur-md",
     dot: "bg-accent",
   },
   danger: {
@@ -70,7 +70,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-2xs font-semibold uppercase tracking-wide whitespace-nowrap",
         style.badge,
         className,
       )}

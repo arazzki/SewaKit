@@ -24,7 +24,7 @@ class ItemFactory extends Factory
             'description' => fake()->sentence(12),
             'price_per_day' => fake()->numberBetween(5, 80) * 1000,
             'deposit' => fake()->numberBetween(5, 50) * 10000,
-            'cod_location' => 'Gedung Selaru (TULT)',
+            'cod_location' => 'Lobi Gedung TULT (Telkom University Landmark Tower)',
             'condition' => 'Baik',
             'units_available' => 1,
             'image_url' => null,

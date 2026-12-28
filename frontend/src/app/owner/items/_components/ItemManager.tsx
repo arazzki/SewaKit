@@ -260,7 +260,7 @@ export default function ItemManager() {
               <SearchInput
                 value={query}
                 onChange={setQuery}
-                placeholder="Cari SKU, nama barang, atau deskripsi..."
+                placeholder="Cari SKU, nama, deskripsi"
               />
             </div>
             <select

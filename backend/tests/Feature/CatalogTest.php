@@ -196,6 +196,19 @@ class CatalogTest extends TestCase
             ->assertJsonPath('data.codLocations', ['Gedung Selaru (TULT)', 'Student Center']);
     }
 
+    public function test_titik_cod_barang_contoh_memakai_nama_yang_sama_dengan_form_sewa(): void
+    {
+        $this->seed(CatalogSeeder::class);
+
+        // Sama dengan COD_POINTS di frontend/src/lib/cod.ts.
+        $this->assertEmpty(array_diff($this->getJson('/api/catalog/filters')->json('data.codLocations'), [
+            'Lobi Gedung TULT (Telkom University Landmark Tower)',
+            'Perpustakaan Open Library (Gedung Manterawu Lt. 5)',
+            'Selasar Gedung Kuliah Umum (GKU / Tokong Nanas)',
+            'Student Center / Area Sekre UKM',
+        ]));
+    }
+
     public function test_seeder_fills_catalog_from_frontend_data_and_can_run_twice(): void
     {
         $this->seed(CatalogSeeder::class);

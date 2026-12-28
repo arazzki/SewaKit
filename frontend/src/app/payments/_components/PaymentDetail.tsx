@@ -140,8 +140,8 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
         {isWaiting && isRenter && !isSettling && (
           <>
             <p className="text-sm leading-relaxed text-ink-muted">
-              Anda akan diarahkan ke halaman Xendit untuk memilih cara bayar. Setelah selesai, Anda
-              kembali ke halaman ini.
+              Pilih kartu atau e-wallet yang tersedia (DANA, GoPay, ShopeePay) di halaman Xendit.
+              Setelah selesai, Anda kembali ke halaman ini.
               {rental.paymentExpiresAt && (
                 <>
                   {" "}
@@ -150,7 +150,6 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
               )}
             </p>
             <Button
-              variant="accent"
               size="lg"
               className="w-full"
               disabled={isRedirecting}
@@ -183,7 +182,7 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
                 {formatDateTime(rental.paidAt)}.
                 {rental.status === "SIAP_COD" && " Kontak untuk janjian COD sudah terbuka."}
               </p>
-              <Button href={`/rentals/${rental.id}`} variant="forest" size="sm">
+              <Button href={`/rentals/${rental.id}`} size="sm">
                 {rental.status === "SIAP_COD" ? "Lihat Kontak COD" : "Lihat Pesanan"}
               </Button>
             </div>
@@ -226,7 +225,7 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
         </dl>
         <div className="flex items-baseline justify-between">
           <span className="text-sm font-bold text-ink">Total</span>
-          <span className="font-mono text-2xl font-bold text-accent">
+          <span className="font-mono text-2xl font-bold text-accent-ink">
             {formatRupiah(rental.rentalCost + rental.depositAmount)}
           </span>
         </div>

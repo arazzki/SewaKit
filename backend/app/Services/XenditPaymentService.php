@@ -16,6 +16,23 @@ class XenditPaymentService
     /** Jawaban yang tidak akan berubah kalau permintaan yang sama dikirim ulang. */
     private const REFUSED = [400, 404, 422];
 
+    /**
+     * Hanya metode yang bisa refund penuh dan sebagian, karena deposit selalu dikembalikan.
+     * QRIS, transfer bank, dan gerai ritel sengaja tidak ada: refund-nya bisa ditolak Xendit.
+     *
+     * Angkanya batas refund dalam hari sejak pembayaran. Null berarti selalu ditawarkan: batasnya
+     * 365 hari, dan daftar kosong diartikan Xendit sebagai semua metode.
+     */
+    private const REFUND_LIMIT_DAYS = [
+        'CREDIT_CARD' => null,
+        'DANA' => 30,
+        'SHOPEEPAY' => null,
+        'GOPAY' => 45,
+    ];
+
+    /** Cadangan setelah sewa berakhir untuk barang terlambat, pemeriksaan, dan sengketa. */
+    private const REFUND_RESERVE_DAYS = 14;
+
     public function isValidWebhookToken(?string $token): bool
     {
         $expected = (string) config('services.xendit.webhook_token');
@@ -34,6 +51,7 @@ class XenditPaymentService
             'invoice_duration' => max(1, (int) now()->diffInSeconds($payment->expired_at)),
             'success_redirect_url' => $returnUrl,
             'failure_redirect_url' => $returnUrl,
+            'payment_methods' => $this->refundableMethods($payment),
         ]));
     }
 
@@ -65,6 +83,21 @@ class XenditPaymentService
                 'currency' => 'IDR',
                 'reason' => $payment->rental->status === RentalStatus::SELESAI ? 'OTHERS' : 'CANCELLATION',
             ]));
+    }
+
+    /**
+     * Metode yang refund-nya masih bisa dikirim saat deposit sewa ini waktunya kembali.
+     *
+     * @return list<string>
+     */
+    private function refundableMethods(Payment $payment): array
+    {
+        $refundBy = $payment->rental->end_date->copy()->addDays(self::REFUND_RESERVE_DAYS);
+
+        return array_keys(array_filter(
+            self::REFUND_LIMIT_DAYS,
+            fn (?int $days): bool => $days === null || now()->addDays($days)->gte($refundBy),
+        ));
     }
 
     /**

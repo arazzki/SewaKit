@@ -43,7 +43,7 @@ function UnpaidRentals() {
               {formatRupiah(rental.rentalCost + rental.depositAmount)}
             </p>
           </div>
-          <Button href={`/payments?rental=${rental.id}`} variant="accent" size="sm">
+          <Button href={`/payments?rental=${rental.id}`} size="sm">
             <span>Bayar</span>
             <ArrowRight className="size-3.5" />
           </Button>
@@ -68,11 +68,10 @@ export default function PaymentPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Pembayaran Rekber"
-        title="Pembayaran Sewa & Deposit"
+        title="Pembayaran"
         actions={
           <Button href="/rentals/request" variant="outline">
-            ← Pengajuan Sewa
+            ← Ajukan Sewa
           </Button>
         }
       />

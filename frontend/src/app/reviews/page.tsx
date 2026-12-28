@@ -186,8 +186,7 @@ function ReviewsContent() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Ulasan Pengguna"
-        title="Penilaian Penyewa & Pemilik Alat"
+        title="Ulasan"
         actions={
           <Button href="/catalog" variant="outline" className="border-ink">
             Eksplorasi Katalog →
@@ -208,10 +207,7 @@ function ReviewsContent() {
             </Card>
 
             <Card className="p-6">
-              <span className="text-xs font-semibold text-ink-subtle block text-center">
-                FORMULIR EVALUASI
-              </span>
-              <h3 className="text-base font-bold text-ink mb-5 text-center mt-1">
+              <h3 className="text-base font-bold text-ink mb-5 text-center">
                 Beri Penilaian Transaksi
               </h3>
 
@@ -275,7 +271,7 @@ function ReviewsContent() {
                         <img src={image.preview} alt="Preview" className="w-full h-32 object-cover" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                           <Button
-                            variant="accent"
+                            variant="danger-solid"
                             size="icon"
                             type="button"
                             aria-label="Hapus foto"
@@ -341,7 +337,7 @@ function ReviewsContent() {
                   <div className="flex items-center gap-4 pt-4 border-t border-surface-muted">
                     <button
                       onClick={() => toggleHelpful(review.id)}
-                      className="flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted hover:text-accent transition"
+                      className="flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted hover:text-accent-ink transition"
                     >
                       <ThumbsUp className="h-3.5 w-3.5" /> Membantu ({review.helpful})
                     </button>

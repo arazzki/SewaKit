@@ -106,11 +106,30 @@ export interface WithdrawalPage {
 /** Sama dengan batas di server. */
 export const MIN_WITHDRAWAL = 10_000;
 
-export interface WithdrawalInput {
-  amount: number;
-  bank_name: string;
-  account_number: string;
-  account_name: string;
+/** Rekening tujuan penarikan, diatur sekali di Profil. */
+export interface BankAccount {
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+}
+
+const toBankAccountBody = (account: BankAccount) => ({
+  bank_name: account.bankName,
+  account_number: account.accountNumber,
+  account_name: account.accountName,
+});
+
+export async function fetchBankAccount(): Promise<BankAccount | null> {
+  return (await api<{ data: BankAccount | null }>("/owner/bank-account")).data;
+}
+
+export async function saveBankAccount(account: BankAccount): Promise<BankAccount> {
+  return (
+    await api<{ data: BankAccount }>("/owner/bank-account", {
+      method: "PUT",
+      body: toBankAccountBody(account),
+    })
+  ).data;
 }
 
 export interface WalletData {
@@ -118,13 +137,15 @@ export interface WalletData {
   credits: WalletCredit[];
   withdrawals: Withdrawal[];
   week: DailyIncome[];
+  bankAccount: BankAccount | null;
 }
 
 export async function fetchWallet(): Promise<WalletData> {
-  const [summary, credits, withdrawals] = await Promise.all([
+  const [summary, credits, withdrawals, bankAccount] = await Promise.all([
     api<{ data: WalletSummary }>("/owner/wallet"),
     api<{ data: WalletCredit[] }>("/owner/wallet/credits"),
     api<{ data: Withdrawal[] }>("/owner/withdrawals"),
+    fetchBankAccount(),
   ]);
 
   return {
@@ -132,12 +153,16 @@ export async function fetchWallet(): Promise<WalletData> {
     credits: credits.data,
     withdrawals: withdrawals.data,
     week: weeklyIncome(credits.data, new Date()),
+    bankAccount,
   };
 }
 
-export async function requestWithdrawal(input: WithdrawalInput): Promise<Withdrawal> {
+export async function requestWithdrawal(amount: number, account: BankAccount): Promise<Withdrawal> {
   return (
-    await api<{ data: Withdrawal }>("/owner/withdrawals", { method: "POST", body: input })
+    await api<{ data: Withdrawal }>("/owner/withdrawals", {
+      method: "POST",
+      body: { amount, ...toBankAccountBody(account) },
+    })
   ).data;
 }
 

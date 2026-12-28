@@ -23,9 +23,9 @@ import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { useRentals } from "@/components/rentals/useRentals";
 import { toApiError, type ApiError } from "@/lib/api";
+import { COD_LABELS } from "@/lib/cod";
 import { formatRupiah } from "@/lib/format";
 import {
-  COD_LOCATIONS,
   createRental,
   fetchBookedSlots,
   fetchRentableItems,
@@ -53,7 +53,7 @@ function BookingForm({
   );
   const [startDate, setStartDate] = useState<string>(() => jakartaDate(1));
   const [endDate, setEndDate] = useState<string>(() => jakartaDate(1));
-  const [codLocation, setCodLocation] = useState<string>(COD_LOCATIONS[0]);
+  const [codLocation, setCodLocation] = useState<string>(COD_LABELS[0]);
   const [codTime, setCodTime] = useState<string>("13:00");
   const [purposeNote, setPurposeNote] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -184,7 +184,6 @@ function BookingForm({
             {formFeedback.createdId && (
               <Button
                 href={`/rentals/${formFeedback.createdId}`}
-                variant="forest"
                 size="xs"
               >
                 <span>Lihat Pesanan</span>
@@ -309,7 +308,7 @@ function BookingForm({
                 onChange={(e) => setCodLocation(e.target.value)}
                 className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
               >
-                {COD_LOCATIONS.map((loc) => (
+                {COD_LABELS.map((loc) => (
                   <option key={loc} value={loc}>
                     {loc}
                   </option>
@@ -348,12 +347,12 @@ function BookingForm({
             type="submit"
             size="lg"
             disabled={isSubmitting || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0}
-            className="w-full text-xs font-semibold"
+            className="h-auto min-h-11 w-full text-xs font-semibold"
           >
             {isSubmitting ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 shrink-0 animate-spin" />
             ) : (
-              <Clock className="size-4" />
+              <Clock className="size-4 shrink-0" />
             )}
             <span>
               {isOutOfStock ? "Stok Alat Sedang Habis" : "Kirim Pengajuan & Tahan Jadwal 24 Jam"}
@@ -399,7 +398,7 @@ function BookingForm({
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-ink-muted">Deposit jaminan (kembali 100%)</dt>
+              <dt className="text-ink-muted">Deposit</dt>
               <dd className="font-mono font-semibold text-ink">
                 {formatRupiah(selectedItem.deposit)}
               </dd>
@@ -410,7 +409,7 @@ function BookingForm({
             <span className="text-xs font-bold text-ink">
               Total dibayar setelah disetujui
             </span>
-            <span className="font-mono text-lg font-bold text-accent">
+            <span className="font-mono text-lg font-bold text-accent-ink">
               {formatRupiah(totalDays > 0 ? totalPayable : 0)}
             </span>
           </div>
@@ -541,14 +540,14 @@ function RenterBookingContent() {
 
                   <div className="flex items-center gap-2">
                     {rental.status === "DISETUJUI_MENUNGGU_BAYAR" && (
-                      <Button href={`/payments?rental=${rental.id}`} variant="accent" size="xs">
+                      <Button href={`/payments?rental=${rental.id}`} size="xs">
                         <span>Bayar Rekber</span>
                         <ArrowRight className="size-3" />
                       </Button>
                     )}
                     <Button
                       href={`/rentals/${rental.id}`}
-                      variant={rental.status === "SIAP_COD" ? "forest" : "outline"}
+                      variant={rental.status === "SIAP_COD" ? "default" : "outline"}
                       size="xs"
                     >
                       <span>
@@ -584,12 +583,11 @@ export default function RentalRequestPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Penyewa"
-        title="Ajukan Sewa & Jadwal Pengambilan"
+        title="Ajukan Sewa"
         actions={
           <>
             <Button href="/rentals/cancellation" variant="outline">
-              Pembatalan Sewa
+              Pembatalan
             </Button>
             <Button href="/catalog" variant="outline" className="border-ink">
               ← Katalog Alat

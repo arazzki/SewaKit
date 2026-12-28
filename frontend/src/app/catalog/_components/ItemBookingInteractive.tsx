@@ -163,7 +163,7 @@ export function AvailabilityCalendar({ itemId }: { itemId: string }) {
               "border-forest/20 bg-forest-subtle/60 text-forest hover:border-forest";
             if (isPast) {
               toneClass =
-                "border-surface-muted bg-canvas/60 text-ink-inverse-subtle cursor-default";
+                "border-surface-muted bg-canvas/60 text-ink-faint cursor-default";
             } else if (day.status === "booked") {
               toneClass =
                 "border-hairline bg-surface-muted text-ink-subtle line-through";
@@ -204,7 +204,7 @@ export function AvailabilityCalendar({ itemId }: { itemId: string }) {
                 Status: Siap Dibooking (Hold 24J Tersedia)
               </span>
             ) : (
-              <span className="font-mono font-semibold text-accent">
+              <span className="font-mono font-semibold text-accent-ink">
                 Status: {selectedDay.note ?? (selectedDay.status === "hold" ? "Hold 24 Jam" : "Disewa")} (Tidak Tersedia)
               </span>
             )}
@@ -227,9 +227,8 @@ export function AvailabilityCalendar({ itemId }: { itemId: string }) {
 
 export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
   const [days, setDays] = useState<number>(2);
-  const serviceFee = 2500;
   const rentalSubtotal = item.pricePerDay * days;
-  const grandTotal = rentalSubtotal + item.deposit + serviceFee;
+  const grandTotal = rentalSubtotal + item.deposit;
 
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-5">
@@ -292,24 +291,18 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
           </dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-ink-muted">Deposit Escrow (Refund 100%)</dt>
+          <dt className="text-ink-muted">Deposit</dt>
           <dd className="font-mono font-semibold text-ink">
             {formatRupiah(item.deposit)}
-          </dd>
-        </div>
-        <div className="flex justify-between">
-          <dt className="text-ink-muted">Biaya Gateway Xendit</dt>
-          <dd className="font-mono font-semibold text-ink">
-            {formatRupiah(serviceFee)}
           </dd>
         </div>
       </dl>
 
       <div className="mt-3.5 flex items-center justify-between">
         <span className="text-xs font-bold text-ink">
-          Estimasi Total Escrow
+          Estimasi total
         </span>
-        <span className="font-mono text-lg font-bold text-accent">
+        <span className="font-mono text-lg font-bold text-accent-ink">
           {formatRupiah(grandTotal)}
         </span>
       </div>
@@ -317,7 +310,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
       <div className="mt-5 space-y-2">
         <Link
           href={`/rentals/request?item=${item.id}`}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition hover:bg-accent"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-xs font-semibold text-canvas transition hover:bg-ink-muted"
         >
           <Clock className="size-4" />
           <span>Ajukan Sewa &amp; Hold 24 Jam</span>
@@ -327,9 +320,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
 
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-forest/20 bg-forest-subtle/60 p-3 text-xs leading-relaxed text-forest">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-        <p>
-          Deposit <strong>{formatRupiah(item.deposit)}</strong> ditahan di rekber dan kembali 100% saat alat dikembalikan.
-        </p>
+        <p>Deposit kembali setelah barang dicek, dikurangi denda kalau ada.</p>
       </div>
     </div>
   );

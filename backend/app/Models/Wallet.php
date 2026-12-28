@@ -17,6 +17,9 @@ class Wallet extends Model
         'balance',
         'total_earned',
         'total_withdrawn',
+        'bank_name',
+        'account_number',
+        'account_name',
     ];
 
     protected $casts = [

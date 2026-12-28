@@ -5,11 +5,6 @@ import { motion, MotionConfig, type Transition } from "motion/react";
 import {
   ChevronDown,
   ArrowUpRight,
-  ShieldCheck,
-  Clock,
-  CreditCard,
-  ScanLine,
-  Award,
 } from "lucide-react";
 import useMeasure from "react-use-measure";
 import Button from "@/components/ui/button";
@@ -17,7 +12,6 @@ import Button from "@/components/ui/button";
 export interface AccordionItemData {
   id: number;
   title: string;
-  tag?: string;
   icon: React.ReactNode;
   content: string;
   links?: { label: string; href: string }[];
@@ -32,7 +26,7 @@ interface AccordionItemProps {
 }
 
 export interface AccordionProps {
-  items?: AccordionItemData[];
+  items: AccordionItemData[];
   defaultOpenId?: number | null;
   className?: string;
 }
@@ -43,64 +37,6 @@ const springTransition: Transition = {
   damping: 50,
   mass: 1,
 };
-
-export const SEWAKIT_ACCORDION_ITEMS: AccordionItemData[] = [
-  {
-    id: 1,
-    title: "Jadwal Dikunci 24 Jam Saat Pengajuan",
-    icon: <Clock className="size-4 text-accent" strokeWidth={1.75} />,
-    content:
-      "Begitu kamu mengajukan sewa, tanggal tersebut otomatis ditahan selama 24 jam supaya tidak diserobot penyewa lain selagi pemilik meninjau permintaanmu.",
-    links: [
-      { label: "Ajukan Sewa", href: "/rentals/request" },
-      { label: "Lihat Katalog", href: "/catalog" },
-    ],
-  },
-  {
-    id: 2,
-    title: "Pembayaran Sewa & Deposit via Rekber",
-    icon: <CreditCard className="size-4 text-forest" strokeWidth={1.75} />,
-    content:
-      "Setelah disetujui pemilik, kamu punya waktu 2 jam untuk membayar lewat QRIS atau Virtual Account. Uang sewa dan deposit disimpan di sistem sampai barang kembali.",
-    links: [
-      { label: "Halaman Pembayaran", href: "/payments" },
-      { label: "Info Deposit", href: "/disputes" },
-    ],
-  },
-  {
-    id: 3,
-    title: "Ketemuan & Cek Fisik COD di Kampus",
-    icon: <ScanLine className="size-4 text-ink" strokeWidth={1.75} />,
-    content:
-      "Serah terima dilakukan langsung di area Telkom University (Lobi TULT, GKU, Open Library, atau Student Center) sambil mencocokkan kelengkapan dan foto kondisi barang.",
-    links: [
-      { label: "Serah Terima COD", href: "/handover" },
-      { label: "Pembatalan Sewa", href: "/rentals/cancellation" },
-    ],
-  },
-  {
-    id: 4,
-    title: "Deposit Kembali Utuh Saat Alat Dikembalikan",
-    icon: <ShieldCheck className="size-4 text-forest" strokeWidth={1.75} />,
-    content:
-      "Kalau alat dikembalikan tepat waktu dan kondisinya sesuai saat pengambilan, deposit langsung kembali 100% ke penyewa dan uang sewa cair ke pemilik.",
-    links: [
-      { label: "Dompet Pemilik", href: "/owner/wallet" },
-      { label: "Kelola Barang", href: "/owner/items" },
-    ],
-  },
-  {
-    id: 5,
-    title: "Ulasan Dua Arah Antar Mahasiswa",
-    icon: <Award className="size-4 text-accent" strokeWidth={1.75} />,
-    content:
-      "Penyewa dan pemilik alat bisa saling memberi penilaian setelah transaksi selesai agar kondisi barang dan ketepatan waktu COD tetap terjaga.",
-    links: [
-      { label: "Lihat Ulasan", href: "/reviews" },
-      { label: "Moderasi Kampus", href: "/admin/dashboard" },
-    ],
-  },
-];
 
 const AccordionItem: FC<AccordionItemProps> = ({
   item,
@@ -193,12 +129,7 @@ const AccordionItem: FC<AccordionItemProps> = ({
               </div>
 
               <div className="min-w-0">
-                {item.tag && (
-                  <span className="block text-xs font-medium text-ink-subtle">
-                    {item.tag}
-                  </span>
-                )}
-                <span className="block truncate text-sm font-semibold tracking-tight text-ink">
+                <span className="block text-sm font-semibold tracking-tight text-ink">
                   {item.title}
                 </span>
               </div>
@@ -251,20 +182,19 @@ export const Accordion: FC<AccordionProps> = ({
   defaultOpenId = 1,
   className = "",
 }) => {
-  const defaultItems = items ?? SEWAKIT_ACCORDION_ITEMS;
   const [openId, setOpenId] = useState<number | null>(defaultOpenId);
-  const openIndex = defaultItems.findIndex((item) => item.id === openId);
+  const openIndex = items.findIndex((item) => item.id === openId);
 
   return (
     <div className={`w-full ${className}`}>
       <ul className="w-full">
-        {defaultItems.map((item, index) => (
+        {items.map((item, index) => (
           <AccordionItem
             key={item.id}
             item={item}
             setOpenId={setOpenId}
             index={index}
-            total={defaultItems.length}
+            total={items.length}
             openIndex={openIndex}
           />
         ))}

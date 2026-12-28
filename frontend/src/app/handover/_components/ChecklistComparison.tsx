@@ -34,10 +34,10 @@ export default function ChecklistComparison({
               before !== undefined && after !== undefined && SEVERITY[after.condition] > SEVERITY[before.condition];
 
             return (
-              <tr key={component.id} className={worsened ? "bg-rose-50/60" : undefined}>
+              <tr key={component.id} className={worsened ? "bg-danger-subtle" : undefined}>
                 <td className="px-4 py-3 align-top font-medium text-ink">
                   {component.name}
-                  {worsened && <span className="mt-1 block text-xs font-semibold text-rose-700">Kondisi berubah</span>}
+                  {worsened && <span className="mt-1 block text-xs font-semibold text-danger">Kondisi berubah</span>}
                 </td>
                 <td className="px-4 py-3 align-top">
                   {before ? (

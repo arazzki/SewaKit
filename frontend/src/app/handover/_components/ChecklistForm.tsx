@@ -10,6 +10,7 @@ import type {
 } from "@/data/dummyHandovers";
 import type { ChecklistSubmission } from "@/lib/handover";
 import { toApiError } from "@/lib/api";
+import Button from "@/components/ui/button";
 
 /** Sama dengan batas di backend (HandoverChecklistRequest). */
 const MAX_PHOTOS = 5;
@@ -251,7 +252,7 @@ export default function ChecklistForm({
                   type="button"
                   onClick={() => removePhoto(photo.url)}
                   aria-label={`Hapus foto ${photo.name}`}
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-white hover:bg-accent"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-white hover:bg-danger-hover"
                 >
                   <X className="size-3" />
                 </button>
@@ -284,15 +285,14 @@ export default function ChecklistForm({
         </p>
       )}
 
-      <button
-        type="button"
+      <Button
         onClick={handleSubmit}
         disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-xs font-semibold text-canvas transition hover:bg-accent disabled:cursor-wait disabled:opacity-70"
+        className="h-auto min-h-11 w-full whitespace-normal font-semibold"
       >
-        {submitting && <Loader2 className="size-3.5 animate-spin" />}
+        {submitting && <Loader2 className="size-3.5 shrink-0 animate-spin" />}
         {submitLabel}
-      </button>
+      </Button>
     </div>
   );
 }

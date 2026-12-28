@@ -83,10 +83,12 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="name" className="mb-1.5 block text-xs font-medium text-ink">
                 Nama Lengkap
               </label>
               <Input
+                id="name"
+                autoComplete="name"
                 type="text"
                 name="name"
                 required
@@ -98,10 +100,12 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="nim" className="mb-1.5 block text-xs font-medium text-ink">
                 NIM
               </label>
               <Input
+                id="nim"
+                autoComplete="off"
                 type="text"
                 name="nim"
                 required
@@ -115,14 +119,16 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
-                Email Kampus
+              <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-ink">
+                Email
               </label>
               <Input
+                id="email"
+                autoComplete="email"
                 type="email"
                 name="email"
                 required
-                placeholder="nama@student.telkomuniversity.ac.id"
+                placeholder="nama@email.com"
                 value={formData.email}
                 onChange={handleChange}
                 className="bg-surface-subtle focus:bg-surface"
@@ -130,10 +136,12 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-ink">
                 Nomor WhatsApp (untuk COD)
               </label>
               <Input
+                id="phone"
+                autoComplete="tel"
                 type="tel"
                 name="phone"
                 required
@@ -147,11 +155,14 @@ export default function RegisterPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-ink">
                 Kata Sandi
               </label>
               <Input
+                id="password"
+                autoComplete="new-password"
                 type="password"
+                minLength={8}
                 name="password"
                 required
                 placeholder="••••••••"
@@ -162,11 +173,14 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-ink">
+              <label htmlFor="password-confirmation" className="mb-1.5 block text-xs font-medium text-ink">
                 Ulangi Kata Sandi
               </label>
               <Input
+                id="password-confirmation"
+                autoComplete="new-password"
                 type="password"
+                minLength={8}
                 name="password_confirmation"
                 required
                 placeholder="••••••••"
@@ -190,7 +204,7 @@ export default function RegisterPage() {
 
         <div className="mt-6 flex items-center justify-between border-t border-surface-muted pt-4 text-xs text-ink-muted">
           <span>Sudah punya akun?</span>
-          <Link href="/login" className="font-semibold text-accent hover:underline">
+          <Link href="/login" className="font-semibold text-accent-ink hover:underline">
             Masuk di sini →
           </Link>
         </div>

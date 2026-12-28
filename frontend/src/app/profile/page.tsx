@@ -10,10 +10,11 @@ import Input from '@/components/ui/input';
 import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
 import { api, ApiError, toApiError } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
+import BankAccountCard from './_components/BankAccountCard';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { session, isHydrating, logout } = useRentalSession();
+  const { session, isHydrating, updateSession, logout } = useRentalSession();
 
   const [user, setUser] = useState({
     name: '',
@@ -75,14 +76,8 @@ export default function ProfilePage() {
         },
       });
 
-      setUser((prev) => ({
-        ...prev,
-        name: res.user.name,
-        nim: res.user.nim ?? prev.nim,
-        prodi: res.user.prodi ?? prev.prodi,
-        email: res.user.email,
-        phone: res.user.phone ?? '',
-      }));
+      // Form ikut terisi ulang dari sesi, dan nama di navbar langsung berubah.
+      updateSession({ name: res.user.name, phone: res.user.phone ?? undefined });
       setSavedAlert(res.message || 'Data profil berhasil diperbarui.');
     } catch (err) {
       setErrorAlert(
@@ -134,7 +129,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Pengaturan Akun"
         title="Profil & Keamanan"
       />
 
@@ -228,7 +222,7 @@ export default function ProfilePage() {
 
               <div>
                 <label className="block text-xs font-medium text-ink mb-1.5">
-                  Email Kampus
+                  Email
                 </label>
                 <Input type="email" value={user.email} disabled />
               </div>
@@ -251,6 +245,8 @@ export default function ProfilePage() {
             </Button>
           </form>
         </Card>
+
+        {session.role !== 'moderator' && <BankAccountCard />}
 
         <Card className="p-6">
           <h3 className="text-base font-bold text-ink mb-4">

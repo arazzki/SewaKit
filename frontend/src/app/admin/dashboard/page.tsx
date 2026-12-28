@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowUpRight, Banknote, Scale } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
@@ -5,12 +6,13 @@ import AdminOnly from "../_components/AdminOnly";
 import DashboardSummary from "./_components/DashboardSummary";
 import RentalAudit from "./_components/RentalAudit";
 
+export const metadata: Metadata = { title: "Dashboard Moderator - SewaKit" };
+
 export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Moderasi Kampus"
-        title="Dashboard Moderator SewaKit"
+        title="Dashboard"
         actions={
           <>
             <Button href="/disputes" variant="outline">

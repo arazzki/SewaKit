@@ -11,11 +11,10 @@ import {
   WifiOff,
   Loader2,
 } from "lucide-react";
-import { CATEGORIES, type CategorySlug } from "@/data/dummyItems";
 import { toApiError } from "@/lib/api";
 import {
-  ITEM_COD_LOCATIONS,
   getCatalogCategories,
+  getCatalogCodLocations,
   offlineCategories,
   searchCatalog,
   searchOfflineCatalog,
@@ -24,6 +23,7 @@ import {
   type CatalogQuery,
   type CatalogSort,
 } from "@/lib/catalog";
+import { COD_LABELS } from "@/lib/cod";
 import { formatRupiah } from "@/lib/format";
 import SearchInput from "@/components/ui/search-input";
 import GlidePillTabs from "@/components/ui/glide-pill-tabs";
@@ -57,24 +57,23 @@ type SearchResult = {
   source: "api" | "offline";
 };
 
-const COD_FILTER_OPTIONS = ["Semua titik COD", ...ITEM_COD_LOCATIONS];
+const ALL_COD_POINTS = "Semua titik COD";
+const ALL_CATEGORIES = "semua";
 
 function CatalogFilterContent({
   initialCategory,
   initialQuery,
   hasUrlParams,
 }: {
-  initialCategory: CategorySlug | "semua";
+  initialCategory: string;
   initialQuery: string;
   hasUrlParams: boolean;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<CategorySlug | "semua">(
-    initialCategory,
-  );
+  const [category, setCategory] = useState(initialCategory);
   const [maxPrice, setMaxPrice] = useState<number>(100000);
-  const [codPoint, setCodPoint] = useState<string>("Semua titik COD");
+  const [codPoint, setCodPoint] = useState<string>(ALL_COD_POINTS);
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
   const [sort, setSort] = useState<SortOption>("rekomendasi");
 
@@ -87,8 +86,8 @@ function CatalogFilterContent({
   const apiQuery = useMemo<CatalogQuery>(
     () => ({
       q: debouncedQuery,
-      category: category === "semua" ? undefined : category,
-      location: codPoint === "Semua titik COD" ? undefined : codPoint,
+      category: category === ALL_CATEGORIES ? undefined : category,
+      location: codPoint === ALL_COD_POINTS ? undefined : codPoint,
       maxPrice: maxPrice < PRICE_CEILING ? maxPrice : undefined,
       available: onlyAvailable,
       sort: SORT_TO_API[sort],
@@ -136,6 +135,14 @@ function CatalogFilterContent({
       .catch(() => setCategories(offlineCategories()));
   }, []);
 
+  // Pilihan titik COD mengikuti barang yang ada, termasuk titik di luar daftar resmi.
+  const [codLocations, setCodLocations] = useState(COD_LABELS);
+  useEffect(() => {
+    getCatalogCodLocations()
+      .then(setCodLocations)
+      .catch(() => {});
+  }, []);
+
   const isLoading = result === null || result.key !== queryKey;
   const filteredItems = result?.items ?? [];
   const isOffline = result?.source === "offline";
@@ -169,16 +176,16 @@ function CatalogFilterContent({
 
   const isFiltered =
     query !== "" ||
-    category !== "semua" ||
+    category !== ALL_CATEGORIES ||
     maxPrice < PRICE_CEILING ||
-    codPoint !== "Semua titik COD" ||
+    codPoint !== ALL_COD_POINTS ||
     onlyAvailable;
 
   function resetFilters() {
     setQuery("");
-    setCategory("semua");
+    setCategory(ALL_CATEGORIES);
     setMaxPrice(PRICE_CEILING);
-    setCodPoint("Semua titik COD");
+    setCodPoint(ALL_COD_POINTS);
     setOnlyAvailable(false);
     setSort("rekomendasi");
     if (hasUrlParams) {
@@ -197,20 +204,20 @@ function CatalogFilterContent({
               onChange={setQuery}
               enableSlashFocus
               shortcut="/"
-              placeholder="Cari nama alat, kode SKU, atau pemilik..."
+              placeholder="Cari alat, SKU, atau pemilik"
             />
           </div>
 
           <div className="lg:col-span-3">
             <div className="relative flex items-center">
-              <MapPin className="pointer-events-none absolute left-3.5 size-4 text-ink-subtle" />
+              <MapPin className="pointer-events-none absolute left-3.5 z-10 size-4 text-ink-subtle" />
               <select
                 aria-label="Filter Titik COD"
                 value={codPoint}
                 onChange={(e) => setCodPoint(e.target.value)}
                 className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
-                {COD_FILTER_OPTIONS.map((loc) => (
+                {[ALL_COD_POINTS, ...codLocations].map((loc) => (
                   <option key={loc} value={loc}>
                     {loc}
                   </option>
@@ -221,7 +228,7 @@ function CatalogFilterContent({
 
           <div className="lg:col-span-3">
             <div className="relative flex items-center">
-              <ArrowUpDown className="pointer-events-none absolute left-3.5 size-4 text-ink-subtle" />
+              <ArrowUpDown className="pointer-events-none absolute left-3.5 z-10 size-4 text-ink-subtle" />
               <select
                 aria-label="Urutkan Katalog"
                 value={sort}
@@ -243,17 +250,17 @@ function CatalogFilterContent({
           <GlidePillTabs
             ariaLabel="Filter Kategori Alat"
             value={category}
-            onChange={(key) => setCategory(key as CategorySlug | "semua")}
+            onChange={(key) => setCategory(key)}
             options={[
               {
-                key: "semua",
+                key: ALL_CATEGORIES,
                 label: "Semua Kategori",
                 count: categoryCounts.semua,
               },
-              ...CATEGORIES.map((option) => ({
+              ...(categories ?? offlineCategories()).map((option) => ({
                 key: option.slug,
                 label: option.name,
-                count: categoryCounts[option.slug] ?? 0,
+                count: option.itemCount,
               })),
             ]}
           />
@@ -296,7 +303,7 @@ function CatalogFilterContent({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent transition hover:bg-accent hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent-ink transition hover:bg-accent hover:text-white"
               >
                 <RotateCcw className="size-3" />
                 <span>Reset</span>
@@ -369,7 +376,7 @@ function CatalogFilterContent({
                 type="button"
                 onClick={loadMore}
                 disabled={loadingMore}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:border-ink disabled:cursor-wait disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-hairline bg-surface px-4 py-2 text-xs font-medium text-ink transition hover:border-ink disabled:cursor-wait disabled:bg-surface-strong disabled:text-ink-subtle"
               >
                 {loadingMore && <Loader2 className="size-3.5 animate-spin" />}
                 <span>Tampilkan lebih banyak</span>
@@ -391,7 +398,7 @@ function CatalogFilterContent({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-accent"
+            className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-medium text-canvas transition hover:bg-ink-muted"
           >
             <RotateCcw className="size-3.5" />
             <span>Reset Seluruh Filter</span>
@@ -404,20 +411,15 @@ function CatalogFilterContent({
 
 export default function CatalogView() {
   const searchParams = useSearchParams();
-  const urlCategory = searchParams.get("category") as CategorySlug | null;
+  // Kategori bisa ditambah admin, jadi slug apa pun diteruskan; yang tidak dikenal hasilnya kosong.
+  const urlCategory = searchParams.get("category") || ALL_CATEGORIES;
   const urlQuery = searchParams.get("q") ?? "";
-
-  const validUrlCategory: CategorySlug | "semua" =
-    urlCategory && CATEGORIES.some((c) => c.slug === urlCategory)
-      ? urlCategory
-      : "semua";
-
   const hasUrlParams = searchParams.toString().length > 0;
 
   return (
     <CatalogFilterContent
-      key={`${validUrlCategory}|${urlQuery}`}
-      initialCategory={validUrlCategory}
+      key={`${urlCategory}|${urlQuery}`}
+      initialCategory={urlCategory}
       initialQuery={urlQuery}
       hasUrlParams={hasUrlParams}
     />
