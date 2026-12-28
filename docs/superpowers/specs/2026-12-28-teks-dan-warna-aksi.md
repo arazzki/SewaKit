@@ -49,7 +49,7 @@ Navigasi tetap satu baris di 1024, 1280, dan 1440px untuk tamu, mahasiswa, dan m
 | Ajakan di navigasi ("Daftar") | Merah merek | `accent` |
 
 - Setuju dan tolak yang berdampingan selalu punya ikon (centang dan silang), jadi tetap jelas bagi yang buta warna.
-- Kontras tulisan minimal 4,5 dan garis tombol minimal 3, termasuk tombol nonaktif.
+- Kontras tulisan minimal 4,5, termasuk tombol nonaktif. Kontras garis minimal 3 hanya berlaku untuk tombol aktif.
 
 **Teks lebih singkat**
 

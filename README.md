@@ -119,6 +119,19 @@ docker compose restart backend
 </details>
 
 <details>
+<summary><b>Mode demo: backend sering gagal membaca file (I/O error) di Windows</b></summary>
+
+Jalankan backend dari kode yang disalin ke dalam image, bukan langsung dari folder laptop:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build backend scheduler
+```
+
+Ulangi perintah itu setiap kali kode backend atau `backend/.env` berubah. Databasenya sama dengan mode biasa, tetapi foto yang diunggah disimpan terpisah.
+
+</details>
+
+<details>
 <summary><b>Hanya mengerjakan tampilan, tanpa backend</b></summary>
 
 Lewat Docker:

@@ -2,6 +2,8 @@
 # Dipakai kalau Docker Desktop di Windows sering kehilangan akses ke drive (I/O error).
 # Perubahan kode atau backend/.env baru terpakai setelah perintah ini dijalankan lagi:
 #   docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build backend scheduler
+# Foto yang diunggah di mode demo disimpan terpisah dari mode biasa, jadi tidak saling terlihat.
+# Databasenya sama.
 services:
   backend:
     env_file: ./backend/.env
