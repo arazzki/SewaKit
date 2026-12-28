@@ -42,7 +42,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Berapa lama batas waktu pembayaran setelah disetujui pemilik?",
     icon: <CreditCard className="size-4 text-forest" strokeWidth={1.75} />,
     content:
-      "Setelah disetujui, pelunasan sewa dan deposit lewat QRIS/VA berlaku maksimal 2 jam dan ditahan aman di rekber.",
+      "Setelah disetujui, pelunasan sewa dan deposit lewat e-wallet atau kartu berlaku maksimal 2 jam dan ditahan aman di rekber.",
     links: [{ label: "Halaman Pembayaran", href: "/payments" }],
   },
   {
@@ -112,7 +112,7 @@ const QUICK_RULES = [
   },
   {
     title: "Batas Bayar 2 Jam",
-    detail: "Pembayaran QRIS & Virtual Account ditahan aman di rekber.",
+    detail: "Pembayaran DANA, GoPay, ShopeePay, dan kartu ditahan aman di rekber.",
     badge: "Rekber",
   },
   {

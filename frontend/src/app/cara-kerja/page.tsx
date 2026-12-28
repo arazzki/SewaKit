@@ -41,7 +41,7 @@ const RENTER_STEPS: Step[] = [
   },
   {
     title: "Bayar sewa dan deposit",
-    detail: "Setelah disetujui, bayar lewat QRIS atau Virtual Account. Uangnya ditahan sampai alat kembali.",
+    detail: "Setelah disetujui, bayar lewat DANA, GoPay, ShopeePay, atau kartu. Uangnya ditahan sampai alat kembali.",
     limit: "Batas 2 jam",
     icon: CreditCard,
   },

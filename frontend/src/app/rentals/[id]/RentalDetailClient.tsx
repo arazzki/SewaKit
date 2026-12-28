@@ -37,7 +37,7 @@ const ORDER_STEPS: readonly StepItem[] = [
     key: "DISETUJUI_MENUNGGU_BAYAR",
     code: "Tahap 2",
     label: "Pembayaran Rekber",
-    description: "Sewa + deposit via QRIS/VA",
+    description: "Sewa + deposit via e-wallet/kartu",
   },
   {
     key: "SIAP_COD",

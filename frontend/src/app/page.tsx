@@ -81,7 +81,7 @@ export default function HomePage() {
                     <InfoHoverCard
                       label="Batas Bayar"
                       title="Pembayaran via Rekber"
-                      description="Setelah disetujui pemilik, selesaikan pembayaran sewa dan deposit dalam 2 jam via QRIS/VA."
+                      description="Setelah disetujui pemilik, selesaikan pembayaran sewa dan deposit dalam 2 jam via e-wallet atau kartu."
                       footer="Dana aman di rekber"
                       href="/payments"
                       hrefLabel="Detail →"

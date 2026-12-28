@@ -61,7 +61,7 @@ export const SEWAKIT_ACCORDION_ITEMS: AccordionItemData[] = [
     title: "Pembayaran Sewa & Deposit via Rekber",
     icon: <CreditCard className="size-4 text-forest" strokeWidth={1.75} />,
     content:
-      "Setelah disetujui pemilik, kamu punya waktu 2 jam untuk membayar lewat QRIS atau Virtual Account. Uang sewa dan deposit disimpan di sistem sampai barang kembali.",
+      "Setelah disetujui pemilik, kamu punya waktu 2 jam untuk membayar lewat DANA, GoPay, ShopeePay, atau kartu. Uang sewa dan deposit disimpan di sistem sampai barang kembali.",
     links: [
       { label: "Halaman Pembayaran", href: "/payments" },
       { label: "Info Deposit", href: "/disputes" },

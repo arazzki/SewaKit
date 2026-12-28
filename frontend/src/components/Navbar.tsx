@@ -53,7 +53,7 @@ const TRANSACTION_MENU_ITEMS: NavMenuItem[] = [
   {
     href: "/payments",
     label: "Pembayaran Rekber",
-    desc: "Bayar sewa & deposit via QRIS atau Virtual Account",
+    desc: "Bayar sewa & deposit via e-wallet atau kartu",
     icon: CreditCard,
   },
   {
