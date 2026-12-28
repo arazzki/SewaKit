@@ -292,7 +292,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
           </dd>
         </div>
         <div className="flex justify-between">
-          <dt className="text-ink-muted">Deposit Escrow (Refund 100%)</dt>
+          <dt className="text-ink-muted">Deposit</dt>
           <dd className="font-mono font-semibold text-ink">
             {formatRupiah(item.deposit)}
           </dd>
@@ -327,9 +327,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
 
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-forest/20 bg-forest-subtle/60 p-3 text-xs leading-relaxed text-forest">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-        <p>
-          Deposit <strong>{formatRupiah(item.deposit)}</strong> ditahan di rekber dan kembali 100% saat alat dikembalikan.
-        </p>
+        <p>Deposit kembali setelah barang dicek, dikurangi denda kalau ada.</p>
       </div>
     </div>
   );

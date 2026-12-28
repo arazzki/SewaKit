@@ -91,8 +91,8 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
               <span>Sewa / hari</span>
               <InfoHoverCard
                 label={`deposit ${item.name}`}
-                title="Deposit Aman via Rekber"
-                description={`Deposit ${formatRupiah(item.deposit)} ditahan sementara oleh rekber kampus dan cair 100% setelah alat kembali dalam kondisi baik.`}
+                title={`Deposit ${formatRupiah(item.deposit)}`}
+                description="Deposit kembali setelah barang dicek, dikurangi denda kalau ada."
                 footer={`COD: ${item.codLocation}`}
                 href="/disputes"
                 hrefLabel="Aturan →"

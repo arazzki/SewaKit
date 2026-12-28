@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { cx } from "../src/utils/cx.ts";
+import { filesMatching, read, src, tsxFiles } from "./source.mjs";
 
-const src = fileURLToPath(new URL("../src/", import.meta.url));
-const css = readFileSync(`${src}app/globals.css`, "utf8");
+const css = read("app/globals.css");
 
 /** Nilai `--name` di globals.css. */
 function token(name) {
@@ -27,20 +26,6 @@ function luminance(hex) {
 function contrast(a, b) {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
-}
-
-function tsxFiles() {
-  return readdirSync(src, { recursive: true })
-    .filter((file) => file.endsWith(".tsx"))
-    .map((file) => `${src}${file}`);
-}
-
-/** Nama file .tsx di `dir` (relatif ke frontend) yang isinya cocok dengan `pattern`. */
-function filesMatching(dir, pattern) {
-  return tsxFiles()
-    .filter((file) => `src/${file.slice(src.length).replaceAll("\\", "/")}`.startsWith(`${dir}/`))
-    .filter((file) => pattern.test(readFileSync(file, "utf8")))
-    .map((file) => file.slice(src.length));
 }
 
 test("skala teks", () => {
@@ -81,7 +66,7 @@ test("warna tombol cukup kontras", () => {
 });
 
 test("tombol netral tidak berubah merah saat disorot", () => {
-  const source = readFileSync(`${src}components/ui/button.tsx`, "utf8");
+  const source = read("components/ui/button.tsx");
   assert.doesNotMatch(source, /bg-ink text-canvas[^"]*hover:bg-accent/);
   assert.doesNotMatch(source, /disabled:opacity-50/);
 });

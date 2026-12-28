@@ -10,12 +10,11 @@ export default function KelolaBarangPage() {
   return (
     <div className="flex min-h-screen flex-col text-ink">
       <PageHeader
-        eyebrow="Panel Pemilik"
-        title="Kelola Barang Sewaan Saya"
+        title="Barang Saya"
         actions={
           <Button href="/owner/wallet" variant="outline">
             <Wallet className="size-3.5 text-forest" />
-            Dompet Pendapatan
+            Dompet
           </Button>
         }
       />

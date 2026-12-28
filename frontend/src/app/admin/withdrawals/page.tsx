@@ -10,8 +10,7 @@ export default function AdminWithdrawalsPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Moderasi Kampus"
-        title="Penarikan Dana Pemilik"
+        title="Penarikan Dana"
         actions={
           <Button href="/admin/dashboard" variant="outline">
             ← Dashboard Admin

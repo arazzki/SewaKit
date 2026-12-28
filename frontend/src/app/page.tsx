@@ -32,7 +32,7 @@ export default function HomePage() {
                 </h1>
 
                 <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-                  Pinjam alat praktikum, kit IoT, kamera, hingga HT kepanitiaan dari sesama mahasiswa Tel-U dengan jaminan rekber dan COD di kampus.
+                  Pinjam alat dari sesama mahasiswa Tel-U. Uang ditahan sampai alat kembali, ketemuan di kampus.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -64,9 +64,8 @@ export default function HomePage() {
                     <span>Tahan Jadwal</span>
                     <InfoHoverCard
                       label="Tahan Jadwal"
-                      title="Otomatis Tahan 24 Jam"
-                      description="Saat pengajuan dikirim, slot tanggal alat dikunci otomatis 24 jam sambil menunggu konfirmasi pemilik."
-                      footer="Tanpa biaya tambahan"
+                      title="Tahan Jadwal"
+                      description="Tanggal dikunci 24 jam sambil menunggu jawaban pemilik."
                       href="/rentals/request"
                       hrefLabel="Ajukan →"
                     />
@@ -80,9 +79,8 @@ export default function HomePage() {
                     <span>Batas Bayar</span>
                     <InfoHoverCard
                       label="Batas Bayar"
-                      title="Pembayaran via Rekber"
-                      description="Setelah disetujui pemilik, selesaikan pembayaran sewa dan deposit dalam 2 jam via e-wallet atau kartu."
-                      footer="Dana aman di rekber"
+                      title="Batas Bayar"
+                      description="Bayar dalam 2 jam setelah disetujui."
                       href="/payments"
                       hrefLabel="Detail →"
                     />
@@ -156,8 +154,7 @@ export default function HomePage() {
       <section className="border-b border-ink/8">
         <div className="page-container py-14">
           <SectionHeading
-            eyebrow="Kategori Alat"
-            title="Cari Sesuai Kebutuhan Kuliah & Kegiatan"
+            title="Cari per Kategori"
             action={
               <Link
                 href="/catalog"

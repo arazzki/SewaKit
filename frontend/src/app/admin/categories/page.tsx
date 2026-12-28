@@ -10,8 +10,7 @@ export default function AdminCategoriesPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Moderasi Kampus"
-        title="Kelola Kategori Alat"
+        title="Kategori Alat"
         actions={
           <Button href="/admin/dashboard" variant="outline" className="border-ink">
             ← Dashboard Admin

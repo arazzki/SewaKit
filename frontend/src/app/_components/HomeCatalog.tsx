@@ -137,8 +137,7 @@ export function HomePopular() {
     <section>
       <div className="page-container py-14">
         <SectionHeading
-          eyebrow="Siap Disewa"
-          title="Alat yang Sering Dipinjam Mahasiswa"
+          title="Sering Disewa"
           action={
             <Button
               href="/catalog"

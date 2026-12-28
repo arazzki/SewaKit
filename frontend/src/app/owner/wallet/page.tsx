@@ -10,12 +10,11 @@ export default function WalletPage() {
   return (
     <div className="flex min-h-screen flex-col text-ink">
       <PageHeader
-        eyebrow="Panel Pemilik"
-        title="Dompet Pendapatan & Penarikan Dana"
+        title="Dompet"
         actions={
           <Button href="/owner/items" variant="outline">
             <Package className="size-3.5" />
-            Kelola Barang
+            Barang Saya
           </Button>
         }
       />

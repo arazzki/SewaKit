@@ -35,24 +35,24 @@ interface Step {
 const RENTER_STEPS: Step[] = [
   {
     title: "Ajukan tanggal sewa",
-    detail: "Pilih alat dan tanggalnya. Jadwal ditahan untuk Anda sambil menunggu jawaban pemilik.",
+    detail: "Pilih alat dan tanggal. Jadwal ditahan sambil menunggu jawaban pemilik.",
     limit: "Ditahan 24 jam",
     icon: CalendarCheck,
   },
   {
     title: "Bayar sewa dan deposit",
-    detail: "Setelah disetujui, bayar lewat DANA, GoPay, ShopeePay, atau kartu. Uangnya ditahan sampai alat kembali.",
+    detail: "Bayar lewat e-wallet atau kartu. Uang ditahan sampai alat kembali.",
     limit: "Batas 2 jam",
     icon: CreditCard,
   },
   {
     title: "Ketemuan dan cek alat",
-    detail: "Isi checklist kondisi alat di titik COD, lalu tunjukkan kode serah terima ke pemilik.",
+    detail: "Isi checklist kondisi di titik COD, lalu tunjukkan kode ke pemilik.",
     icon: ScanLine,
   },
   {
     title: "Kembalikan alat",
-    detail: "Pemilik mengecek kondisinya dan Anda mengonfirmasi. Deposit kembali setelah dikurangi denda, kalau ada.",
+    detail: "Pemilik mengecek, Anda menyetujui. Deposit kembali dikurangi denda kalau ada.",
     icon: RotateCcw,
   },
 ];
@@ -60,23 +60,23 @@ const RENTER_STEPS: Step[] = [
 const OWNER_STEPS: Step[] = [
   {
     title: "Pasang barang",
-    detail: "Isi foto, harga per hari, deposit, dan titik COD. Barang langsung tampil di katalog.",
+    detail: "Isi foto, harga, deposit, dan titik COD. Barang langsung tampil di katalog.",
     icon: PackagePlus,
   },
   {
     title: "Jawab pengajuan",
-    detail: "Setujui atau tolak pengajuan yang masuk. Kalau tidak dijawab, pengajuan batal otomatis.",
+    detail: "Setujui atau tolak. Kalau tidak dijawab, pengajuan batal otomatis.",
     limit: "Batas 24 jam",
     icon: Inbox,
   },
   {
     title: "Serahkan alat",
-    detail: "Ketemuan di titik COD, lalu masukkan kode serah terima yang ditunjukkan penyewa.",
+    detail: "Ketemuan di titik COD, lalu masukkan kode dari penyewa.",
     icon: KeyRound,
   },
   {
     title: "Terima alat dan uang sewa",
-    detail: "Isi checklist pengembalian. Setelah selesai, uang sewa masuk ke saldo dan bisa ditarik.",
+    detail: "Isi checklist pengembalian. Setelah sewa selesai, uangnya masuk ke Dompet.",
     icon: Wallet,
   },
 ];
@@ -111,8 +111,7 @@ export default function HowItWorksPage() {
   return (
     <div className="min-h-screen text-ink">
       <PageHeader
-        eyebrow="Cara Kerja"
-        title="Cara Kerja Sewa di SewaKit"
+        title="Cara Kerja"
         description="Satu akun bisa dipakai untuk menyewa dan menyewakan."
         actions={
           <>
@@ -129,13 +128,12 @@ export default function HowItWorksPage() {
 
       <main className="page-container space-y-12 py-10">
         <section>
-          <SectionHeading eyebrow="Penyewa" title="Kalau Anda menyewa" />
+          <SectionHeading title="Kalau Anda menyewa" />
           <Steps steps={RENTER_STEPS} />
         </section>
 
         <section>
           <SectionHeading
-            eyebrow="Pemilik alat"
             title="Kalau Anda menyewakan"
             action={
               <Button href="/owner/items" variant="outline">
@@ -148,7 +146,7 @@ export default function HowItWorksPage() {
         </section>
 
         <section>
-          <SectionHeading eyebrow="Titik COD" title="Tempat ketemuan di kampus" />
+          <SectionHeading title="Tempat ketemuan di kampus" />
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {COD_POINTS.map((point) => (
               <li

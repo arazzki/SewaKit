@@ -12,9 +12,7 @@ export default function HandoverPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Serah Terima COD"
-        title="Pengambilan & Pengembalian Alat"
-        description="Cek kondisi barang bersama, konfirmasi dengan kode, lalu catat pengembalian."
+        title="Serah Terima"
         actions={
           <Button href="/disputes" variant="outline" className="border-ink">
             Deposit &amp; Klaim →

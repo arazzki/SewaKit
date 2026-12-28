@@ -12,8 +12,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Moderasi Kampus"
-        title="Dashboard Moderator SewaKit"
+        title="Dashboard"
         actions={
           <>
             <Button href="/disputes" variant="outline">

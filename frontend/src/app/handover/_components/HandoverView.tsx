@@ -60,7 +60,7 @@ const DEMO_REASON_TEXT: Record<
   "guest" | "unauthorized" | "offline" | "error",
   string
 > = {
-  guest: "Kamu belum masuk.",
+  guest: "Anda belum masuk.",
   unauthorized:
     "Sesi login sudah berakhir atau akun demo tidak terhubung ke server.",
   offline: "Server tidak bisa dihubungi.",
@@ -230,7 +230,7 @@ export default function HandoverView() {
       confirmPickup: async (code) => {
         if (code !== rental.handoverCode) {
           throw new ApiError(
-            "Token OTP tidak cocok. Periksa kembali kode di layar Penyewa.",
+            "Kode tidak cocok. Periksa kembali kode di layar penyewa.",
             422,
           );
         }
@@ -366,7 +366,7 @@ export default function HandoverView() {
                     </div>
                     {!isDemo && rental.myRole && (
                       <span className="mt-1.5 inline-block text-xs text-ink-muted">
-                        Kamu sebagai{" "}
+                        Anda sebagai{" "}
                         {rental.myRole === "PENYEWA" ? "penyewa" : "pemilik"}
                       </span>
                     )}

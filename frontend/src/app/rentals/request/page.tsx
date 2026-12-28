@@ -399,7 +399,7 @@ function BookingForm({
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-ink-muted">Deposit jaminan (kembali 100%)</dt>
+              <dt className="text-ink-muted">Deposit</dt>
               <dd className="font-mono font-semibold text-ink">
                 {formatRupiah(selectedItem.deposit)}
               </dd>
@@ -584,12 +584,11 @@ export default function RentalRequestPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Penyewa"
-        title="Ajukan Sewa & Jadwal Pengambilan"
+        title="Ajukan Sewa"
         actions={
           <>
             <Button href="/rentals/cancellation" variant="outline">
-              Pembatalan Sewa
+              Pembatalan
             </Button>
             <Button href="/catalog" variant="outline" className="border-ink">
               ← Katalog Alat

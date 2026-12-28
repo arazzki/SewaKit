@@ -60,8 +60,7 @@ export default function OwnerIncomingRequestsPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Panel Pemilik"
-        title="Permohonan Sewa Masuk"
+        title="Permohonan Masuk"
         actions={
           <>
             <Button href="/owner/items" variant="outline">
@@ -70,7 +69,7 @@ export default function OwnerIncomingRequestsPage() {
             </Button>
             <Button href="/owner/wallet" variant="outline" className="border-ink">
               <Wallet className="size-3.5 text-forest" />
-              <span>Dompet Pendapatan</span>
+              <span>Dompet</span>
             </Button>
           </>
         }

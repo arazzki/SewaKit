@@ -186,8 +186,7 @@ function ReviewsContent() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Ulasan Pengguna"
-        title="Penilaian Penyewa & Pemilik Alat"
+        title="Ulasan"
         actions={
           <Button href="/catalog" variant="outline" className="border-ink">
             Eksplorasi Katalog →
@@ -208,10 +207,7 @@ function ReviewsContent() {
             </Card>
 
             <Card className="p-6">
-              <span className="text-xs font-semibold text-ink-subtle block text-center">
-                FORMULIR EVALUASI
-              </span>
-              <h3 className="text-base font-bold text-ink mb-5 text-center mt-1">
+              <h3 className="text-base font-bold text-ink mb-5 text-center">
                 Beri Penilaian Transaksi
               </h3>
 

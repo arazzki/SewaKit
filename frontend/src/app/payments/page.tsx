@@ -68,11 +68,10 @@ export default function PaymentPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Pembayaran Rekber"
-        title="Pembayaran Sewa & Deposit"
+        title="Pembayaran"
         actions={
           <Button href="/rentals/request" variant="outline">
-            ← Pengajuan Sewa
+            ← Ajukan Sewa
           </Button>
         }
       />

@@ -129,7 +129,6 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Pengaturan Akun"
         title="Profil & Keamanan"
       />
 

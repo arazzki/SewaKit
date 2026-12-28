@@ -38,7 +38,7 @@ import { useCatalogOverview } from "@/components/catalog/useCatalogOverview";
 interface NavMenuItem {
   href: string;
   label: string;
-  desc?: string;
+  desc: string;
   icon: LucideIcon;
   badgeCount?: number;
 }
@@ -47,31 +47,31 @@ const TRANSACTION_MENU_ITEMS: NavMenuItem[] = [
   {
     href: "/rentals/request",
     label: "Ajukan Sewa",
-    desc: "Pilih tanggal sewa & pantau status pengajuanmu",
+    desc: "Pilih tanggal dan lihat status",
     icon: Clock,
   },
   {
     href: "/payments",
-    label: "Pembayaran Rekber",
-    desc: "Bayar sewa & deposit via e-wallet atau kartu",
+    label: "Pembayaran",
+    desc: "Bayar sewa dan deposit",
     icon: CreditCard,
   },
   {
     href: "/handover",
-    label: "Serah Terima COD",
-    desc: "Cek kondisi fisik barang saat ketemuan di kampus",
+    label: "Serah Terima",
+    desc: "Cek barang saat COD",
     icon: ShieldCheck,
   },
   {
     href: "/disputes",
     label: "Deposit & Klaim",
-    desc: "Pengembalian uang jaminan & mediasi kendala",
+    desc: "Pengembalian dan keberatan",
     icon: Scale,
   },
   {
     href: "/rentals/cancellation",
-    label: "Pembatalan Sewa",
-    desc: "Aturan refund & laporan jika lawan transaksi absen",
+    label: "Pembatalan",
+    desc: "Batal atau lapor tidak hadir",
     icon: RotateCcw,
   },
 ];
@@ -316,6 +316,9 @@ function NavDropdown({
                             </span>
                           )}
                       </div>
+                      <p className="mt-0.5 text-xs leading-snug text-ink-subtle">
+                        {item.desc}
+                      </p>
                     </div>
                   </Link>
                 );
@@ -388,21 +391,21 @@ export default function Navbar() {
   const ownerMenuItems: NavMenuItem[] = [
     {
       href: "/owner/requests",
-      label: "Permohonan Sewa Masuk",
-      desc: "Setujui atau tolak pengajuan sewa dari penyewa",
+      label: "Permohonan Masuk",
+      desc: "Setujui atau tolak",
       icon: Inbox,
       badgeCount: pendingOwnerCount,
     },
     {
       href: "/owner/items",
-      label: "Barang Sewaan Saya",
-      desc: "Atur stok alat, harga harian, & kelengkapan",
+      label: "Barang Saya",
+      desc: "Atur stok dan harga",
       icon: Package,
     },
     {
       href: "/owner/wallet",
-      label: "Dompet & Penarikan",
-      desc: "Cek pendapatan sewa & cairkan ke rekening bank",
+      label: "Dompet",
+      desc: "Pendapatan dan penarikan",
       icon: Wallet,
     },
   ];
@@ -916,7 +919,7 @@ export default function Navbar() {
                               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                             >
                               <Star className="size-3.5 text-accent" />
-                              <span>Ulasan Pengguna</span>
+                              <span>Ulasan</span>
                             </Link>
                             <Link
                               href="/cara-kerja"
@@ -932,7 +935,7 @@ export default function Navbar() {
                               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-nav font-medium text-ink transition hover:bg-surface-subtle"
                             >
                               <HelpCircle className="size-3.5 text-ink-muted" />
-                              <span>Pusat Bantuan</span>
+                              <span>Bantuan</span>
                             </Link>
                           </>
                         ) : (

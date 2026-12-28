@@ -30,8 +30,7 @@ export default function CatalogPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Katalog Alat"
-        title="Peralatan Praktikum & Kegiatan Kampus"
+        title="Katalog Alat"
         actions={
           <Link
             href="/rentals/request"

@@ -14,7 +14,6 @@ export default function DisputesAndDepositPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <PageHeader
-        eyebrow="Deposit & Sengketa"
         title={isAdmin ? "Putuskan Sengketa" : "Deposit & Denda Saya"}
         actions={
           <Button href={isAdmin ? "/admin/dashboard" : "/handover"} variant="outline">

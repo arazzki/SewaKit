@@ -157,8 +157,7 @@ export default function NotificationsPage() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        eyebrow="Notifikasi"
-        title="Notifikasi Aktivitas & Pengingat Sewa"
+        title="Notifikasi"
         actions={
           unreadCount > 0 ? (
             <button
