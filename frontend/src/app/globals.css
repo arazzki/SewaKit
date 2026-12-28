@@ -34,6 +34,10 @@
   --color-forest-hover: #143326;
   --color-forest-subtle: #e9f3ed;
 
+  /* Tombol setuju / terima / selesaikan */
+  --color-confirm: #1f7a4d;
+  --color-confirm-hover: #186340;
+
   /* Status: Warning / Hold */
   --color-warning: #d97706;
   --color-warning-ink: #9a5b13;

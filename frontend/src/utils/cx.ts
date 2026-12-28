@@ -25,6 +25,8 @@ const twMerge = extendTailwindMerge({
                 "forest",
                 "forest-hover",
                 "forest-subtle",
+                "confirm",
+                "confirm-hover",
                 "warning",
                 "warning-ink",
                 "warning-subtle",
