@@ -66,7 +66,7 @@ class PaymentService
             $invoice = $this->xendit->createInvoice(
                 $payment,
                 $rental->renter->email,
-                "Sewa dan deposit {$rental->item_name}",
+                ($rental->deposit_amount > 0 ? 'Sewa dan deposit ' : 'Sewa ').$rental->item_name,
                 rtrim((string) config('app.frontend_url'), '/')."/payments?rental={$rental->id}",
             );
         } catch (PaymentGatewayException $e) {
