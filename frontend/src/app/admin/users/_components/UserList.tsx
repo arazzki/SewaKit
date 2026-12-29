@@ -69,8 +69,8 @@ function Actions({ user, onDone }: { user: AdminUser; onDone: () => void }) {
       className="space-y-3 border-t border-surface-muted pt-4 text-xs"
     >
       <p className="text-ink">
-        {user.name} langsung keluar dan tidak bisa masuk lagi. Barangnya hilang dari katalog, dan sewa
-        yang belum dibayar dibatalkan. Sewa yang sudah dibayar tetap jalan sampai selesai.
+        {user.name} langsung keluar dan tidak bisa masuk lagi. Barangnya hilang dari katalog. Sewa yang
+        barangnya belum diambil dibatalkan dan uangnya kembali penuh; yang sudah diambil tetap jalan.
       </p>
       <label htmlFor={`block-reason-${user.id}`} className="block font-semibold text-ink">
         Alasan, akan dibaca pengguna (minimal {MIN_REASON} karakter)

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Enums\RentalStatus;
 use App\Mail\NotificationMail;
+use App\Models\Handover;
+use App\Models\HandoverChecklist;
 use App\Models\Item;
 use App\Models\Notification;
 use App\Models\Rental;
@@ -116,11 +118,15 @@ class AccountBlockTest extends TestCase
         $request()->assertCreated();
     }
 
-    public function test_unpaid_rentals_are_cancelled_and_paid_ones_continue(): void
+    public function test_rentals_are_cancelled_until_the_item_is_checked(): void
     {
         $asOwner = Rental::factory()->create(['owner_id' => $this->user->id]);
         $asRenter = Rental::factory()->approved()->create(['renter_id' => $this->user->id]);
         $paid = Rental::factory()->paid()->create(['owner_id' => $this->user->id]);
+        $checked = Rental::factory()->paid()->create(['owner_id' => $this->user->id]);
+        Handover::factory()->create(['rental_id' => $checked->id, 'owner_id' => $this->user->id, 'renter_id' => $checked->renter_id])
+            ->checklists()->create(['stage' => HandoverChecklist::STAGE_PICKUP, 'filled_by_id' => $checked->renter_id, 'entries' => []]);
+        $running = Rental::factory()->paid()->create(['renter_id' => $this->user->id, 'status' => RentalStatus::DISEWA]);
         $other = Rental::factory()->create();
 
         $this->block();
@@ -133,7 +139,13 @@ class AccountBlockTest extends TestCase
         $this->assertSame('Akun pemilik diblokir admin.', $asOwner->fresh()->cancel_reason);
         $this->assertSame('Akun penyewa diblokir admin.', $asRenter->fresh()->cancel_reason);
         $this->assertTrue(Notification::where('user_id', $asOwner->renter_id)->exists());
-        $this->assertSame(RentalStatus::SIAP_COD, $paid->fresh()->status);
+        // Belum ketemu: uangnya kembali penuh, siapa pun yang diblokir.
+        $this->assertSame(RentalStatus::BATAL_OTOMATIS_SISTEM, $paid->fresh()->status);
+        $this->assertSame([300_000, 0], [$paid->fresh()->refund_amount, $paid->fresh()->owner_compensation]);
+        $this->assertTrue(Notification::where('user_id', $paid->renter_id)->exists());
+        // Barangnya mungkin sudah berpindah tangan, jadi tetap berjalan.
+        $this->assertSame(RentalStatus::SIAP_COD, $checked->fresh()->status);
+        $this->assertSame(RentalStatus::DISEWA, $running->fresh()->status);
         $this->assertSame(RentalStatus::MENUNGGU_PERSETUJUAN, $other->fresh()->status);
     }
 

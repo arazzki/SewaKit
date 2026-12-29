@@ -140,4 +140,74 @@ class ReturnClaimTest extends TestCase
 
         $this->assertSame(RentalStatus::SENGKETA, $this->settleAt('2027-03-01 00:00:00')->status);
     }
+
+    private function escalate(?User $as = null): TestResponse
+    {
+        return $this->step($as ?? $this->rental->renter, 'return/dispute', ['reason' => 'Barang sudah saya serahkan di lobi.']);
+    }
+
+    private function resolve(int $fine): Rental
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
+            ->postJson("/api/admin/disputes/{$this->handover->id}/resolve", ['fine_amount' => $fine, 'note' => 'Bukti cocok.'])
+            ->assertOk()->assertJsonPath('data.fineAmount', $fine);
+
+        return $this->rental->fresh();
+    }
+
+    /** Tanpa ini, pemilik bisa menahan deposit selamanya dengan terus menyangkal. */
+    public function test_renter_asks_admin_after_the_owner_denies(): void
+    {
+        $this->claimAt('2027-01-14 06:00:00');
+        $this->escalate()->assertConflict();
+        $this->travelTo('2027-01-15 06:00:00');
+        $this->step($this->rental->owner, 'return/deny')->assertOk();
+        $this->escalate($this->rental->owner)->assertForbidden();
+
+        // Terlambatnya dihitung sampai hari penyewa mencatat pengembalian; Admin bisa mengubahnya.
+        $this->travelTo('2027-01-18 06:00:00');
+        $this->escalate()->assertOk()
+            ->assertJsonPath('data.status', 'SENGKETA')
+            ->assertJsonPath('data.returnLateDays', 1)
+            ->assertJsonPath('data.fineAmount', 50_000)
+            ->assertJsonPath('data.returnedAt', null);
+        $this->step($this->rental->owner, 'return/checklist', $this->checklist())->assertConflict();
+
+        $rental = $this->resolve(0);
+        $this->assertSame([RentalStatus::SELESAI, 200_000, 100_000], [$rental->status, $rental->refund_amount, $rental->owner_compensation]);
+        $this->assertSame(100_000, $rental->owner->wallet->balance);
+    }
+
+    public function test_renter_cannot_ask_admin_without_a_denied_claim(): void
+    {
+        $this->travelTo('2027-01-13 06:00:00');
+        $this->escalate()->assertConflict();
+        $this->assertSame(RentalStatus::DISEWA, $this->rental->fresh()->status);
+    }
+
+    /** Batas kembali 13 Januari; 14 hari penuh tanpa kabar jatuh di 27 Januari WIB. */
+    public function test_item_without_news_for_14_days_goes_to_admin(): void
+    {
+        $this->assertSame(RentalStatus::DISEWA, $this->settleAt('2027-01-26 16:59:00')->status);
+
+        $this->assertSame(RentalStatus::SENGKETA, $this->settleAt('2027-01-26 17:00:00')->status);
+        $this->actingAs($this->rental->owner)->getJson("/api/handovers/{$this->handover->id}")
+            ->assertJsonPath('data.returnLateDays', 14)
+            ->assertJsonPath('data.fineAmount', 200_000);
+        foreach ([$this->rental->owner_id, $this->rental->renter_id] as $id) {
+            $this->assertDatabaseHas('notifications', ['user_id' => $id, 'title' => 'Diperiksa admin']);
+        }
+
+        $rental = $this->resolve(200_000);
+        $this->assertSame([0, 300_000], [$rental->refund_amount, $rental->owner_compensation]);
+    }
+
+    /** Catatan pengembalian yang belum dijawab punya batas 72 jam sendiri. */
+    public function test_active_claim_is_not_sent_to_admin(): void
+    {
+        $this->claimAt('2027-01-26 10:00:00');
+
+        $this->assertSame(RentalStatus::DISEWA, $this->settleAt('2027-01-27 06:00:00')->status);
+        $this->assertSame(RentalStatus::SELESAI, $this->settleAt('2027-01-29 10:00:00')->status);
+    }
 }

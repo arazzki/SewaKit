@@ -73,17 +73,25 @@ class RentalCancellationService
             + $this->expire(RentalStatus::DISETUJUI_MENUNGGU_BAYAR, 'payment_expires_at', fn () => 'Batas waktu pembayaran terlewati.');
     }
 
-    /** Batalkan sewa yang belum dibayar milik akun yang diblokir, sebagai pemilik maupun penyewa. */
-    public function cancelUnpaidOf(User $user): void
+    /**
+     * Batalkan sewa akun yang diblokir, sebagai pemilik maupun penyewa, dengan uang kembali penuh.
+     * Kalau penyewa sudah mengecek barang, sewanya dibiarkan karena barangnya mungkin sudah diserahkan.
+     */
+    public function cancelNotHandedOverOf(User $user): void
     {
-        $statuses = [RentalStatus::MENUNGGU_PERSETUJUAN, RentalStatus::DISETUJUI_MENUNGGU_BAYAR];
+        $statuses = self::CANCELLABLE;
         $ids = Rental::whereIn('status', $statuses)
             ->where(fn (Builder $query) => $query->where('owner_id', $user->id)->orWhere('renter_id', $user->id))
             ->pluck('id');
 
-        $this->cancelBySystem($ids, $statuses, fn (Rental $rental) => $rental->owner_id === $user->id
-            ? 'Akun pemilik diblokir admin.'
-            : 'Akun penyewa diblokir admin.');
+        $this->cancelBySystem($ids, $statuses, function (Rental $rental) use ($user): string {
+            // Dicek setelah sewanya terkunci, karena checklist bisa baru saja diisi.
+            if ($rental->handover?->pickupChecklist !== null) {
+                throw new RentalConflictException('Barang sewa ini sudah dicek penyewa.');
+            }
+
+            return $rental->owner_id === $user->id ? 'Akun pemilik diblokir admin.' : 'Akun penyewa diblokir admin.';
+        });
     }
 
     /** @param  Closure(Rental): string  $reason */
@@ -112,7 +120,7 @@ class RentalCancellationService
                     'cancelled_by' => Rental::SYSTEM,
                     'cancel_reason' => $reason($rental),
                     'cancelled_at' => now(),
-                    'refund_amount' => 0,
+                    'refund_amount' => $rental->paid_at === null ? 0 : $rental->rental_cost + $rental->deposit_amount,
                     'owner_compensation' => 0,
                 ]);
                 $cancelled++;

@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Fitur 1: blokir akun bermasalah.
  *
- * Sewa yang sudah dibayar tidak disentuh. Kalau pihak yang diblokir tidak bisa melanjutkannya,
- * batas waktu di NoShowService dan HandoverService yang menyelesaikan uangnya.
+ * Sewa yang barangnya sudah diambil tidak disentuh. Kalau pihak yang diblokir tidak bisa
+ * melanjutkannya, batas waktu di HandoverService yang menyelesaikan uangnya.
  */
 class AccountBlockService
 {
@@ -31,7 +31,7 @@ class AccountBlockService
             return $user;
         });
 
-        $this->cancellations->cancelUnpaidOf($user);
+        $this->cancellations->cancelNotHandedOverOf($user);
         $this->notifications->accountBlocked($user, $reason);
 
         return $user;
