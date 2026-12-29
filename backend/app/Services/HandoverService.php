@@ -62,6 +62,7 @@ class HandoverService
         CarbonImmutable $endDate,
         string $codLocation,
         int $depositAmount,
+        int $fineLimit,
         array $components = [],
         ?int $itemId = null,
         ?string $codTime = null,
@@ -76,6 +77,7 @@ class HandoverService
             'cod_location' => $codLocation,
             'cod_time' => $codTime,
             'deposit_amount' => $depositAmount,
+            'fine_limit' => $fineLimit,
             'components' => $components !== [] ? $components : [['id' => 'unit', 'name' => $itemName]],
             'code' => self::newCode(),
             'status' => HandoverStatus::SiapCod,
@@ -240,7 +242,7 @@ class HandoverService
         });
     }
 
-    /** Langkah 5 (Fitur 10): Admin menentukan denda akhir. $fine tidak boleh melebihi deposit. */
+    /** Langkah 5 (Fitur 10): Admin menentukan denda akhir. $fine tidak boleh melebihi fine_limit. */
     public function resolveDispute(Handover $handover, User $admin, int $fine, string $note): Handover
     {
         return $this->locked($handover, function (Handover $handover) use ($admin, $fine, $note) {
@@ -391,20 +393,25 @@ class HandoverService
     {
         $rupiah = fn (int $amount): string => 'Rp'.number_format($amount, 0, ',', '.');
 
-        return "Denda {$handover->item_name}: {$rupiah($handover->fine_amount)}. "
-            ."Deposit yang kembali ke penyewa: {$rupiah($handover->deposit_amount - $handover->fine_amount)}.";
+        $fine = "Denda {$handover->item_name}: {$rupiah($handover->fine_amount)}.";
+        if ($handover->deposit_amount === 0) {
+            return $handover->fine_amount === 0 ? $fine : "{$fine} Sewa ini tanpa deposit, jadi dendanya ditagihkan ke penyewa.";
+        }
+
+        return "{$fine} Deposit yang kembali ke penyewa: {$rupiah($handover->depositRefund())}.";
     }
 
     /**
-     * Pembagian akhir uang sewa. Dana penyewa dikirim Fitur 9, bagian pemilik masuk saldo (Fitur 4).
+     * Pembagian akhir uang yang sudah dibayar di depan. Dana penyewa dikirim Fitur 9, bagian pemilik
+     * masuk saldo (Fitur 4). Denda di luar deposit belum dibayar, jadi tidak ikut di sini.
      *
      * @return array<string, int>
      */
     private function settlement(Rental $rental, Handover $handover): array
     {
         return [
-            'refund_amount' => $rental->deposit_amount - $handover->fine_amount,
-            'owner_compensation' => $rental->rental_cost + $handover->fine_amount,
+            'refund_amount' => $handover->depositRefund(),
+            'owner_compensation' => $rental->rental_cost + $rental->deposit_amount - $handover->depositRefund(),
         ];
     }
 

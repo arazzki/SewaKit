@@ -146,6 +146,7 @@ class HandoverSeeder extends Seeder
     {
         return Handover::updateOrCreate(['rental_id' => $rentalId], [
             ...$attributes,
+            'fine_limit' => $attributes['deposit_amount'],
             'owner_id' => $owner->id,
             'renter_id' => $renter->id,
         ]);

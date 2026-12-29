@@ -39,6 +39,7 @@ class RentalResource extends JsonResource
             'totalDays' => $this->total_days,
             'rentalCost' => $this->rental_cost,
             'depositAmount' => $this->deposit_amount,
+            'fineLimit' => $this->fine_limit,
             'codLocation' => $this->cod_location,
             'codAt' => $this->cod_at->toIso8601String(),
             'codProposal' => $this->cod_proposed_by === null ? null : [

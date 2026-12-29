@@ -27,6 +27,7 @@ class RentalBookingService
         private readonly RentalTransition $transition,
         private readonly RentalItemSchedule $schedule,
         private readonly HandoverService $handovers,
+        private readonly DepositPolicy $deposits,
     ) {}
 
     /** Tanggal memakai format Y-m-d. */
@@ -56,6 +57,7 @@ class RentalBookingService
                 'total_days' => $totalDays,
                 'rental_cost' => $totalDays * $item->price_per_day,
                 'deposit_amount' => $item->deposit,
+                'fine_limit' => $this->deposits->fineLimit($item->deposit, $item->item_value),
                 'cod_location' => $codLocation,
                 'cod_at' => $codAt->utc(),
                 'purpose_note' => $purposeNote,
@@ -148,6 +150,7 @@ class RentalBookingService
             endDate: $rental->end_date->toImmutable(),
             codLocation: $rental->cod_location,
             depositAmount: $rental->deposit_amount,
+            fineLimit: $rental->fine_limit,
             // Barangnya mungkin sudah dihapus pemilik; riwayat sewa tidak ikut hilang.
             itemId: Item::whereKey($rental->item_id)->value('id'),
             codTime: HandoverService::codTime($rental->cod_at),

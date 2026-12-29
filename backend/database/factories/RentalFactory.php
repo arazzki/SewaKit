@@ -24,6 +24,7 @@ class RentalFactory extends Factory
             'total_days' => 2,
             'rental_cost' => 100_000,
             'deposit_amount' => 200_000,
+            'fine_limit' => fn (array $attributes) => $attributes['deposit_amount'],
             'cod_location' => 'Lobi Gedung TULT',
             'cod_at' => now()->addDays(7),
             'purpose_note' => 'Praktikum IoT',

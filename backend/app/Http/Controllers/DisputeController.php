@@ -30,13 +30,13 @@ class DisputeController extends Controller
     public function resolve(Request $request, Handover $handover, HandoverService $handovers): HandoverResource
     {
         $validated = $request->validate([
-            'fine_amount' => ['required', 'integer', 'min:0', "max:{$handover->deposit_amount}"],
+            'fine_amount' => ['required', 'integer', 'min:0', "max:{$handover->fine_limit}"],
             'note' => ['required', 'string', 'max:1000'],
         ], [
             'fine_amount.required' => 'Isi nominal denda. Tulis 0 kalau tidak ada denda.',
             'fine_amount.integer' => 'Nominal denda harus berupa angka bulat.',
             'fine_amount.min' => 'Nominal denda tidak boleh negatif.',
-            'fine_amount.max' => 'Denda tidak boleh melebihi deposit.',
+            'fine_amount.max' => 'Denda tidak boleh melebihi batas denda sewa ini.',
             'note.required' => 'Tulis alasan keputusan.',
         ]);
 

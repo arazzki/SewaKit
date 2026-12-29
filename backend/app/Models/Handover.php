@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'rental_id', 'item_id', 'item_name', 'owner_id', 'renter_id', 'start_date', 'end_date',
-    'cod_location', 'cod_time', 'deposit_amount', 'components', 'code', 'status',
+    'cod_location', 'cod_time', 'deposit_amount', 'fine_limit', 'components', 'code', 'status',
     'late_days', 'dispute_reason', 'picked_up_at', 'returned_at', 'completed_at', 'disputed_at',
     'return_claimed_at', 'return_claim_denied_at',
     'late_fine', 'damage_fine', 'fine_amount', 'resolution_note', 'resolved_by_id',
@@ -39,6 +39,7 @@ class Handover extends Model
             'start_date' => 'immutable_date',
             'end_date' => 'immutable_date',
             'deposit_amount' => 'integer',
+            'fine_limit' => 'integer',
             'late_days' => 'integer',
             'late_fine' => 'integer',
             'damage_fine' => 'integer',
@@ -127,7 +128,15 @@ class Handover extends Model
             return null;
         }
 
-        return $this->fine_amount ?? min($this->deposit_amount, (int) $this->late_fine + (int) $this->damage_fine);
+        return $this->fine_amount ?? min($this->fine_limit, (int) $this->late_fine + (int) $this->damage_fine);
+    }
+
+    /** Sisa deposit setelah denda. Tidak pernah minus, karena denda sewa tanpa deposit ditagih terpisah. */
+    public function depositRefund(): ?int
+    {
+        $fine = $this->fine();
+
+        return $fine === null ? null : max(0, $this->deposit_amount - $fine);
     }
 
     /** @return list<string> */
