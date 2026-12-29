@@ -171,6 +171,34 @@ class NoDepositRentalTest extends TestCase
         $this->returned($rental, 'HILANG')->assertJsonPath('data.fineAmount', 250_000);
     }
 
+    /** Supaya satu akun tidak bisa membawa banyak barang sekaligus. */
+    public function test_renter_has_at_most_two_unfinished_free_rentals(): void
+    {
+        $first = $this->book()->assertCreated()->json('data.id');
+        $this->book(item: $this->freeItem())->assertCreated();
+
+        $this->book(item: $this->freeItem())->assertConflict()
+            ->assertJsonPath('message', 'Anda sudah punya 2 sewa tanpa deposit yang belum berakhir. Selesaikan salah satunya dulu.');
+        // Berdeposit tetap boleh, dan penyewa lain tidak terpengaruh.
+        $this->book(item: $this->freeItem(['deposit' => 50_000]))->assertCreated();
+        $this->book(item: $this->freeItem(), as: User::factory()->create())->assertCreated();
+
+        $this->actingAs($this->owner)->postJson("/api/rentals/{$first}/reject")->assertOk();
+        $this->book(item: $this->freeItem())->assertCreated();
+    }
+
+    public function test_every_unfinished_stage_counts_towards_the_limit(): void
+    {
+        foreach (RentalStatus::cases() as $status) {
+            $renter = User::factory()->create();
+            Rental::factory()->count(2)->create(['renter_id' => $renter->id, 'deposit_amount' => 0, 'status' => $status, 'item_id' => 999]);
+            $isOver = in_array($status, [RentalStatus::DITOLAK, RentalStatus::SELESAI, ...RentalStatus::CANCELLED], true);
+
+            $response = $this->book(item: $this->freeItem(), as: $renter);
+            $this->assertSame($isOver ? 201 : 409, $response->status(), $status->value);
+        }
+    }
+
     /** Admin bisa menurunkan denda kalau nilai barangnya dilebih-lebihkan. */
     public function test_admin_decides_between_zero_and_the_limit(): void
     {

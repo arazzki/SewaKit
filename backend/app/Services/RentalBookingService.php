@@ -49,6 +49,9 @@ class RentalBookingService
             if (FineBill::unpaid()->owedBy($renter->id)->exists()) {
                 throw new RentalConflictException('Lunasi dulu tagihan denda Anda di halaman Deposit & Klaim.');
             }
+            if ($item->deposit === 0) {
+                $this->ensureBelowFreeLimit($renter);
+            }
             if ($this->schedule->fullPeriods($item, $startDate, $endDate) !== []) {
                 throw new RentalConflictException('Jadwal bentrok. Alat tidak tersedia pada tanggal tersebut.');
             }
@@ -79,6 +82,14 @@ class RentalBookingService
             return $this->withItemLock($item->id, fn () => DB::transaction($create));
         } catch (LockTimeoutException) {
             throw new RentalConflictException(self::ITEM_BUSY);
+        }
+    }
+
+    private function ensureBelowFreeLimit(User $renter): void
+    {
+        $ongoing = Rental::ongoing()->where('renter_id', $renter->id)->where('deposit_amount', 0)->count();
+        if ($ongoing >= DepositPolicy::MAX_FREE_RENTALS) {
+            throw new RentalConflictException('Anda sudah punya '.DepositPolicy::MAX_FREE_RENTALS.' sewa tanpa deposit yang belum berakhir. Selesaikan salah satunya dulu.');
         }
     }
 

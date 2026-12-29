@@ -8,6 +8,9 @@ class DepositPolicy
     /** Barang sampai nilai ini bawaannya tanpa deposit. */
     public const CHEAP_ITEM = 300_000;
 
+    /** Sewa tanpa deposit yang belum berakhir per penyewa, termasuk pengajuan. */
+    public const MAX_FREE_RENTALS = 2;
+
     private const CHEAP_PERCENT = 50;
 
     private const PERCENT = 20;
