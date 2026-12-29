@@ -33,7 +33,13 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'blocked_at' => 'datetime',
+            'campus_verified_at' => 'datetime',
         ];
+    }
+
+    public function isCampusVerified(): bool
+    {
+        return $this->campus_verified_at !== null;
     }
 
     public function isBlocked(): bool

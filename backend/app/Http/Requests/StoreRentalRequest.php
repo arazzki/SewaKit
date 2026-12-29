@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Item;
 use App\Models\Rental;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -17,6 +18,13 @@ class StoreRentalRequest extends FormRequest
     public const MAX_DAYS = 14;
 
     private ?Item $item = null;
+
+    public function authorize(): Response
+    {
+        return $this->user()->isCampusVerified()
+            ? Response::allow()
+            : Response::deny('Verifikasi email kampus dulu sebelum mengajukan sewa.');
+    }
 
     public function rules(): array
     {

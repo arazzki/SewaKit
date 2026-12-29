@@ -30,7 +30,15 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'campus_email' => fake()->unique()->userName().'@student.telkomuniversity.ac.id',
+            'campus_verified_at' => now(),
         ];
+    }
+
+    /** Belum memverifikasi email kampus, jadi belum bisa menyewa. */
+    public function withoutCampus(): static
+    {
+        return $this->state(fn () => ['campus_email' => null, 'campus_verified_at' => null]);
     }
 
     /**

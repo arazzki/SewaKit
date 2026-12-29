@@ -20,7 +20,7 @@ class UserSeeder extends Seeder
             ]
         );
 
-        User::firstOrCreate(
+        $student = User::firstOrCreate(
             ['email' => 'azriel@student.telkomuniversity.ac.id'],
             [
                 'name' => 'Azriel Raihan',
@@ -30,5 +30,6 @@ class UserSeeder extends Seeder
                 'role' => 'mahasiswa',
             ]
         );
+        HandoverSeeder::verifyCampus($student);
     }
 }

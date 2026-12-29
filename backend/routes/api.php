@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CampusEmailController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\CatalogController;
@@ -49,6 +50,8 @@ Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::put('/profile', [AuthController::class, 'updateProfile']);
         Route::put('/password', [AuthController::class, 'updatePassword'])->middleware('throttle:6,1');
+        Route::post('/campus-email', [CampusEmailController::class, 'store'])->middleware('throttle:campus-email');
+        Route::post('/campus-email/verify', [CampusEmailController::class, 'verify']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 });

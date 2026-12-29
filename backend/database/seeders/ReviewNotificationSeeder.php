@@ -93,6 +93,9 @@ class ReviewNotificationSeeder extends Seeder
 
     private function user(string $name, string $email): User
     {
-        return User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => 'password']);
+        $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => 'password']);
+        HandoverSeeder::verifyCampus($user);
+
+        return $user;
     }
 }
