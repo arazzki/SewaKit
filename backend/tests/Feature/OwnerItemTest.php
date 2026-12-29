@@ -36,6 +36,7 @@ class OwnerItemTest extends TestCase
             'description' => 'Lengkap dengan klip uji.',
             'price_per_day' => 20_000,
             'deposit' => 100_000,
+            'item_value' => 500_000,
             'cod_location' => 'Student Center',
             'condition' => 'Baik',
             'units_available' => 2,
@@ -93,6 +94,7 @@ class OwnerItemTest extends TestCase
             'name' => '',
             'price_per_day' => 0,
             'deposit' => 3_000_000_000,
+            'item_value' => 0,
             'units_available' => 40_000,
             'condition' => 'Rusak',
             'cod_location' => '',
@@ -106,7 +108,7 @@ class OwnerItemTest extends TestCase
 
     public function test_owner_updates_and_hides_item_without_changing_its_link(): void
     {
-        $item = $this->ownItem();
+        $item = $this->ownItem(['deposit' => 100_000, 'item_value' => 500_000]);
 
         $this->actingAs($this->owner)
             ->putJson("/api/owner/items/{$item->slug}", ['name' => 'Nama Baru', 'is_active' => false])
@@ -116,6 +118,62 @@ class OwnerItemTest extends TestCase
             ->assertJsonPath('data.deposit', $item->deposit);
 
         $this->getJson("/api/catalog/items/{$item->slug}")->assertNotFound();
+    }
+
+    public function test_deposit_is_capped_by_the_item_value(): void
+    {
+        $this->actingAs($this->owner);
+
+        foreach ([[250_000, 0, 125_000], [300_000, 0, 150_000], [8_000_000, 0, 1_600_000]] as [$value, $lowest, $highest]) {
+            foreach ([$lowest, $highest] as $deposit) {
+                $this->postJson('/api/owner/items', $this->payload(['item_value' => $value, 'deposit' => $deposit]))
+                    ->assertCreated()
+                    ->assertJsonPath('data.itemValue', $value);
+            }
+            $this->postJson('/api/owner/items', $this->payload(['item_value' => $value, 'deposit' => $highest + 1]))
+                ->assertJsonValidationErrors('deposit');
+        }
+        $this->postJson('/api/owner/items', $this->payload(['item_value' => 250_000, 'deposit' => 200_000]))
+            ->assertJsonPath('errors.deposit.0', 'Deposit maksimal Rp125.000, yaitu 50% dari nilai barang.');
+        $this->postJson('/api/owner/items', $this->payload(['item_value' => null]))->assertJsonValidationErrors('item_value');
+    }
+
+    /** Mengubah salah satunya saja tetap dicek terhadap nilai yang tersimpan. */
+    public function test_cap_also_applies_when_only_one_of_them_changes(): void
+    {
+        $item = $this->ownItem(['deposit' => 100_000, 'item_value' => 500_000]);
+        $this->actingAs($this->owner);
+
+        $this->putJson("/api/owner/items/{$item->slug}", ['deposit' => 100_001])->assertJsonValidationErrors('deposit');
+        $this->putJson("/api/owner/items/{$item->slug}", ['item_value' => 400_000])->assertJsonValidationErrors('deposit');
+        $this->putJson("/api/owner/items/{$item->slug}", ['item_value' => 600_000])->assertOk()->assertJsonPath('data.deposit', 100_000);
+    }
+
+    /** Barang lama tetap memakai depositnya sampai pemilik mengubah barang itu. */
+    public function test_old_item_needs_a_value_only_when_edited(): void
+    {
+        $item = $this->ownItem(['deposit' => 400_000]);
+        $this->actingAs($this->owner);
+
+        foreach ([false, true] as $isActive) {
+            $this->putJson("/api/owner/items/{$item->slug}", ['is_active' => $isActive])->assertOk()
+                ->assertJsonPath('data.deposit', 400_000)
+                ->assertJsonPath('data.itemValue', null);
+        }
+        $this->putJson("/api/owner/items/{$item->slug}", ['name' => 'Nama Baru'])->assertJsonValidationErrors('item_value');
+        $this->putJson("/api/owner/items/{$item->slug}", ['name' => 'Nama Baru', 'item_value' => 1_000_000])->assertJsonValidationErrors('deposit');
+        $this->putJson("/api/owner/items/{$item->slug}", ['name' => 'Nama Baru', 'item_value' => 2_000_000])->assertOk();
+    }
+
+    /** Nilai barang orang lain hanya perlu diketahui kalau menjadi batas denda. */
+    public function test_catalog_shows_the_value_only_without_deposit(): void
+    {
+        $free = $this->ownItem(['deposit' => 0, 'item_value' => 250_000]);
+        $secured = $this->ownItem(['deposit' => 100_000, 'item_value' => 500_000]);
+
+        $this->getJson("/api/catalog/items/{$free->slug}")->assertJsonPath('data.itemValue', 250_000);
+        $this->getJson("/api/catalog/items/{$secured->slug}")->assertJsonPath('data.itemValue', null);
+        $this->actingAs($this->owner)->getJson("/api/owner/items/{$secured->slug}")->assertJsonPath('data.itemValue', 500_000);
     }
 
     public function test_other_users_cannot_touch_item(): void

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'slug', 'sku', 'owner_id', 'category_id', 'name', 'description',
-    'price_per_day', 'deposit', 'cod_location', 'condition', 'units_available',
+    'price_per_day', 'deposit', 'item_value', 'cod_location', 'condition', 'units_available',
     'image_url', 'photo_path', 'specs', 'rating', 'completed_rentals', 'is_active',
 ])]
 class Item extends Model
@@ -28,6 +28,7 @@ class Item extends Model
         return [
             'price_per_day' => 'integer',
             'deposit' => 'integer',
+            'item_value' => 'integer',
             'units_available' => 'integer',
             'completed_rentals' => 'integer',
             'rating' => 'float',

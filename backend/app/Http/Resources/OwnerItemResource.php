@@ -17,6 +17,7 @@ class OwnerItemResource extends ItemResource
     {
         return [
             ...parent::toArray($request),
+            'itemValue' => $this->item_value,
             'categoryId' => $this->category_id,
             'isActive' => $this->is_active,
         ];
