@@ -25,7 +25,7 @@
 | Cari alat dan cek jadwal kosong | Kelola barang dan paket | Kelola kategori barang |
 | Ajukan sewa, bayar, atau batalkan | Setujui atau tolak pengajuan | Pantau dashboard |
 | Cek kondisi barang saat diambil | Cek kondisi barang saat kembali | Putuskan sengketa deposit |
-| Beri rating dan ulasan | Terima hasil sewa dan tarik saldo | |
+| Beri rating dan ulasan | Terima hasil sewa dan tarik saldo | Blokir akun bermasalah |
 
 > [!NOTE]
 > Semua fitur sudah tersambung ke backend. Data contoh hanya tampil di Katalog saat backend mati, dan di Serah Terima saat belum masuk atau backend mati.
@@ -69,6 +69,9 @@ Supaya uang tidak tertahan, tahap yang tidak ditanggapi selesai otomatis:
 | Sudah bayar, tetapi tidak ada COD | 24 jam sejak waktu COD | Uang kembali penuh ke penyewa; ke admin kalau penyewa sudah mengecek barang |
 | Penyewa mencatat barang kembali, pemilik diam | 72 jam | Selesai tanpa denda kerusakan |
 | Penyewa tidak menanggapi hasil pengecekan | 48 jam | Hasil pengecekan dianggap disetujui |
+| Barang tidak ada kabar setelah batas sewa | 14 hari | Diserahkan ke admin |
+
+Kalau pemilik menyangkal barang sudah kembali, penyewa bisa meminta admin yang memutuskan.
 
 Kode serah terima hanya muncul di layar penyewa. Pemilik harus memintanya langsung saat bertemu, jadi kode itu menjadi bukti barang sudah diterima.
 

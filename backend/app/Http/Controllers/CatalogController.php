@@ -30,7 +30,7 @@ class CatalogController extends Controller
     public function categories(): AnonymousResourceCollection
     {
         $categories = Category::query()
-            ->withCount(['items' => fn (Builder $query) => $query->where('is_active', true)])
+            ->withCount(['items' => fn (Builder $query) => $query->active()])
             ->orderBy('name')
             ->get();
 
@@ -46,7 +46,7 @@ class CatalogController extends Controller
             'data' => [
                 'categories' => CategoryResource::collection(
                     Category::query()
-                        ->withCount(['items' => fn (Builder $query) => $query->where('is_active', true)])
+                        ->withCount(['items' => fn (Builder $query) => $query->active()])
                         ->orderBy('name')
                         ->get(),
                 ),
@@ -109,7 +109,7 @@ class CatalogController extends Controller
     /** GET /api/catalog/items/{item} */
     public function show(Item $item): ItemResource
     {
-        abort_unless($item->is_active, 404, 'Barang tidak ditemukan.');
+        abort_unless($item->isListed(), 404, 'Barang tidak ditemukan.');
 
         return new ItemResource($item->load(['owner', 'category']));
     }
@@ -130,7 +130,7 @@ class CatalogController extends Controller
     /** GET /api/catalog/items/{item}/availability?month=2026-12 */
     public function availability(Request $request, Item $item): JsonResponse
     {
-        abort_unless($item->is_active, 404, 'Barang tidak ditemukan.');
+        abort_unless($item->isListed(), 404, 'Barang tidak ditemukan.');
 
         $validated = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],

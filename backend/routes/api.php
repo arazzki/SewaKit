@@ -17,6 +17,7 @@ use App\Http\Controllers\RefundReviewController;
 use App\Http\Controllers\RentalCancellationController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserModerationController;
 use App\Http\Controllers\WithdrawalReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,9 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
 Route::middleware(['auth:sanctum', 'can:admin'])->prefix('admin')->group(function () {
+    Route::get('/users', [UserModerationController::class, 'index']);
+    Route::post('/users/{user}/block', [UserModerationController::class, 'block'])->whereNumber('user');
+    Route::post('/users/{user}/unblock', [UserModerationController::class, 'unblock'])->whereNumber('user');
     Route::get('/dashboard', [AdminDashboardController::class, 'summary']);
     Route::get('/rentals', [AdminDashboardController::class, 'rentals']);
     Route::post('/categories', [CategoryController::class, 'store']);

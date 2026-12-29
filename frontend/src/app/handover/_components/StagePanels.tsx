@@ -372,7 +372,77 @@ function ReturnClaim({ rental, role, actions }: Omit<PanelProps, "today">) {
         <Check className="size-3.5 shrink-0" />
         Barang Sudah Saya Kembalikan
       </StepButton>
+      {rental.returnClaimDeniedAt && <AdminHelp action={actions.dispute} />}
     </div>
+  );
+}
+
+/** Penyewa sudah mengembalikan barang, tetapi pemilik menyangkalnya. */
+function AdminHelp({ action }: { action: HandoverActions["dispute"] }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+
+  if (!isOpen) {
+    return (
+      <Button
+        variant="danger"
+        onClick={() => setIsOpen(true)}
+        className="h-auto min-h-11 whitespace-normal font-semibold"
+      >
+        <Scale className="size-3.5 shrink-0" />
+        Minta Bantuan Admin
+      </Button>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setIsSending(true);
+        setError("");
+        try {
+          await action(reason.trim());
+        } catch (e) {
+          setError(toApiError(e).message);
+          setIsSending(false);
+        }
+      }}
+      className="space-y-3 rounded-xl border border-hairline bg-surface-subtle p-3.5 text-xs"
+    >
+      <label htmlFor="admin-help" className="block font-semibold text-ink">
+        Ceritakan kapan, di mana, dan ke siapa barangnya dikembalikan (minimal 10 karakter)
+      </label>
+      <textarea
+        id="admin-help"
+        rows={3}
+        required
+        minLength={10}
+        maxLength={1000}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        className="w-full rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink focus:border-ink focus:outline-none"
+      />
+      <p className="text-ink-muted">
+        Admin yang memutuskan dendanya. Sampai ada keputusan, uangnya ditahan dan sewa ini tidak bisa
+        diubah lagi.
+      </p>
+      {error && (
+        <p role="alert" className="font-semibold text-danger">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="danger-solid" disabled={isSending}>
+          {isSending ? "Mengirim..." : "Kirim ke Admin"}
+        </Button>
+        <Button variant="outline" disabled={isSending} onClick={() => setIsOpen(false)}>
+          Batal
+        </Button>
+      </div>
+    </form>
   );
 }
 
@@ -457,10 +527,14 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
         </p>
         <p
           className={`mt-1 font-mono text-base font-bold ${
-            worsened > 0 ? "text-danger" : "text-forest"
+            !rental.returnChecklist ? "text-ink" : worsened > 0 ? "text-danger" : "text-forest"
           }`}
         >
-          {worsened > 0 ? `${worsened} Komponen Berubah` : "0 Selisih (Aman)"}
+          {!rental.returnChecklist
+            ? "Belum dicek pemilik"
+            : worsened > 0
+              ? `${worsened} Komponen Berubah`
+              : "0 Selisih (Aman)"}
         </p>
       </div>
       <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
@@ -623,7 +697,7 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
             tone="rose"
             icon={<AlertTriangle className="size-4 text-danger" />}
           >
-            <strong>Mediasi Admin Aktif.</strong> Keberatan: &ldquo;
+            <strong>Sedang diperiksa admin.</strong> Alasan: &ldquo;
             {rental.disputeReason}&rdquo;.
           </InfoBox>
           <div className="flex flex-wrap gap-2.5">

@@ -112,10 +112,18 @@ class Handover extends Model
             && ($this->return_claim_denied_at === null || $this->return_claim_denied_at < $this->return_claimed_at);
     }
 
-    /** Denda akhir, atau hitungan sistem kalau belum disepakati. Null sebelum barang dikembalikan. */
+    /** Pemilik menyangkal catatan pengembalian terakhir, jadi penyewa bisa meminta bantuan Admin. */
+    public function isReturnDenied(): bool
+    {
+        return $this->status === HandoverStatus::Disewa
+            && $this->return_claim_denied_at !== null
+            && ! $this->hasActiveReturnClaim();
+    }
+
+    /** Denda akhir, atau hitungan sistem kalau belum disepakati. Null sebelum barang dikembalikan atau diperiksa Admin. */
     public function fine(): ?int
     {
-        if ($this->returned_at === null) {
+        if ($this->returned_at === null && $this->disputed_at === null) {
             return null;
         }
 

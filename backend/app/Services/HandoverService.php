@@ -22,6 +22,8 @@ use Throwable;
  *
  * SIAP_COD ── penyewa isi checklist + foto ── pemilik masukkan kode ──▶ DISEWA
  * DISEWA ── penyewa mencatat sudah mengembalikan (opsional, menghentikan hitungan denda telat)
+ *        └─ disangkal pemilik ── penyewa minta bantuan ──▶ SENGKETA
+ * DISEWA ── 14 hari lewat batas tanpa kabar ──▶ SENGKETA
  * DISEWA ── pemilik isi checklist pengembalian + foto ──▶ MENUNGGU_KONFIRMASI_PENGEMBALIAN
  * MENUNGGU_... ── penyewa setuju ──▶ SELESAI
  *              └─ penyewa tidak setuju ──▶ SENGKETA ── Admin memutuskan denda ──▶ SELESAI (Fitur 10)
@@ -35,6 +37,9 @@ class HandoverService
 
     /** Tanpa checklist pemilik selama ini sejak penyewa mencatat pengembalian, barang dianggap kembali baik. */
     public const CHECK_HOURS = 72;
+
+    /** Barang yang belum tercatat kembali selama ini sejak batas sewa diperiksa Admin. */
+    public const LOST_DAYS = 14;
 
     public function __construct(
         private readonly NotificationService $notifications,
@@ -210,18 +215,24 @@ class HandoverService
         });
     }
 
-    /** Langkah 4b: penyewa tidak setuju, masuk sengketa untuk diputuskan Admin. */
+    /**
+     * Langkah 4b: penyewa tidak setuju dengan hasil pengecekan, atau pemilik menyangkal barangnya
+     * sudah kembali. Keduanya masuk sengketa untuk diputuskan Admin.
+     */
     public function dispute(Handover $handover, User $user, string $reason): Handover
     {
         return $this->locked($handover, function (Handover $handover) use ($user, $reason) {
             $this->ensureRole($handover, $user, Handover::ROLE_RENTER, 'Keberatan diajukan oleh penyewa.');
+            if ($handover->isReturnDenied()) {
+                $this->openDispute($handover, $reason, $this->lateness($handover, $handover->return_claimed_at));
+                $this->notify($handover->owner, $handover, 'Penyewa meminta bantuan admin',
+                    "{$user->name} menyatakan {$handover->item_name} sudah dikembalikan. Admin akan memeriksa dan memutuskan.");
+
+                return $handover;
+            }
             $this->ensureStatus($handover, HandoverStatus::MenungguKonfirmasiPengembalian);
 
-            $handover->update([
-                'status' => HandoverStatus::Sengketa,
-                'dispute_reason' => $reason,
-                'disputed_at' => now(),
-            ]);
+            $this->openDispute($handover, $reason);
             $this->notify($handover->owner, $handover, 'Penyewa mengajukan keberatan',
                 "{$user->name} tidak setuju dengan checklist pengembalian {$handover->item_name}. Admin akan memeriksa dan memutuskan.");
 
@@ -265,7 +276,37 @@ class HandoverService
                 'damage_fine' => 0,
                 'returned_at' => $handover->return_claimed_at,
             ],
+        ) + $this->escalateLost();
+    }
+
+    /** Barang yang lama tidak ada kabarnya diserahkan ke Admin, supaya uangnya tidak tertahan selamanya. */
+    private function escalateLost(): int
+    {
+        $lastDue = CarbonImmutable::today(NotificationService::TIMEZONE)->subDays(self::LOST_DAYS)->toDateString();
+        $isLost = fn (Handover $handover): bool => $handover->status === HandoverStatus::Disewa && ! $handover->hasActiveReturnClaim();
+
+        return $this->eachLocked(
+            Handover::where('status', HandoverStatus::Disewa)->whereDate('end_date', '<=', $lastDue),
+            $isLost,
+            function (Handover $handover): void {
+                $this->openDispute($handover, 'Tidak ada kabar pengembalian selama '.self::LOST_DAYS.' hari setelah batas sewa.', $this->lateness($handover));
+                foreach ([$handover->renter, $handover->owner] as $user) {
+                    $this->notify($user, $handover, 'Diperiksa admin',
+                        "{$handover->item_name} belum tercatat kembali ".self::LOST_DAYS.' hari setelah batas sewa. Admin akan memeriksa dan memutuskan.');
+                }
+            },
         );
+    }
+
+    /** @param  array<string, int>  $lateness */
+    private function openDispute(Handover $handover, string $reason, array $lateness = []): void
+    {
+        $handover->update([
+            'status' => HandoverStatus::Sengketa,
+            'dispute_reason' => $reason,
+            'disputed_at' => now(),
+            ...$lateness,
+        ]);
     }
 
     /**
@@ -275,22 +316,34 @@ class HandoverService
      */
     private function settleEach(Builder $query, callable $isStillDue, callable $changes): int
     {
+        return $this->eachLocked($query, $isStillDue, function (Handover $handover) use ($changes): void {
+            $handover->fill($changes($handover));
+            $this->complete($handover, $handover->fine());
+            foreach ([$handover->renter, $handover->owner] as $user) {
+                $this->notify($user, $handover, 'Sewa selesai otomatis',
+                    "Batas waktu tanggapan lewat. {$this->depositMessage($handover)}");
+            }
+        });
+    }
+
+    /**
+     * @param  Builder<Handover>  $query
+     * @param  callable(Handover): bool  $isStillDue  dicek ulang setelah barisnya terkunci
+     * @param  callable(Handover): void  $action
+     */
+    private function eachLocked(Builder $query, callable $isStillDue, callable $action): int
+    {
         $settled = 0;
 
         // Data contoh HandoverSeeder tidak punya baris sewa, jadi dibiarkan.
         foreach ($query->whereHas('rental')->get() as $overdue) {
             try {
-                $this->locked($overdue, function (Handover $handover) use ($isStillDue, $changes, &$settled) {
+                $this->locked($overdue, function (Handover $handover) use ($isStillDue, $action, &$settled) {
                     if (! $isStillDue($handover)) {
                         return $handover;
                     }
 
-                    $handover->fill($changes($handover));
-                    $this->complete($handover, $handover->fine());
-                    foreach ([$handover->renter, $handover->owner] as $user) {
-                        $this->notify($user, $handover, 'Sewa selesai otomatis',
-                            "Batas waktu tanggapan lewat. {$this->depositMessage($handover)}");
-                    }
+                    $action($handover);
                     $settled++;
 
                     return $handover;
@@ -312,10 +365,10 @@ class HandoverService
      *
      * @return array<string, int>
      */
-    private function lateness(Handover $handover): array
+    private function lateness(Handover $handover, ?CarbonImmutable $returnedAt = null): array
     {
         // Bandingkan tanggal kalender di zona WIB, bukan jam, supaya tidak meleset karena UTC.
-        $returned = ($handover->hasActiveReturnClaim() ? $handover->return_claimed_at : CarbonImmutable::now())
+        $returned = ($returnedAt ?? ($handover->hasActiveReturnClaim() ? $handover->return_claimed_at : CarbonImmutable::now()))
             ->setTimezone(NotificationService::TIMEZONE)->startOfDay();
         $due = CarbonImmutable::parse($handover->end_date->toDateString(), NotificationService::TIMEZONE);
         $lateDays = max(0, (int) round($due->diffInDays($returned, false)));

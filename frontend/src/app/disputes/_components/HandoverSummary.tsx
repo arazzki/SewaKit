@@ -91,7 +91,12 @@ export default function HandoverSummary({
 
       {h.disputeReason && (
         <p className="rounded-xl border border-danger-border bg-danger-subtle p-3.5 text-xs text-danger">
-          <strong>Keberatan penyewa:</strong> {h.disputeReason}
+          <strong>{h.returnChecklist ? "Keberatan penyewa:" : "Alasan diperiksa:"}</strong> {h.disputeReason}
+        </p>
+      )}
+      {h.status === "SENGKETA" && !h.returnChecklist && (
+        <p className="rounded-xl border border-warning-border bg-warning-subtle p-3.5 text-xs text-warning-ink">
+          Pemilik belum mencatat barangnya kembali. Hubungi kedua pihak dulu; kontaknya ada di halaman Pengguna.
         </p>
       )}
       {h.resolutionNote && (

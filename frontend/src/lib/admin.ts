@@ -1,3 +1,4 @@
+import type { Reputation } from "@/components/UserRating";
 import { api } from "@/lib/api";
 import type { RentalParty, RentalStatus } from "@/lib/rentals";
 
@@ -63,6 +64,21 @@ export interface FailedRefund {
   reason: string;
 }
 
+export interface AdminUser {
+  id: number;
+  name: string;
+  nim: string | null;
+  email: string;
+  phone: string | null;
+  rating: Reputation;
+  itemsCount: number;
+  /** Sebagai pemilik maupun penyewa. */
+  ongoingRentals: number;
+  /** Null berarti tidak diblokir. */
+  blockedAt: string | null;
+  blockedReason: string | null;
+}
+
 export interface AdminCategory {
   id: number;
   name: string;
@@ -99,6 +115,18 @@ export const retryRefund = (id: number) => api(`/admin/refunds/${id}/retry`, { m
 
 export const refundManually = (id: number, note: string) =>
   api(`/admin/refunds/${id}/manual`, { method: "POST", body: { note } });
+
+export function fetchUsers(q: string, onlyBlocked: boolean, page: number) {
+  const query = new URLSearchParams({ page: String(page) });
+  if (q) query.set("q", q);
+  if (onlyBlocked) query.set("blocked", "1");
+  return api<QueuePage<AdminUser>>(`/admin/users?${query}`);
+}
+
+export const blockUser = (id: number, reason: string) =>
+  api(`/admin/users/${id}/block`, { method: "POST", body: { reason } });
+
+export const unblockUser = (id: number) => api(`/admin/users/${id}/unblock`, { method: "POST" });
 
 export async function fetchCategories(): Promise<AdminCategory[]> {
   return (await api<{ categories: AdminCategory[] }>("/categories")).categories;

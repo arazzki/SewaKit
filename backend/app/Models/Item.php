@@ -62,9 +62,20 @@ class Item extends Model
             : $this->image_url;
     }
 
-    /** @param Builder<Item> $query */
+    /**
+     * Barang yang tampil dan bisa disewa. Barang milik akun yang diblokir tidak ikut.
+     *
+     * @param  Builder<Item>  $query
+     */
     public function scopeActive(Builder $query): void
     {
-        $query->where('is_active', true);
+        $query->where('is_active', true)
+            ->whereDoesntHave('owner', fn (Builder $owner) => $owner->whereNotNull('blocked_at'));
+    }
+
+    /** Sama dengan scopeActive, untuk barang yang sudah diambil. */
+    public function isListed(): bool
+    {
+        return $this->is_active && ! $this->owner?->isBlocked();
     }
 }

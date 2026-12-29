@@ -8,6 +8,8 @@ use App\Exceptions\RentalConflictException;
 use App\Models\Rental;
 use App\Models\User;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Throwable;
 
 /** Fitur 8: pembatalan. Laporan tidak hadir ada di NoShowService. */
@@ -71,19 +73,54 @@ class RentalCancellationService
             + $this->expire(RentalStatus::DISETUJUI_MENUNGGU_BAYAR, 'payment_expires_at', fn () => 'Batas waktu pembayaran terlewati.');
     }
 
+    /**
+     * Batalkan sewa akun yang diblokir, sebagai pemilik maupun penyewa, dengan uang kembali penuh.
+     * Kalau penyewa sudah mengecek barang, sewanya dibiarkan karena barangnya mungkin sudah diserahkan.
+     */
+    public function cancelNotHandedOverOf(User $user): void
+    {
+        $statuses = self::CANCELLABLE;
+        $ids = Rental::whereIn('status', $statuses)
+            ->where(fn (Builder $query) => $query->where('owner_id', $user->id)->orWhere('renter_id', $user->id))
+            ->pluck('id');
+
+        $this->cancelBySystem($ids, $statuses, function (Rental $rental) use ($user): string {
+            // Dicek setelah sewanya terkunci, karena checklist bisa baru saja diisi.
+            if ($rental->handover?->pickupChecklist !== null) {
+                throw new RentalConflictException('Barang sewa ini sudah dicek penyewa.');
+            }
+
+            return $rental->owner_id === $user->id ? 'Akun pemilik diblokir admin.' : 'Akun penyewa diblokir admin.';
+        });
+    }
+
     /** @param  Closure(Rental): string  $reason */
     private function expire(RentalStatus $status, string $deadline, Closure $reason): int
     {
+        return $this->cancelBySystem(
+            Rental::where('status', $status)->where($deadline, '<=', now())->pluck('id'),
+            [$status],
+            $reason,
+        );
+    }
+
+    /**
+     * @param  Collection<int, int>  $ids
+     * @param  list<RentalStatus>  $from
+     * @param  Closure(Rental): string  $reason
+     */
+    private function cancelBySystem(Collection $ids, array $from, Closure $reason): int
+    {
         $cancelled = 0;
 
-        foreach (Rental::where('status', $status)->where($deadline, '<=', now())->pluck('id') as $id) {
+        foreach ($ids as $id) {
             try {
-                $this->transition->apply($id, [$status], fn (Rental $rental): array => [
+                $this->transition->apply($id, $from, fn (Rental $rental): array => [
                     'status' => RentalStatus::BATAL_OTOMATIS_SISTEM,
                     'cancelled_by' => Rental::SYSTEM,
                     'cancel_reason' => $reason($rental),
                     'cancelled_at' => now(),
-                    'refund_amount' => 0,
+                    'refund_amount' => $rental->paid_at === null ? 0 : $rental->rental_cost + $rental->deposit_amount,
                     'owner_compensation' => 0,
                 ]);
                 $cancelled++;
