@@ -70,6 +70,13 @@ class AuthController extends Controller
             ]);
         }
 
+        // Setelah kata sandi dicek, supaya orang lain tidak bisa tahu akun mana yang diblokir.
+        if ($user->isBlocked()) {
+            throw ValidationException::withMessages([
+                'login' => ["Akun ini diblokir admin. Alasan: {$user->blocked_reason}"],
+            ]);
+        }
+
         if ($user->role === 'admin') {
             if (($validated['otp'] ?? null) === null) {
                 $otp->send($user);

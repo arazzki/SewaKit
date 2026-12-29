@@ -25,7 +25,7 @@
 | Cari alat dan cek jadwal kosong | Kelola barang dan paket | Kelola kategori barang |
 | Ajukan sewa, bayar, atau batalkan | Setujui atau tolak pengajuan | Pantau dashboard |
 | Cek kondisi barang saat diambil | Cek kondisi barang saat kembali | Putuskan sengketa deposit |
-| Beri rating dan ulasan | Terima hasil sewa dan tarik saldo | |
+| Beri rating dan ulasan | Terima hasil sewa dan tarik saldo | Blokir akun bermasalah |
 
 > [!NOTE]
 > Semua fitur sudah tersambung ke backend. Data contoh hanya tampil di Katalog saat backend mati, dan di Serah Terima saat belum masuk atau backend mati.

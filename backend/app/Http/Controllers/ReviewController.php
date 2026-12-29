@@ -95,6 +95,12 @@ class ReviewController extends Controller
             return $this->alreadyReviewed();
         }
 
+        if ($isRenter) {
+            Item::whereKey($rental->itemId)->update(['rating' => round((float) Review::where('item_id', $rental->itemId)
+                ->where('reviewer_role', Review::ROLE_PENYEWA)
+                ->avg('rating'), 1)]);
+        }
+
         $this->notifications->reviewReceived($review->reviewee, $user->name, $review->rating, $rental->id);
 
         return $this->present($review)->response()->setStatusCode(201);

@@ -168,6 +168,20 @@ class NotificationService
             $rentalId, dedupeKey: "overdue:{$rentalId}:{$endDate->toDateString()}:{$user->id}");
     }
 
+    // Fitur 1: blokir akun
+
+    public function accountBlocked(User $user, string $reason): Notification
+    {
+        return $this->send($user, Notification::TYPE_SISTEM, 'Akun Diblokir',
+            "Akun Anda diblokir admin, jadi Anda tidak bisa masuk dan barang Anda tidak tampil di katalog. Alasan: {$reason}");
+    }
+
+    public function accountUnblocked(User $user): Notification
+    {
+        return $this->send($user, Notification::TYPE_SISTEM, 'Blokir Akun Dibuka',
+            'Akun Anda sudah bisa dipakai lagi. Silakan masuk seperti biasa.');
+    }
+
     private function formatRupiah(int $amount): string
     {
         return 'Rp'.number_format($amount, 0, ',', '.');

@@ -1157,6 +1157,13 @@ export default function Navbar() {
                   Dashboard Moderasi
                 </Link>
                 <Link
+                  href="/admin/users"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-sm font-medium text-ink"
+                >
+                  Pengguna
+                </Link>
+                <Link
                   href="/admin/categories"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-xl bg-surface/80 px-3 py-2 text-sm font-medium text-ink"

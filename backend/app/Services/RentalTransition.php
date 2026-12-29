@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\RentalStatus;
 use App\Events\RentalStatusChanged;
 use App\Exceptions\RentalConflictException;
+use App\Models\Item;
 use App\Models\Rental;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,9 @@ class RentalTransition
             $values = $changes($rental);
             // Usulan titik COD hanya berlaku di status tempat ia dibuat.
             $rental->update(($values['status'] ?? $from) === $from ? $values : [...$values, ...Rental::NO_COD_PROPOSAL]);
+            if ($rental->status === RentalStatus::SELESAI && $from !== RentalStatus::SELESAI) {
+                Item::whereKey($rental->item_id)->increment('completed_rentals');
+            }
             // Di transaksi yang sama: sewa selesai dan saldo pemilik terisi, atau tidak keduanya.
             $this->wallets->credit($rental);
             RentalStatusChanged::dispatch($rental, $from);

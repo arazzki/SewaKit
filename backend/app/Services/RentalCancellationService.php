@@ -8,6 +8,8 @@ use App\Exceptions\RentalConflictException;
 use App\Models\Rental;
 use App\Models\User;
 use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Throwable;
 
 /** Fitur 8: pembatalan. Laporan tidak hadir ada di NoShowService. */
@@ -71,14 +73,41 @@ class RentalCancellationService
             + $this->expire(RentalStatus::DISETUJUI_MENUNGGU_BAYAR, 'payment_expires_at', fn () => 'Batas waktu pembayaran terlewati.');
     }
 
+    /** Batalkan sewa yang belum dibayar milik akun yang diblokir, sebagai pemilik maupun penyewa. */
+    public function cancelUnpaidOf(User $user): void
+    {
+        $statuses = [RentalStatus::MENUNGGU_PERSETUJUAN, RentalStatus::DISETUJUI_MENUNGGU_BAYAR];
+        $ids = Rental::whereIn('status', $statuses)
+            ->where(fn (Builder $query) => $query->where('owner_id', $user->id)->orWhere('renter_id', $user->id))
+            ->pluck('id');
+
+        $this->cancelBySystem($ids, $statuses, fn (Rental $rental) => $rental->owner_id === $user->id
+            ? 'Akun pemilik diblokir admin.'
+            : 'Akun penyewa diblokir admin.');
+    }
+
     /** @param  Closure(Rental): string  $reason */
     private function expire(RentalStatus $status, string $deadline, Closure $reason): int
     {
+        return $this->cancelBySystem(
+            Rental::where('status', $status)->where($deadline, '<=', now())->pluck('id'),
+            [$status],
+            $reason,
+        );
+    }
+
+    /**
+     * @param  Collection<int, int>  $ids
+     * @param  list<RentalStatus>  $from
+     * @param  Closure(Rental): string  $reason
+     */
+    private function cancelBySystem(Collection $ids, array $from, Closure $reason): int
+    {
         $cancelled = 0;
 
-        foreach (Rental::where('status', $status)->where($deadline, '<=', now())->pluck('id') as $id) {
+        foreach ($ids as $id) {
             try {
-                $this->transition->apply($id, [$status], fn (Rental $rental): array => [
+                $this->transition->apply($id, $from, fn (Rental $rental): array => [
                     'status' => RentalStatus::BATAL_OTOMATIS_SISTEM,
                     'cancelled_by' => Rental::SYSTEM,
                     'cancel_reason' => $reason($rental),

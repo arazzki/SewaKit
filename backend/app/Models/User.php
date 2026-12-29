@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'nim', 'prodi', 'email', 'phone', 'password', 'role'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'blocked_at', 'blocked_reason', 'blocked_by_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -32,7 +32,13 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'blocked_at' => 'datetime',
         ];
+    }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null;
     }
 
     /** Cari akun dari email atau NIM yang diketik pengguna. */
@@ -55,6 +61,18 @@ class User extends Authenticatable
     public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'owner_id');
+    }
+
+    /** @return HasMany<Rental, $this> */
+    public function ongoingRentalsAsOwner(): HasMany
+    {
+        return $this->hasMany(Rental::class, 'owner_id')->ongoing();
+    }
+
+    /** @return HasMany<Rental, $this> */
+    public function ongoingRentalsAsRenter(): HasMany
+    {
+        return $this->hasMany(Rental::class, 'renter_id')->ongoing();
     }
 
     /** @return HasMany<Review, $this> */
