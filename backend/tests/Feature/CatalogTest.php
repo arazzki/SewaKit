@@ -151,6 +151,15 @@ class CatalogTest extends TestCase
             ->assertJsonPath('data.days.27.note', 'Disewa');
     }
 
+    public function test_date_range_hides_items_without_stock(): void
+    {
+        $this->item(['slug' => 'habis', 'units_available' => 0]);
+        $ready = $this->item(['slug' => 'ada', 'units_available' => 1]);
+
+        $this->getJson('/api/catalog/items?start_date=2026-12-27&end_date=2026-12-29')
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $ready->slug);
+    }
+
     public function test_validation_errors(): void
     {
         $this->item(['slug' => 'osc']);

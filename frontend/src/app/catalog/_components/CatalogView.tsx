@@ -25,6 +25,8 @@ import {
 } from "@/lib/catalog";
 import { COD_LABELS } from "@/lib/cod";
 import { formatRupiah } from "@/lib/format";
+import { jakartaDate } from "@/lib/rentals";
+import Input from "@/components/ui/input";
 import SearchInput from "@/components/ui/search-input";
 import GlidePillTabs from "@/components/ui/glide-pill-tabs";
 import ItemCard from "./ItemCard";
@@ -75,6 +77,8 @@ function CatalogFilterContent({
   const [maxPrice, setMaxPrice] = useState<number>(100000);
   const [codPoint, setCodPoint] = useState<string>(ALL_COD_POINTS);
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [sort, setSort] = useState<SortOption>("rekomendasi");
 
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
@@ -90,10 +94,12 @@ function CatalogFilterContent({
       location: codPoint === ALL_COD_POINTS ? undefined : codPoint,
       maxPrice: maxPrice < PRICE_CEILING ? maxPrice : undefined,
       available: onlyAvailable,
+      // Selama tanggalnya belum lengkap atau terbalik, filter ini belum dipakai.
+      ...(startDate && endDate >= startDate ? { startDate, endDate } : {}),
       sort: SORT_TO_API[sort],
       perPage: PAGE_SIZE,
     }),
-    [debouncedQuery, category, codPoint, maxPrice, onlyAvailable, sort],
+    [debouncedQuery, category, codPoint, maxPrice, onlyAvailable, startDate, endDate, sort],
   );
   const queryKey = JSON.stringify(apiQuery);
 
@@ -179,7 +185,9 @@ function CatalogFilterContent({
     category !== ALL_CATEGORIES ||
     maxPrice < PRICE_CEILING ||
     codPoint !== ALL_COD_POINTS ||
-    onlyAvailable;
+    onlyAvailable ||
+    startDate !== "" ||
+    endDate !== "";
 
   function resetFilters() {
     setQuery("");
@@ -187,6 +195,8 @@ function CatalogFilterContent({
     setMaxPrice(PRICE_CEILING);
     setCodPoint(ALL_COD_POINTS);
     setOnlyAvailable(false);
+    setStartDate("");
+    setEndDate("");
     setSort("rekomendasi");
     if (hasUrlParams) {
       router.replace("/catalog", { scroll: false });
@@ -264,6 +274,49 @@ function CatalogFilterContent({
               })),
             ]}
           />
+        </div>
+
+        {/* Hanya barang yang kosong di tanggal yang dibutuhkan */}
+        <div className="mt-4 border-t border-surface-muted pt-3.5">
+          <div className="grid grid-cols-1 gap-3 sm:max-w-md sm:grid-cols-2">
+            <div>
+              <label htmlFor="catalog-start" className="mb-1.5 block text-xs font-medium text-ink">
+                Dipakai dari
+              </label>
+              <Input
+                id="catalog-start"
+                type="date"
+                min={jakartaDate()}
+                value={startDate}
+                onChange={(e) => {
+                  const picked = e.target.value;
+                  setStartDate(picked);
+                  // Sehari saja sampai pengguna memilih tanggal selesai yang lain.
+                  if (!picked || endDate < picked) setEndDate(picked);
+                }}
+                className="font-mono"
+              />
+            </div>
+            <div>
+              <label htmlFor="catalog-end" className="mb-1.5 block text-xs font-medium text-ink">
+                Sampai
+              </label>
+              <Input
+                id="catalog-end"
+                type="date"
+                min={startDate || jakartaDate()}
+                disabled={!startDate}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="font-mono"
+              />
+            </div>
+          </div>
+          {startDate && endDate < startDate && (
+            <p role="alert" className="mt-2 text-xs font-medium text-danger">
+              Tanggal selesai harus sama atau setelah tanggal mulai.
+            </p>
+          )}
         </div>
 
         {/* Bottom Row: Price Ceiling Slider + Ready COD Switch */}

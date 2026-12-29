@@ -12,6 +12,7 @@ import CodProposalPanel from "@/components/rentals/CodProposalPanel";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
+import UserRating from "@/components/UserRating";
 import { useRentals } from "@/components/rentals/useRentals";
 import { toApiError } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
@@ -139,7 +140,8 @@ export default function OwnerIncomingRequestsPage() {
                     <div className="grid grid-cols-1 gap-3 pt-1 text-xs text-ink-muted sm:grid-cols-2">
                       <div>
                         <span className="block text-xs text-ink-subtle">Penyewa</span>
-                        <strong className="text-ink">{rental.renterName}</strong>
+                        <strong className="block text-ink">{rental.renterName}</strong>
+                        <UserRating userId={rental.renterId} rating={rental.renterRating} />
                       </div>
                       <div>
                         <span className="block text-xs text-ink-subtle">Jadwal Sewa</span>

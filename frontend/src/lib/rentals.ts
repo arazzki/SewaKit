@@ -1,3 +1,4 @@
+import type { Reputation } from "@/components/UserRating";
 import { api, BASE_URL } from "@/lib/api";
 
 export type RentalStatus =
@@ -34,8 +35,12 @@ export interface Rental {
   id: number;
   itemId: number;
   itemName: string;
+  ownerId: number;
   ownerName: string;
+  ownerRating: Reputation;
+  renterId: number;
   renterName: string;
+  renterRating: Reputation;
   viewerRole: RentalParty;
   startDate: string;
   endDate: string;

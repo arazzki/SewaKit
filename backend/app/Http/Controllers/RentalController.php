@@ -36,7 +36,11 @@ class RentalController extends Controller
         $column = ($filters['role'] ?? 'renter') === 'owner' ? 'owner_id' : 'renter_id';
 
         return RentalResource::collection(
-            Rental::with(['owner', 'renter', 'handover.pickupChecklist'])
+            Rental::with([
+                'owner' => fn ($query) => $query->withReputation(),
+                'renter' => fn ($query) => $query->withReputation(),
+                'handover.pickupChecklist',
+            ])
                 ->where($column, $request->user()->id)
                 ->when($filters['status'] ?? null, fn (Builder $query, array $statuses) => $query->whereIn('status', $statuses))
                 ->latest()

@@ -22,12 +22,16 @@ class ItemResource extends JsonResource
     {
         return [
             'id' => $this->slug,
+            // Nomor untuk ulasan; `id` di atas adalah slug.
+            'itemId' => $this->resource->id,
             'sku' => $this->sku,
             'name' => $this->name,
             'category' => $this->category?->slug,
             'categoryName' => $this->category?->name,
             'pricePerDay' => $this->price_per_day,
             'deposit' => $this->deposit,
+            'ownerId' => $this->owner_id,
+            'ownerRating' => $this->owner?->reputation(),
             'ownerName' => $this->owner?->name,
             'ownerNim' => $this->owner?->nim,
             'ownerProdi' => $this->owner?->prodi,

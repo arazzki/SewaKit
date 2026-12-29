@@ -10,6 +10,7 @@ import Input from '@/components/ui/input';
 import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
 import { api, ApiError, toApiError } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
+import UserRating, { type Reputation } from '@/components/UserRating';
 import BankAccountCard from './_components/BankAccountCard';
 
 export default function ProfilePage() {
@@ -29,6 +30,21 @@ export default function ProfilePage() {
     newPassword: '',
     confirmPassword: '',
   });
+
+  const [rating, setRating] = useState<Reputation | null>(null);
+  useEffect(() => {
+    if (!session.id) return;
+    let isStale = false;
+    api<{ summary: Reputation }>(`/reviews?user_id=${session.id}&per_page=1`)
+      .then((result) => {
+        if (!isStale) setRating(result.summary);
+      })
+      // Rating hanya pelengkap; profil tetap bisa dipakai tanpanya.
+      .catch(() => {});
+    return () => {
+      isStale = true;
+    };
+  }, [session.id]);
 
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [loadingPassword, setLoadingPassword] = useState(false);
@@ -180,6 +196,9 @@ export default function ProfilePage() {
                 ) : null}
                 {user.prodi}
               </p>
+              {session.id && session.role !== 'moderator' && rating && (
+                <UserRating userId={session.id} rating={rating} className="mt-1.5" />
+              )}
             </div>
           </div>
 

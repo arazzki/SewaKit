@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -54,6 +55,35 @@ class User extends Authenticatable
     public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'owner_id');
+    }
+
+    /** @return HasMany<Review, $this> */
+    public function reviewsReceived(): HasMany
+    {
+        return $this->hasMany(Review::class, 'reviewee_id');
+    }
+
+    /**
+     * Ikut mengambil reputasi, supaya daftar tidak menghitungnya satu per satu.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeWithReputation(Builder $query): void
+    {
+        $query->withCount('reviewsReceived')->withAvg('reviewsReceived', 'rating');
+    }
+
+    /** @return array{average: float, total: int} Semua ulasan yang diterima, sebagai pemilik maupun penyewa. */
+    public function reputation(): array
+    {
+        if (! array_key_exists('reviews_received_count', $this->attributes)) {
+            $this->loadCount('reviewsReceived')->loadAvg('reviewsReceived', 'rating');
+        }
+
+        return [
+            'average' => round((float) $this->reviews_received_avg_rating, 1),
+            'total' => (int) $this->reviews_received_count,
+        ];
     }
 
     /** @return HasOne<Wallet, $this> */
