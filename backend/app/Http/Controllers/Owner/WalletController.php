@@ -57,6 +57,7 @@ class WalletController extends Controller
             'rentalId' => $credit->rental_id,
             'itemName' => $credit->rental->item_name,
             'rentalStatus' => $credit->rental->status,
+            'type' => $credit->type,
             'amount' => $credit->amount,
             'createdAt' => $credit->created_at->toIso8601String(),
         ])]);

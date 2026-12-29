@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CodProposalController;
 use App\Http\Controllers\DisputeController;
+use App\Http\Controllers\FineBillController;
+use App\Http\Controllers\FineBillReviewController;
 use App\Http\Controllers\HandoverController;
 use App\Http\Controllers\NoShowReviewController;
 use App\Http\Controllers\NotificationController;
@@ -161,6 +163,17 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin/refunds')->group(functio
     Route::get('/', [RefundReviewController::class, 'index']);
     Route::post('/{payment}/retry', [RefundReviewController::class, 'retry'])->whereNumber('payment');
     Route::post('/{payment}/manual', [RefundReviewController::class, 'manual'])->whereNumber('payment');
+});
+
+Route::prefix('fine-bills')->middleware('auth')->whereNumber('bill')->group(function () {
+    Route::get('/', [FineBillController::class, 'index']);
+    Route::post('/{bill}/invoice', [FineBillController::class, 'invoice']);
+    Route::post('/{bill}/check', [FineBillController::class, 'check']);
+});
+
+Route::middleware(['auth', 'can:admin'])->prefix('admin/fine-bills')->group(function () {
+    Route::get('/', [FineBillReviewController::class, 'index']);
+    Route::post('/{bill}/waive', [FineBillReviewController::class, 'waive'])->whereNumber('bill');
 });
 
 Route::middleware(['auth', 'can:admin'])->prefix('admin/disputes')->group(function () {

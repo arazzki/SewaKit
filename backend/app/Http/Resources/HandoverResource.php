@@ -52,6 +52,7 @@ class HandoverResource extends JsonResource
             'damageFine' => $this->damage_fine,
             'fineAmount' => $this->fine(),
             'depositRefund' => $this->depositRefund(),
+            'fineBill' => $this->fineBill(),
             'disputeReason' => $this->dispute_reason,
             'resolutionNote' => $this->resolution_note,
             'pickedUpAt' => $this->picked_up_at?->toIso8601String(),
@@ -65,6 +66,19 @@ class HandoverResource extends JsonResource
                 : null,
             'completedAt' => $this->completed_at?->toIso8601String(),
             'disputedAt' => $this->disputed_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function fineBill(): ?array
+    {
+        $bill = $this->rental?->fineBill;
+
+        return $bill === null ? null : [
+            'id' => $bill->id,
+            'amount' => $bill->amount,
+            'status' => $bill->status,
+            'waiveReason' => $bill->waive_reason,
         ];
     }
 

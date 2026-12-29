@@ -45,6 +45,7 @@ class HandoverService
         private readonly NotificationService $notifications,
         private readonly RentalTransition $rentals,
         private readonly FinePolicy $fines,
+        private readonly FineBillService $bills,
     ) {}
 
     /**
@@ -424,7 +425,8 @@ class HandoverService
      */
     private function locked(Handover $handover, callable $callback): Handover
     {
-        $result = DB::transaction(function () use ($handover, $callback) {
+        $bill = null;
+        $result = DB::transaction(function () use ($handover, $callback, &$bill) {
             // Sewa dikunci lebih dulu, sama seperti pembatalan dan no-show, supaya tidak saling menunggu.
             // Data contoh HandoverSeeder tidak punya baris sewa.
             $rental = Rental::query()->lockForUpdate()->find($handover->rental_id);
@@ -440,10 +442,17 @@ class HandoverService
                     'status' => RentalStatus::from($result->status->value),
                     ...($result->status === HandoverStatus::Selesai ? $this->settlement($rental, $result) : []),
                 ]);
+                if ($result->status === HandoverStatus::Selesai && $result->unsecuredFine() > 0) {
+                    $bill = $this->bills->open($rental, $result->unsecuredFine());
+                }
             }
 
             return $result;
         });
+
+        if ($bill !== null) {
+            $this->notifications->fineBilled($bill->rental, $bill->amount);
+        }
 
         return $result->fresh(['owner', 'renter', 'pickupChecklist.photos', 'returnChecklist.photos']);
     }

@@ -131,6 +131,12 @@ class Handover extends Model
         return $this->fine_amount ?? min($this->fine_limit, (int) $this->late_fine + (int) $this->damage_fine);
     }
 
+    /** Bagian denda yang tidak tertutup deposit, jadi harus ditagih ke penyewa. */
+    public function unsecuredFine(): int
+    {
+        return max(0, (int) $this->fine() - $this->deposit_amount);
+    }
+
     /** Sisa deposit setelah denda. Tidak pernah minus, karena denda sewa tanpa deposit ditagih terpisah. */
     public function depositRefund(): ?int
     {

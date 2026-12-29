@@ -76,6 +76,12 @@ class Rental extends Model
         return $this->hasOne(Handover::class);
     }
 
+    /** Denda sewa tanpa deposit yang harus dibayar penyewa. */
+    public function fineBill(): HasOne
+    {
+        return $this->hasOne(FineBill::class);
+    }
+
     /** Peran pengguna di sewa ini. Pastikan dulu ia memang salah satu pihak. */
     public function partyOf(User $user): string
     {

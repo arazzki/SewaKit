@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\PaymentResource;
+use App\Models\FineBill;
 use App\Models\Payment;
 use App\Models\Rental;
+use App\Services\FineBillService;
 use App\Services\PaymentService;
 use App\Services\XenditPaymentService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -39,13 +41,21 @@ class PaymentController extends Controller
     }
 
     /** Dipanggil Xendit, bukan pengguna. Selain 2xx, Xendit akan mengirim ulang. */
-    public function webhook(Request $request, XenditPaymentService $xendit): JsonResponse
+    public function webhook(Request $request, XenditPaymentService $xendit, FineBillService $fines): JsonResponse
     {
         abort_unless($xendit->isValidWebhookToken($request->header('x-callback-token')), 401, 'Token webhook salah.');
 
         // Kabar refund dibungkus {event, data}; kabar tagihan langsung berisi tagihannya.
         $isRefund = str_starts_with((string) $request->input('event'), 'refund.');
         $payment = Payment::where('external_id', (string) $request->input($isRefund ? 'data.reference_id' : 'external_id'))->first();
+        if ($payment === null && ! $isRefund) {
+            // Bukan pembayaran sewa, mungkin tagihan denda.
+            $bill = FineBill::where('external_id', (string) $request->input('external_id'))->first();
+            abort_if($bill === null, 404, 'Pembayaran tidak ditemukan.');
+            $fines->applyInvoice($bill, $request->all());
+
+            return response()->json(['message' => 'ok']);
+        }
         abort_if($payment === null, 404, 'Pembayaran tidak ditemukan.');
 
         if ($isRefund) {

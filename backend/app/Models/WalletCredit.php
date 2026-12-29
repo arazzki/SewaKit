@@ -7,9 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Bagian pemilik dari satu sewa. Dibuat lewat App\Services\WalletService. */
-#[Fillable(['wallet_id', 'rental_id', 'amount'])]
+#[Fillable(['wallet_id', 'rental_id', 'type', 'amount'])]
 class WalletCredit extends Model
 {
+    public const TYPE_RENT = 'RENT';
+
+    public const TYPE_FINE = 'FINE';
+
     protected function casts(): array
     {
         return ['amount' => 'integer'];

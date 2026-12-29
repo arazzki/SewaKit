@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\RentalStatus;
 use App\Exceptions\PaymentGatewayException;
+use App\Models\FineBill;
 use App\Models\Payment;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
@@ -33,6 +34,9 @@ class XenditPaymentService
     /** Cadangan setelah sewa berakhir untuk barang terlambat, pemeriksaan, dan sengketa. */
     private const REFUND_RESERVE_DAYS = 14;
 
+    /** Tautan bayar denda berlaku sehari, lalu bisa dibuat ulang. */
+    private const FINE_INVOICE_SECONDS = 86_400;
+
     public function isValidWebhookToken(?string $token): bool
     {
         $expected = (string) config('services.xendit.webhook_token');
@@ -55,16 +59,34 @@ class XenditPaymentService
         ]));
     }
 
-    /** @return array<string, mixed> */
-    public function getInvoice(Payment $payment): array
+    /**
+     * Semua metode bayar yang aktif boleh dipakai, karena uang denda tidak pernah dikembalikan.
+     *
+     * @return array<string, mixed>
+     */
+    public function createFineInvoice(FineBill $bill, string $payerEmail, string $description, string $returnUrl): array
     {
-        return $this->send(fn (PendingRequest $http) => $http->get("/v2/invoices/{$payment->xendit_invoice_id}"));
+        return $this->send(fn (PendingRequest $http) => $http->post('/v2/invoices', [
+            'external_id' => $bill->external_id,
+            'amount' => $bill->amount,
+            'payer_email' => $payerEmail,
+            'description' => $description,
+            'invoice_duration' => self::FINE_INVOICE_SECONDS,
+            'success_redirect_url' => $returnUrl,
+            'failure_redirect_url' => $returnUrl,
+        ]));
     }
 
     /** @return array<string, mixed> */
-    public function expireInvoice(Payment $payment): array
+    public function getInvoice(string $invoiceId): array
     {
-        return $this->send(fn (PendingRequest $http) => $http->post("/invoices/{$payment->xendit_invoice_id}/expire!"));
+        return $this->send(fn (PendingRequest $http) => $http->get("/v2/invoices/{$invoiceId}"));
+    }
+
+    /** @return array<string, mixed> */
+    public function expireInvoice(string $invoiceId): array
+    {
+        return $this->send(fn (PendingRequest $http) => $http->post("/invoices/{$invoiceId}/expire!"));
     }
 
     /**

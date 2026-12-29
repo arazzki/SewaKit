@@ -90,7 +90,7 @@ class PaymentService
         $payment = $this->latest($rental, [Payment::STATUS_PENDING, Payment::STATUS_PAID, Payment::STATUS_EXPIRED, Payment::STATUS_REFUNDED]);
 
         if ($payment?->status === Payment::STATUS_PENDING && $payment->xendit_invoice_id !== null) {
-            $this->applyInvoice($payment, $this->xendit->getInvoice($payment));
+            $this->applyInvoice($payment, $this->xendit->getInvoice($payment->xendit_invoice_id));
         }
 
         return $payment?->fresh();
@@ -232,10 +232,10 @@ class PaymentService
         $this->each(
             Payment::where('status', Payment::STATUS_PENDING)->whereNotNull('xendit_invoice_id'),
             function (Payment $payment): void {
-                $this->applyInvoice($payment, $this->xendit->getInvoice($payment));
+                $this->applyInvoice($payment, $this->xendit->getInvoice($payment->xendit_invoice_id));
 
                 if ($payment->refresh()->status === Payment::STATUS_PENDING && ! $payment->rental->isPayable()) {
-                    $this->applyInvoice($payment, $this->xendit->expireInvoice($payment));
+                    $this->applyInvoice($payment, $this->xendit->expireInvoice($payment->xendit_invoice_id));
                 }
             },
         );

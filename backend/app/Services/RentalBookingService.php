@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\RentalStatus;
 use App\Events\RentalStatusChanged;
 use App\Exceptions\RentalConflictException;
+use App\Models\FineBill;
 use App\Models\Item;
 use App\Models\Rental;
 use App\Models\User;
@@ -43,6 +44,11 @@ class RentalBookingService
         $totalDays = (int) CarbonImmutable::parse($startDate)->diffInDays(CarbonImmutable::parse($endDate)) + 1;
 
         $create = function () use ($renter, $item, $startDate, $endDate, $totalDays, $codAt, $codLocation, $purposeNote): Rental {
+            // Dikunci supaya pengajuan bersamaan dari akun yang sama dicek satu per satu.
+            User::lockForUpdate()->findOrFail($renter->id);
+            if (FineBill::unpaid()->owedBy($renter->id)->exists()) {
+                throw new RentalConflictException('Lunasi dulu tagihan denda Anda di halaman Deposit & Klaim.');
+            }
             if ($this->schedule->fullPeriods($item, $startDate, $endDate) !== []) {
                 throw new RentalConflictException('Jadwal bentrok. Alat tidak tersedia pada tanggal tersebut.');
             }
@@ -83,6 +89,9 @@ class RentalBookingService
             // Dicek di sini karena scheduler bisa terlambat membatalkan.
             if ($rental->hold_expires_at <= now()) {
                 throw new RentalConflictException('Batas 24 jam untuk menanggapi pengajuan sudah lewat.');
+            }
+            if (FineBill::unpaid()->owedBy($rental->renter_id)->exists()) {
+                throw new RentalConflictException('Penyewa masih punya tagihan denda yang belum lunas.');
             }
             $cod = $newCod === null ? [] : $newCod($rental);
             $codAt = $cod['cod_at'] ?? $rental->cod_at;
