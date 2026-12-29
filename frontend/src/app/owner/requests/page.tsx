@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, X, ArrowRight, Package, Wallet } from "lucide-react";
+import { CheckCircle2, MapPin, X, ArrowRight, Package, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
+import CodProposalForm from "@/components/rentals/CodProposalForm";
+import CodProposalPanel from "@/components/rentals/CodProposalPanel";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
@@ -38,7 +40,13 @@ export default function OwnerIncomingRequestsPage() {
   const pending = useRentals("OWNER", PENDING.statuses);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [rejectingId, setRejectingId] = useState<number | null>(null);
+  const [proposingId, setProposingId] = useState<number | null>(null);
   const [rejectInput, setRejectInput] = useState<string>("");
+
+  const refresh = () => {
+    list.refresh();
+    pending.refresh();
+  };
 
   const decide = async (id: number, action: () => Promise<unknown>, message: string) => {
     setBusyId(id);
@@ -52,8 +60,7 @@ export default function OwnerIncomingRequestsPage() {
     } finally {
       setBusyId(null);
       // Juga setelah gagal: statusnya mungkin sudah berubah, misalnya dibatalkan penyewa.
-      list.refresh();
-      pending.refresh();
+      refresh();
     }
   };
 
@@ -165,6 +172,7 @@ export default function OwnerIncomingRequestsPage() {
                     </div>
 
                     <RentalOutcome rental={rental} />
+                    <CodProposalPanel rental={rental} onChanged={refresh} />
                   </div>
 
                   <div className="flex flex-col justify-center gap-2.5 border-t border-surface-muted pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
@@ -186,10 +194,23 @@ export default function OwnerIncomingRequestsPage() {
                           <span>Setujui Pengajuan</span>
                         </Button>
                         <Button
+                          variant="outline"
+                          disabled={busyId !== null}
+                          onClick={() => {
+                            setProposingId(rental.id);
+                            setRejectingId(null);
+                          }}
+                          className="w-full font-semibold"
+                        >
+                          <MapPin className="size-3.5" />
+                          <span>Usulkan Titik Lain</span>
+                        </Button>
+                        <Button
                           variant="danger"
                           disabled={busyId !== null}
                           onClick={() => {
                             setRejectingId(rental.id);
+                            setProposingId(null);
                             setRejectInput("");
                           }}
                           className="w-full font-semibold"
@@ -211,6 +232,17 @@ export default function OwnerIncomingRequestsPage() {
                         </span>
                         <ArrowRight className="size-3.5" />
                       </Button>
+                    )}
+
+                    {rental.status === "MENUNGGU_PERSETUJUAN" && proposingId === rental.id && (
+                      <CodProposalForm
+                        rental={rental}
+                        onDone={(isSent) => {
+                          if (isSent) setProposingId(null);
+                          refresh();
+                        }}
+                        onCancel={() => setProposingId(null)}
+                      />
                     )}
 
                     {rental.status === "MENUNGGU_PERSETUJUAN" && rejectingId === rental.id && (

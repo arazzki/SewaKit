@@ -74,20 +74,24 @@ class RentalBookingService
         }
     }
 
-    public function approve(int $rentalId): Rental
+    /** @param  (Closure(Rental): array{cod_location: string, cod_at: CarbonImmutable})|null  $newCod  Titik COD yang disepakati, kalau berubah. */
+    public function approve(int $rentalId, ?Closure $newCod = null): Rental
     {
-        $approve = fn () => $this->transition->apply($rentalId, [RentalStatus::MENUNGGU_PERSETUJUAN], function (Rental $rental): array {
+        $approve = fn () => $this->transition->apply($rentalId, [RentalStatus::MENUNGGU_PERSETUJUAN], function (Rental $rental) use ($newCod): array {
             // Dicek di sini karena scheduler bisa terlambat membatalkan.
             if ($rental->hold_expires_at <= now()) {
                 throw new RentalConflictException('Batas 24 jam untuk menanggapi pengajuan sudah lewat.');
             }
-            if ($rental->cod_at <= now()) {
+            $cod = $newCod === null ? [] : $newCod($rental);
+            $codAt = $cod['cod_at'] ?? $rental->cod_at;
+            if ($codAt <= now()) {
                 throw new RentalConflictException('Waktu COD pengajuan ini sudah lewat.');
             }
 
             return [
+                ...$cod,
                 'status' => RentalStatus::DISETUJUI_MENUNGGU_BAYAR,
-                'payment_expires_at' => now()->addHours(self::PAYMENT_HOURS)->min($rental->cod_at),
+                'payment_expires_at' => now()->addHours(self::PAYMENT_HOURS)->min($codAt),
             ];
         });
 
@@ -146,7 +150,7 @@ class RentalBookingService
             depositAmount: $rental->deposit_amount,
             // Barangnya mungkin sudah dihapus pemilik; riwayat sewa tidak ikut hilang.
             itemId: Item::whereKey($rental->item_id)->value('id'),
-            codTime: $rental->cod_at->setTimezone(NotificationService::TIMEZONE)->format('H:i').' WIB',
+            codTime: HandoverService::codTime($rental->cod_at),
         );
     }
 

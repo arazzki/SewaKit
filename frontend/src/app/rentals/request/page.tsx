@@ -18,12 +18,12 @@ import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
+import CodLocationField from "@/components/rentals/CodLocationField";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { useRentals } from "@/components/rentals/useRentals";
 import { toApiError, type ApiError } from "@/lib/api";
-import { COD_LABELS } from "@/lib/cod";
 import { formatRupiah } from "@/lib/format";
 import {
   createRental,
@@ -54,7 +54,8 @@ function BookingForm({
   );
   const [startDate, setStartDate] = useState<string>(() => jakartaDate(1));
   const [endDate, setEndDate] = useState<string>(() => jakartaDate(1));
-  const [codLocation, setCodLocation] = useState<string>(COD_LABELS[0]);
+  // Null selama penyewa belum memilih sendiri: ikut titik COD barangnya.
+  const [chosenCod, setChosenCod] = useState<string | null>(null);
   const [codTime, setCodTime] = useState<string>("13:00");
   const [purposeNote, setPurposeNote] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -96,6 +97,7 @@ function BookingForm({
 
   const selectedItem =
     items.find((item) => item.id === selectedItemId) ?? items[0];
+  const codLocation = chosenCod ?? selectedItem.codLocation;
   const isOutOfStock = selectedItem.unitsAvailable < 1;
   const currentSchedule = schedule?.itemId === selectedItemId ? schedule : null;
 
@@ -307,21 +309,13 @@ function BookingForm({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="md:col-span-2">
-              <label htmlFor="cod-location" className="mb-1.5 block text-xs font-medium text-ink">
-                Lokasi Ketemuan COD di Kampus
-              </label>
-              <select
+              <CodLocationField
                 id="cod-location"
+                label="Lokasi Ketemuan COD"
                 value={codLocation}
-                onChange={(e) => setCodLocation(e.target.value)}
-                className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
-              >
-                {COD_LABELS.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </select>
+                onChange={setChosenCod}
+                suggested={selectedItem.codLocation}
+              />
             </div>
             <div>
               <label htmlFor="cod-time" className="mb-1.5 block text-xs font-medium text-ink">
@@ -537,6 +531,12 @@ function RenterBookingContent() {
                       {rental.codLocation} ({formatDateTime(rental.codAt)})
                     </span>
                   </p>
+
+                  {rental.codProposal?.by === "OWNER" && (
+                    <p className="mt-2 rounded-xl border border-warning-border bg-warning-subtle p-3 text-xs font-medium text-warning-ink">
+                      Pemilik mengusulkan titik COD lain. Buka detail pesanan untuk menjawab.
+                    </p>
+                  )}
 
                   <RentalOutcome rental={rental} />
                 </div>

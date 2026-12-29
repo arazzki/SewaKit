@@ -46,7 +46,7 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Di mana lokasi ketemuan COD dan kapan nomor WhatsApp terbuka?",
     icon: <MapPin className="size-4 text-accent" strokeWidth={1.75} />,
     content:
-      "WhatsApp terbuka setelah lunas, dan COD di Lobi TULT, Selasar GKU, Open Library, atau Student Center.",
+      "Pilih titik kampus atau tulis tempat lain saat mengajukan. WhatsApp terbuka setelah lunas.",
     links: [{ label: "Serah Terima", href: "/handover" }],
   },
   {
@@ -81,7 +81,7 @@ const OWNER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Siapa saja yang boleh menyewakan alat di SewaKit?",
     icon: <Package className="size-4 text-ink" strokeWidth={1.75} />,
     content:
-      "Siapa saja yang punya akun SewaKit, dan akunnya sama dengan akun menyewa. COD tetap di kampus Tel-U.",
+      "Siapa saja yang punya akun SewaKit, dan akunnya sama dengan akun menyewa. COD diutamakan di area kampus.",
     links: [{ label: "Mulai Sewakan Alat", href: "/login?redirect=/owner/items" }],
   },
   {

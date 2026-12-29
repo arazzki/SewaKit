@@ -7,6 +7,7 @@ use App\Enums\RentalStatus;
 use App\Exceptions\RentalConflictException;
 use App\Models\Rental;
 use App\Models\User;
+use Closure;
 use Throwable;
 
 /** Fitur 8: pembatalan. Laporan tidak hadir ada di NoShowService. */
@@ -64,20 +65,23 @@ class RentalCancellationService
     /** Batalkan semua sewa yang batas waktunya lewat. Mengembalikan jumlah yang dibatalkan. */
     public function cancelExpired(): int
     {
-        return $this->expire(RentalStatus::MENUNGGU_PERSETUJUAN, 'hold_expires_at', 'Pemilik tidak merespons dalam 24 jam.')
-            + $this->expire(RentalStatus::DISETUJUI_MENUNGGU_BAYAR, 'payment_expires_at', 'Batas waktu pembayaran terlewati.');
+        return $this->expire(RentalStatus::MENUNGGU_PERSETUJUAN, 'hold_expires_at', fn (Rental $rental) => $rental->cod_proposed_by === null
+            ? 'Pemilik tidak merespons dalam 24 jam.'
+            : 'Usulan titik COD tidak dijawab dalam 24 jam.')
+            + $this->expire(RentalStatus::DISETUJUI_MENUNGGU_BAYAR, 'payment_expires_at', fn () => 'Batas waktu pembayaran terlewati.');
     }
 
-    private function expire(RentalStatus $status, string $deadline, string $reason): int
+    /** @param  Closure(Rental): string  $reason */
+    private function expire(RentalStatus $status, string $deadline, Closure $reason): int
     {
         $cancelled = 0;
 
         foreach (Rental::where('status', $status)->where($deadline, '<=', now())->pluck('id') as $id) {
             try {
-                $this->transition->apply($id, [$status], fn (): array => [
+                $this->transition->apply($id, [$status], fn (Rental $rental): array => [
                     'status' => RentalStatus::BATAL_OTOMATIS_SISTEM,
                     'cancelled_by' => Rental::SYSTEM,
-                    'cancel_reason' => $reason,
+                    'cancel_reason' => $reason($rental),
                     'cancelled_at' => now(),
                     'refund_amount' => 0,
                     'owner_compensation' => 0,

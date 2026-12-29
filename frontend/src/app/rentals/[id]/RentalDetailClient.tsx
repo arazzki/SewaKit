@@ -14,6 +14,8 @@ import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Stepper, { type StepItem } from "@/components/ui/stepper";
+import CodProposalForm from "@/components/rentals/CodProposalForm";
+import CodProposalPanel from "@/components/rentals/CodProposalPanel";
 import { RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import NoShowPanel from "@/components/rentals/NoShowPanel";
 import RentalOutcome from "@/components/rentals/RentalOutcome";
@@ -78,6 +80,8 @@ export default function RentalDetailClient({ id }: { id: string }) {
   const [rental, setRental] = useState<Rental | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [isProposing, setIsProposing] = useState(false);
+  const reload = () => setReloadKey((key) => key + 1);
 
   useEffect(() => {
     let isStale = false;
@@ -118,7 +122,7 @@ export default function RentalDetailClient({ id }: { id: string }) {
               <RentalError
                 error={error}
                 redirect={`/rentals/${id}`}
-                onRetry={() => setReloadKey((key) => key + 1)}
+                onRetry={reload}
               />
             ) : (
               <RentalLoading />
@@ -170,8 +174,10 @@ export default function RentalDetailClient({ id }: { id: string }) {
         />
 
         {rental.status === "LAPORAN_NO_SHOW" && (
-          <NoShowPanel rental={rental} onChanged={() => setReloadKey((key) => key + 1)} />
+          <NoShowPanel rental={rental} onChanged={reload} />
         )}
+
+        <CodProposalPanel rental={rental} onChanged={reload} />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Rincian Sewa */}
@@ -274,6 +280,23 @@ export default function RentalDetailClient({ id }: { id: string }) {
                 {formatDateTime(rental.codAt)}
               </p>
             </div>
+
+            {rental.canChangeCod &&
+              (isProposing ? (
+                <CodProposalForm
+                  rental={rental}
+                  onDone={(isSent) => {
+                    if (isSent) setIsProposing(false);
+                    reload();
+                  }}
+                  onCancel={() => setIsProposing(false)}
+                />
+              ) : (
+                <Button variant="outline" className="w-full" onClick={() => setIsProposing(true)}>
+                  <MapPin className="size-3.5" />
+                  <span>Ubah Titik COD</span>
+                </Button>
+              ))}
 
             {contact && counterpart ? (
               <div className="space-y-3">

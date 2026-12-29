@@ -146,7 +146,7 @@ export default function HowItWorksPage() {
         </section>
 
         <section>
-          <SectionHeading title="Tempat ketemuan di kampus" />
+          <SectionHeading title="Pilihan tempat ketemuan" />
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {COD_POINTS.map((point) => (
               <li

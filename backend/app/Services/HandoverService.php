@@ -77,6 +77,20 @@ class HandoverService
         ]);
     }
 
+    /** Titik COD yang baru disepakati. Dipanggil di dalam transaksi yang sudah mengunci sewanya. */
+    public function reschedule(int $rentalId, string $codLocation, CarbonImmutable $codAt): void
+    {
+        Handover::where('rental_id', $rentalId)->update([
+            'cod_location' => $codLocation,
+            'cod_time' => self::codTime($codAt),
+        ]);
+    }
+
+    public static function codTime(CarbonImmutable $codAt): string
+    {
+        return $codAt->setTimezone(NotificationService::TIMEZONE)->format('H:i').' WIB';
+    }
+
     public static function newCode(): string
     {
         return str_pad((string) random_int(0, 999_999), 6, '0', STR_PAD_LEFT);

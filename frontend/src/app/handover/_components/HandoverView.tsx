@@ -431,7 +431,7 @@ export default function HandoverView() {
                     <div className="rounded-xl border border-surface-muted bg-surface-subtle p-3">
                       <span className="flex items-center gap-1.5 font-mono text-xs uppercase text-ink-subtle">
                         <MapPin className="size-3 text-accent" />
-                        Titik Temu CCTV Kampus
+                        Titik COD
                       </span>
                       <p className="mt-1 text-xs font-bold text-ink">
                         {selected.codLocation}

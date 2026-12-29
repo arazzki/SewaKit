@@ -23,6 +23,13 @@ interface RentalContact {
   phone: string | null;
 }
 
+export interface CodProposal {
+  by: RentalParty;
+  location: string;
+  codAt: string;
+  note: string | null;
+}
+
 export interface Rental {
   id: number;
   itemId: number;
@@ -37,6 +44,10 @@ export interface Rental {
   depositAmount: number;
   codLocation: string;
   codAt: string;
+  /** Usulan titik COD yang belum dijawab. */
+  codProposal: CodProposal | null;
+  /** Sewa sudah lunas dan titik COD-nya masih bisa diubah. */
+  canChangeCod: boolean;
   purposeNote: string;
   status: RentalStatus;
   holdExpiresAt: string;
@@ -80,6 +91,7 @@ export interface RentableItem {
   deposit: number;
   ownerName: string;
   ownerProdi: string | null;
+  codLocation: string;
   unitsAvailable: number;
 }
 
@@ -159,6 +171,18 @@ export const rejectRental = (id: number, reason: string) =>
 export const cancelRental = (id: number, reason: string) =>
   post(`/rentals/${id}/cancel`, { reason });
 
+export const proposeCod = (
+  id: number,
+  proposal: { cod_location: string; cod_time: string; note: string },
+) => post(`/rentals/${id}/cod-proposal`, proposal);
+
+/** Usulan yang dibaca ikut dikirim, supaya server menolak kalau usulannya sudah diganti. */
+const answerCod = (answer: "accept" | "decline") => (id: number, seen: CodProposal) =>
+  post(`/rentals/${id}/cod-proposal/${answer}`, { cod_location: seen.location, cod_at: seen.codAt });
+
+export const acceptCod = answerCod("accept");
+export const declineCod = answerCod("decline");
+
 export function reportNoShow(id: number, photo: File, notes: string) {
   const body = new FormData();
   body.set("photo", photo);
@@ -196,6 +220,15 @@ const JAKARTA_DATE_TIME = new Intl.DateTimeFormat("id-ID", {
   minute: "2-digit",
   hourCycle: "h23",
 });
+
+const JAKARTA_TIME = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Jam kampus (WIB) dalam format JJ:MM, untuk input jam. */
+export const formatTime = (iso: string) => JAKARTA_TIME.format(new Date(iso));
 
 /** Tanggal kampus (WIB) dalam format YYYY-MM-DD, digeser sekian hari dari sekarang. */
 export function jakartaDate(offsetDays = 0): string {

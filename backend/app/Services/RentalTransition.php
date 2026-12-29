@@ -29,7 +29,9 @@ class RentalTransition
                 throw new RentalConflictException('Status sewa sudah berubah. Muat ulang halaman.');
             }
 
-            $rental->update($changes($rental));
+            $values = $changes($rental);
+            // Usulan titik COD hanya berlaku di status tempat ia dibuat.
+            $rental->update(($values['status'] ?? $from) === $from ? $values : [...$values, ...Rental::NO_COD_PROPOSAL]);
             // Di transaksi yang sama: sewa selesai dan saldo pemilik terisi, atau tidak keduanya.
             $this->wallets->credit($rental);
             RentalStatusChanged::dispatch($rental, $from);
