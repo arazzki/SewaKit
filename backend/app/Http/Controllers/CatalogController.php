@@ -65,7 +65,7 @@ class CatalogController extends Controller
     {
         $filters = $request->validated();
 
-        $query = Item::query()->active()->with(['owner', 'category']);
+        $query = Item::query()->active()->with(['owner' => fn ($owner) => $owner->withReputation(), 'category']);
 
         if (filled($filters['q'] ?? null)) {
             $this->applyKeyword($query, $filters['q']);
@@ -96,7 +96,7 @@ class CatalogController extends Controller
                 CarbonImmutable::parse($filters['start_date']),
                 CarbonImmutable::parse($filters['end_date']),
             );
-            $query->whereNotIn('id', $busy);
+            $query->whereNotIn('id', $busy)->where('units_available', '>', 0);
         }
 
         $this->applySort($query, $filters['sort'] ?? 'recommended');

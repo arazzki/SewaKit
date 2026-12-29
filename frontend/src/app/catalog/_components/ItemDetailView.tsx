@@ -12,6 +12,7 @@ import {
   PackageX,
   WifiOff,
 } from "lucide-react";
+import UserRating from "@/components/UserRating";
 import { getCategoryName } from "@/data/dummyItems";
 import { toApiError } from "@/lib/api";
 import { getCatalogItem, type CatalogListItem } from "@/lib/catalog";
@@ -177,6 +178,11 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
                 ) : (
                   <span>Unit baru terdaftar</span>
                 )}
+                {item.itemId && (
+                  <Link href={`/reviews?item=${item.itemId}`} className="font-semibold text-accent-ink hover:underline">
+                    Lihat ulasan
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -288,6 +294,9 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
               <p className="truncate font-mono text-xs text-ink-muted">
                 NIM {(item.ownerNim ?? "").slice(0, 8)}•••• • {item.ownerProdi}
               </p>
+              {item.ownerId && item.ownerRating && (
+                <UserRating userId={item.ownerId} rating={item.ownerRating} className="mt-1" />
+              )}
             </div>
           </div>
 
@@ -303,12 +312,12 @@ function ItemDetailContent({ item }: { item: CatalogListItem }) {
           </div>
 
           <Link
-            href="/reviews"
+            href={item.ownerId ? `/reviews?user=${item.ownerId}` : "/reviews"}
             className="mt-3 flex w-full items-center justify-between rounded-xl border border-hairline bg-surface-subtle px-3.5 py-2.5 text-xs font-semibold text-ink transition hover:border-ink hover:bg-surface"
           >
             <span className="inline-flex items-center gap-1.5">
               <Star className="size-3.5 fill-accent text-accent" />
-              <span>Lihat Ulasan &amp; Reputasi 2 Arah</span>
+              <span>Lihat Ulasan Pemilik</span>
             </span>
             <span className="font-mono text-accent-ink">→</span>
           </Link>

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Contracts\RentalDirectory;
 use App\Data\RentalInfo;
+use App\Models\Item;
+use App\Models\Rental;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\EmptyRentalDirectory;
@@ -143,5 +145,48 @@ class ReviewTest extends TestCase
         $this->app->bind(RentalDirectory::class, EmptyRentalDirectory::class);
 
         $this->actingAs($this->renter)->postJson('/api/reviews', $this->payload())->assertNotFound();
+    }
+
+    public function test_user_reputation_is_shown_on_items_and_rentals(): void
+    {
+        $this->review($this->renter, ['rating' => 5]);
+        $this->review($this->renter, ['rental_id' => 3, 'rating' => 4]);
+        $this->review($this->owner, ['rating' => 3]);
+        $item = Item::factory()->create(['owner_id' => $this->owner->id]);
+        $rental = Rental::factory()->create(['owner_id' => $this->owner->id, 'renter_id' => $this->renter->id]);
+
+        foreach (["/api/catalog/items/{$item->slug}" => 'data', '/api/catalog/items' => 'data.0'] as $url => $path) {
+            $this->getJson($url)
+                ->assertJsonPath("{$path}.itemId", $item->id)
+                ->assertJsonPath("{$path}.ownerId", $this->owner->id)
+                ->assertJsonPath("{$path}.ownerRating", ['average' => 4.5, 'total' => 2]);
+        }
+
+        $this->actingAs($this->owner);
+        foreach (["/api/rentals/{$rental->id}" => 'data', '/api/rentals?role=owner' => 'data.0'] as $url => $path) {
+            $this->getJson($url)
+                ->assertJsonPath("{$path}.ownerRating.average", 4.5)
+                ->assertJsonPath("{$path}.renterRating", ['average' => 3, 'total' => 1]);
+        }
+    }
+
+    public function test_user_without_reviews_has_an_empty_reputation(): void
+    {
+        $item = Item::factory()->create(['owner_id' => $this->owner->id]);
+
+        $this->getJson("/api/catalog/items/{$item->slug}")->assertJsonPath('data.ownerRating', ['average' => 0, 'total' => 0]);
+    }
+
+    /** Nama orang yang belum pernah diulas tidak boleh bisa dicari lewat nomor akunnya. */
+    public function test_filtered_reviews_name_their_subject(): void
+    {
+        $item = Item::factory()->create(['id' => 7, 'name' => 'ESP32 DevKit']);
+        $this->getJson("/api/reviews?user_id={$this->owner->id}")->assertJsonPath('subject', null);
+
+        $this->review($this->renter);
+
+        $this->getJson("/api/reviews?user_id={$this->owner->id}")->assertJsonPath('subject', $this->owner->name);
+        $this->getJson("/api/reviews?item_id={$item->id}")->assertJsonPath('subject', 'ESP32 DevKit');
+        $this->getJson('/api/reviews')->assertJsonPath('subject', null);
     }
 }

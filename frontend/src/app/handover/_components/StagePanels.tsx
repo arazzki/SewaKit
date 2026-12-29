@@ -647,7 +647,7 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
           </InfoBox>
           <div className="flex flex-wrap gap-2.5">
             <Link
-              href="/reviews"
+              href={rental.rentalId ? `/reviews?rental=${rental.rentalId}` : "/reviews"}
               className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-ink-muted"
             >
               <Star className="size-3.5" />

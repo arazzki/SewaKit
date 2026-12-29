@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CreditCard,
+  Star,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
@@ -150,6 +151,12 @@ export default function RentalDetailClient({ id }: { id: string }) {
               <ArrowLeft className="size-3.5" />
               <span>{isRenter ? "Pengajuan Saya" : "Permohonan Masuk"}</span>
             </Button>
+            {rental.status === "SELESAI" && (
+              <Button href={`/reviews?rental=${rental.id}`}>
+                <Star className="size-3.5" />
+                <span>Beri Ulasan</span>
+              </Button>
+            )}
             {isCancellable(rental) && (
               <Button href={`/rentals/cancellation?rental=${rental.id}`} variant="outline">
                 Batalkan Pesanan

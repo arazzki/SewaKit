@@ -30,6 +30,8 @@ interface ReviewPage {
   data: Review[];
   meta: { current_page: number; last_page: number };
   summary: { average: number; total: number };
+  /** Nama barang atau pengguna yang sedang disaring. */
+  subject: string | null;
 }
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -39,24 +41,28 @@ function parseId(value: string | null): string | null {
   return value && /^[1-9]\d*$/.test(value) ? value : null;
 }
 
-function fetchReviews(itemId: string | null, page: number): Promise<ReviewPage> {
+function fetchReviews(itemId: string | null, userId: string | null, page: number): Promise<ReviewPage> {
   const query = new URLSearchParams({ page: String(page) });
   if (itemId) query.set('item_id', itemId);
+  else if (userId) query.set('user_id', userId);
   return api<ReviewPage>(`/reviews?${query}`);
 }
 
 /**
  * /reviews            semua ulasan
  * /reviews?item=7     ulasan untuk satu barang
+ * /reviews?user=3     ulasan yang diterima satu pengguna
  * /reviews?rental=12  sekaligus membuka form ulasan untuk transaksi itu
  */
 function ReviewsContent() {
   const searchParams = useSearchParams();
   const itemId = parseId(searchParams.get('item'));
+  const userId = parseId(searchParams.get('user'));
   const rentalId = parseId(searchParams.get('rental'));
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [summary, setSummary] = useState<ReviewPage['summary']>({ average: 0, total: 0 });
+  const [subject, setSubject] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -73,11 +79,12 @@ function ReviewsContent() {
   useEffect(() => {
     let isStale = false;
 
-    fetchReviews(itemId, 1)
+    fetchReviews(itemId, userId, 1)
       .then((result) => {
         if (isStale) return;
         setReviews(result.data);
         setSummary(result.summary);
+        setSubject(result.subject);
         setPage(1);
         setLastPage(result.meta.last_page);
         setLoadError(null);
@@ -92,7 +99,7 @@ function ReviewsContent() {
     return () => {
       isStale = true;
     };
-  }, [itemId, reloadKey]);
+  }, [itemId, userId, reloadKey]);
 
   // Bebaskan memori pratinjau saat foto diganti atau halaman ditutup.
   useEffect(() => {
@@ -109,7 +116,7 @@ function ReviewsContent() {
   const loadMore = async () => {
     setIsLoading(true);
     try {
-      const result = await fetchReviews(itemId, page + 1);
+      const result = await fetchReviews(itemId, userId, page + 1);
       setReviews((prev) => {
         const shown = new Set(prev.map((r) => r.id));
         return [...prev, ...result.data.filter((r) => !shown.has(r.id))];
@@ -186,7 +193,7 @@ function ReviewsContent() {
   return (
     <div className="min-h-screen">
       <PageHeader
-        title="Ulasan"
+        title={subject ? `Ulasan untuk ${subject}` : "Ulasan"}
         actions={
           <Button href="/catalog" variant="outline" className="border-ink">
             Eksplorasi Katalog →

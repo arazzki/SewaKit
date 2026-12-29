@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Contracts\RentalDirectory;
 use App\Http\Requests\StoreReviewRequest;
 use App\Http\Resources\ReviewResource;
+use App\Models\Item;
 use App\Models\Review;
+use App\Models\User;
 use App\Services\NotificationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -46,7 +48,10 @@ class ReviewController extends Controller
             ->paginate((int) ($filters['per_page'] ?? 10))
             ->withQueryString();
 
-        return ReviewResource::collection($reviews)->additional(['summary' => $summary]);
+        return ReviewResource::collection($reviews)->additional([
+            'summary' => $summary,
+            'subject' => $summary['total'] > 0 ? $this->subject($filters) : null,
+        ]);
     }
 
     public function store(StoreReviewRequest $request): JsonResponse
@@ -139,6 +144,20 @@ class ReviewController extends Controller
     private function alreadyReviewed(): JsonResponse
     {
         return response()->json(['message' => 'Anda sudah mengulas transaksi ini.'], 409);
+    }
+
+    /**
+     * Nama barang atau pengguna yang sedang disaring.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function subject(array $filters): ?string
+    {
+        return match (true) {
+            isset($filters['item_id']) => Item::find($filters['item_id'])?->name,
+            isset($filters['user_id']) => User::find($filters['user_id'])?->name,
+            default => null,
+        };
     }
 
     /** @return array{average: float, total: int, distribution: array<int, int>} */

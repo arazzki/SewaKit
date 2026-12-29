@@ -2,6 +2,7 @@
  * Akses API katalog (Fitur 5: Katalog dan Pencarian).
  * Endpoint ada di backend/routes/api.php, prefix /catalog.
  */
+import type { Reputation } from "@/components/UserRating";
 import { api } from "@/lib/api";
 import {
   CATEGORIES,
@@ -15,6 +16,10 @@ export type CatalogListItem = Omit<CatalogItem, "bookedSlots" | "category"> & {
   /** Admin bisa menambah kategori, jadi tidak terbatas pada CategorySlug. */
   category: string;
   categoryName?: string;
+  /** Tidak ada di data contoh. */
+  itemId?: number;
+  ownerId?: number;
+  ownerRating?: Reputation;
 };
 
 export type CatalogSort =
@@ -30,6 +35,9 @@ export type CatalogQuery = {
   location?: string;
   maxPrice?: number;
   available?: boolean;
+  /** Hanya barang yang kosong selama rentang ini (YYYY-MM-DD). Keduanya harus diisi. */
+  startDate?: string;
+  endDate?: string;
   sort?: CatalogSort;
   page?: number;
   perPage?: number;
@@ -62,6 +70,10 @@ export function searchCatalog(query: CatalogQuery): Promise<CatalogPage> {
   if (query.location) params.set("location", query.location);
   if (query.maxPrice !== undefined) params.set("max_price", String(query.maxPrice));
   if (query.available) params.set("available", "1");
+  if (query.startDate && query.endDate) {
+    params.set("start_date", query.startDate);
+    params.set("end_date", query.endDate);
+  }
   if (query.sort) params.set("sort", query.sort);
   params.set("page", String(query.page ?? 1));
   params.set("per_page", String(query.perPage ?? 24));

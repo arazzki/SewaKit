@@ -75,6 +75,7 @@ function toChecklist(
 export function toHandoverRental(handover: ApiHandover): HandoverRental {
   return {
     id: `REQ-${handover.rentalId}`,
+    rentalId: handover.rentalId,
     handoverId: handover.id,
     myRole: handover.myRole,
     itemName: handover.itemName,
