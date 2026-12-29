@@ -507,6 +507,7 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
   );
   const lateDays = rental.returnLateDays ?? 0;
   const fine = rental.fineAmount;
+  const hasDeposit = rental.depositAmount > 0;
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
@@ -539,12 +540,12 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
       </div>
       <div className="rounded-xl border border-hairline bg-surface-subtle p-3.5">
         <p className="text-xs font-semibold text-ink-subtle">
-          {fine == null ? "Deposit" : "Deposit Kembali ke Penyewa"}
+          {!hasDeposit ? "Denda Ditagihkan ke Penyewa" : fine == null ? "Deposit" : "Deposit Kembali ke Penyewa"}
         </p>
         <p className="mt-1 font-mono text-base font-bold text-ink">
-          {formatRupiah(rental.depositAmount - (fine ?? 0))}
+          {formatRupiah(hasDeposit ? Math.max(0, rental.depositAmount - (fine ?? 0)) : (fine ?? 0))}
         </p>
-        {fine != null && fine > 0 && (
+        {hasDeposit && fine != null && fine > 0 && (
           <p className="mt-1 text-xs font-semibold text-danger">
             Dipotong denda {formatRupiah(fine)}
           </p>
@@ -716,10 +717,20 @@ export function ClosedPanel({ rental }: { rental: HandoverRental }) {
             tone="emerald"
             icon={<CheckCircle2 className="size-4 text-forest" />}
           >
-            Serah terima selesai. Dana sewa &amp; deposit telah diproses
-            otomatis oleh Escrow.
+            Serah terima selesai. Uang sewa masuk ke saldo pemilik
+            {rental.depositAmount > 0 && ", dan sisa deposit kembali ke penyewa"}.
           </InfoBox>
+          {rental.fineBill?.status === "UNPAID" && (
+            <InfoBox tone="amber" icon={<AlertTriangle className="size-4" />}>
+              Denda {formatRupiah(rental.fineBill.amount)} belum dibayar penyewa.
+            </InfoBox>
+          )}
           <div className="flex flex-wrap gap-2.5">
+            {rental.fineBill?.status === "UNPAID" && rental.myRole === "PENYEWA" && (
+              <Button href="/disputes" className="h-auto min-h-10">
+                Bayar Denda →
+              </Button>
+            )}
             <Link
               href={rental.rentalId ? `/reviews?rental=${rental.rentalId}` : "/reviews"}
               className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:bg-ink-muted"

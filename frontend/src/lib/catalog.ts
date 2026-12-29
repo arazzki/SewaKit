@@ -18,6 +18,8 @@ export type CatalogListItem = Omit<CatalogItem, "bookedSlots" | "category"> & {
   categoryName?: string;
   /** Tidak ada di data contoh. */
   itemId?: number;
+  /** Batas denda. Di katalog hanya ada kalau barangnya tanpa deposit. */
+  itemValue?: number | null;
   ownerId?: number;
   ownerRating?: Reputation;
 };

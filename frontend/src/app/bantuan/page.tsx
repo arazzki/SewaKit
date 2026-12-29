@@ -10,6 +10,8 @@ import {
   Wallet,
   Package,
   UserX,
+  GraduationCap,
+  Receipt,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
@@ -73,6 +75,22 @@ const RENTER_FAQ_ITEMS: AccordionItemData[] = [
       "Tunggu 30 menit, lalu lapor dengan foto. Uang kembali penuh kalau tidak dibantah dalam 24 jam.",
     links: [{ label: "Lapor Tidak Hadir", href: "/rentals/cancellation" }],
   },
+  {
+    id: 7,
+    title: "Kenapa saya harus memverifikasi email kampus?",
+    icon: <GraduationCap className="size-4 text-accent" strokeWidth={1.75} />,
+    content:
+      "Supaya semua penyewa jelas mahasiswa Tel-U. Cukup sekali, dengan kode yang dikirim ke email kampus.",
+    links: [{ label: "Profil", href: "/profile" }],
+  },
+  {
+    id: 8,
+    title: "Bagaimana dendanya kalau barang disewa tanpa deposit?",
+    icon: <Receipt className="size-4 text-ink" strokeWidth={1.75} />,
+    content:
+      "Ditagih setelah sewa selesai, maksimal sebesar nilai barang. Sebelum lunas, Anda tidak bisa menyewa lagi.",
+    links: [{ label: "Deposit & Klaim", href: "/disputes" }],
+  },
 ];
 
 const OWNER_FAQ_ITEMS: AccordionItemData[] = [
@@ -97,8 +115,24 @@ const OWNER_FAQ_ITEMS: AccordionItemData[] = [
     title: "Apa yang terjadi jika alat kembali dalam kondisi rusak atau komponen kurang?",
     icon: <Scale className="size-4 text-accent" strokeWidth={1.75} />,
     content:
-      "Catat di checklist pengembalian; denda dipotong dari deposit, dan penyewa bisa mengajukan keberatan.",
+      "Catat di checklist pengembalian. Denda dipotong dari deposit, atau ditagih kalau tanpa deposit.",
     links: [{ label: "Serah Terima", href: "/handover" }],
+  },
+  {
+    id: 4,
+    title: "Berapa deposit yang boleh saya minta?",
+    icon: <ShieldCheck className="size-4 text-forest" strokeWidth={1.75} />,
+    content:
+      "Maksimal 50% nilai barang sampai Rp300.000, atau 20% untuk barang yang nilainya lebih tinggi.",
+    links: [{ label: "Barang Saya", href: "/owner/items" }],
+  },
+  {
+    id: 5,
+    title: "Bagaimana kalau penyewa tidak membayar tagihan denda?",
+    icon: <Receipt className="size-4 text-ink" strokeWidth={1.75} />,
+    content:
+      "Ia tidak bisa menyewa lagi sampai lunas, tetapi SewaKit tidak mengganti kerugian Anda.",
+    links: [{ label: "Barang Saya", href: "/owner/items" }],
   },
 ];
 

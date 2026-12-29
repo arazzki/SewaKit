@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Banknote, RotateCcw, Scale, Users, UserX } from "lucide-react";
+import { ArrowUpRight, Banknote, Receipt, RotateCcw, Scale, Users, UserX } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Button from "@/components/ui/button";
 import AdminOnly from "../_components/AdminOnly";
@@ -30,6 +30,10 @@ export default function AdminDashboardPage() {
             <Button href="/admin/refunds" variant="outline">
               <RotateCcw className="size-3.5 text-accent" />
               Refund Gagal
+            </Button>
+            <Button href="/admin/fines" variant="outline">
+              <Receipt className="size-3.5 text-accent" />
+              Tagihan Denda
             </Button>
             <Button href="/admin/withdrawals" variant="outline">
               <Banknote className="size-3.5 text-accent" />

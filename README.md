@@ -73,6 +73,15 @@ Supaya uang tidak tertahan, tahap yang tidak ditanggapi selesai otomatis:
 
 Kalau pemilik menyangkal barang sudah kembali, penyewa bisa meminta admin yang memutuskan.
 
+### Deposit dan denda
+
+| Nilai barang | Deposit | Denda paling besar |
+| :--- | :--- | :--- |
+| Sampai Rp300.000 | Biasanya tanpa deposit, maksimal 50% nilai barang | Sebesar deposit, atau nilai barang kalau tanpa deposit |
+| Di atas Rp300.000 | Ditentukan pemilik, maksimal 20% nilai barang | Sama |
+
+Denda sewa tanpa deposit ditagih ke penyewa setelah sewa selesai. Sebelum lunas, penyewa tidak bisa menyewa lagi. Semua penyewa memverifikasi email kampus dulu; akun contoh sudah terverifikasi.
+
 Kode serah terima hanya muncul di layar penyewa. Pemilik harus memintanya langsung saat bertemu, jadi kode itu menjadi bukti barang sudah diterima.
 
 ## Teknologi

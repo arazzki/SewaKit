@@ -72,6 +72,12 @@ function Actions({ user, onDone }: { user: AdminUser; onDone: () => void }) {
         {user.name} langsung keluar dan tidak bisa masuk lagi. Barangnya hilang dari katalog. Sewa yang
         barangnya belum diambil dibatalkan dan uangnya kembali penuh; yang sudah diambil tetap jalan.
       </p>
+      {user.unpaidFines > 0 && (
+        <p className="font-semibold text-danger">
+          Akun ini masih punya {user.unpaidFines} tagihan denda. Selama diblokir, tagihannya tidak bisa
+          dibayar.
+        </p>
+      )}
       <label htmlFor={`block-reason-${user.id}`} className="block font-semibold text-ink">
         Alasan, akan dibaca pengguna (minimal {MIN_REASON} karakter)
       </label>
@@ -128,6 +134,7 @@ function Results({ query, onlyBlocked }: { query: string; onlyBlocked: boolean }
             <UserRating userId={user.id} rating={user.rating} className="mt-1.5" />
             <p className="mt-1.5 text-xs text-ink-muted">
               {user.itemsCount} barang · {user.ongoingRentals} sewa berjalan
+              {user.unpaidFines > 0 && ` · ${user.unpaidFines} denda belum lunas`}
             </p>
           </div>
           {user.blockedAt && (

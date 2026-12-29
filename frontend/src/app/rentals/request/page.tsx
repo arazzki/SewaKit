@@ -18,12 +18,15 @@ import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
+import CampusVerification from "@/components/CampusVerification";
 import CodLocationField from "@/components/rentals/CodLocationField";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { useRentals } from "@/components/rentals/useRentals";
 import { toApiError, type ApiError } from "@/lib/api";
+import { useRentalSession } from "@/context/RentalSessionContext";
+import { fetchMyFines } from "@/lib/fines";
 import { formatRupiah } from "@/lib/format";
 import {
   createRental,
@@ -58,6 +61,8 @@ function BookingForm({
   const [chosenCod, setChosenCod] = useState<string | null>(null);
   const [codTime, setCodTime] = useState<string>("13:00");
   const [purposeNote, setPurposeNote] = useState<string>("");
+  // Berisi barang dan batas yang dicentang, jadi persetujuannya hilang kalau salah satunya berubah.
+  const [agreedTo, setAgreedTo] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formFeedback, setFormFeedback] = useState<{
     type: "error" | "success";
@@ -111,6 +116,9 @@ function BookingForm({
   const isTooLong = totalDays > MAX_RENTAL_DAYS;
   const rentalCost = totalDays * selectedItem.pricePerDay;
   const totalPayable = rentalCost + selectedItem.deposit;
+  const fineLimit = selectedItem.deposit === 0 ? selectedItem.itemValue : null;
+  const agreementKey = `${selectedItem.id}:${fineLimit}`;
+  const needsAgreement = Boolean(fineLimit) && agreedTo !== agreementKey;
 
   const conflictingSlot =
     totalDays > 0
@@ -141,6 +149,7 @@ function BookingForm({
         cod_time: codTime,
         cod_location: codLocation,
         purpose_note: purposeNote,
+        agreed_fine_limit: fineLimit,
       });
       setPurposeNote("");
       setFormFeedback({
@@ -345,10 +354,26 @@ function BookingForm({
             />
           </div>
 
+          {fineLimit ? (
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-warning-border bg-warning-subtle p-4 text-xs leading-relaxed text-ink">
+              <input
+                type="checkbox"
+                required
+                checked={!needsAgreement}
+                onChange={(e) => setAgreedTo(e.target.checked ? agreementKey : null)}
+                className="mt-0.5 size-4 shrink-0 accent-ink"
+              />
+              <span>
+                Kalau barang telat, rusak, atau hilang, saya membayar dendanya, maksimal{" "}
+                <strong>{formatRupiah(fineLimit)}</strong> sesuai nilai barang.
+              </span>
+            </label>
+          ) : null}
+
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0 || isTooLong}
+            disabled={isSubmitting || needsAgreement || isOutOfStock || Boolean(conflictingSlot) || totalDays <= 0 || isTooLong}
             className="h-auto min-h-11 w-full text-xs font-semibold"
           >
             {isSubmitting ? (
@@ -405,6 +430,12 @@ function BookingForm({
                 {formatRupiah(selectedItem.deposit)}
               </dd>
             </div>
+            {fineLimit ? (
+              <div className="flex justify-between">
+                <dt className="text-ink-muted">Batas denda (nilai barang)</dt>
+                <dd className="font-mono font-semibold text-ink">{formatRupiah(fineLimit)}</dd>
+              </div>
+            ) : null}
           </dl>
 
           <div className="mb-4 flex items-center justify-between">
@@ -439,6 +470,23 @@ function RenterBookingContent() {
   const [itemsKey, setItemsKey] = useState(0);
 
   const myRentals = useRentals("RENTER");
+  const { session, isHydrating } = useRentalSession();
+  const isMember = !isHydrating && session.role !== "guest";
+  const [hasUnpaidFine, setHasUnpaidFine] = useState(false);
+
+  useEffect(() => {
+    if (!isMember) return;
+    let isStale = false;
+    fetchMyFines()
+      .then((bills) => {
+        if (!isStale) setHasUnpaidFine(bills.length > 0);
+      })
+      // Hanya pemberitahuan lebih awal; server tetap memeriksanya saat pengajuan dikirim.
+      .catch(() => {});
+    return () => {
+      isStale = true;
+    };
+  }, [isMember]);
 
   useEffect(() => {
     let isStale = false;
@@ -460,7 +508,15 @@ function RenterBookingContent() {
 
   return (
     <main className="page-container flex-1 space-y-10 py-8">
-      {itemsError ? (
+      {isMember && !session.campusEmail ? (
+        <CampusVerification />
+      ) : hasUnpaidFine ? (
+        <Card className="space-y-3 border-danger-border p-6 text-xs">
+          <h2 className="text-base font-bold text-ink">Lunasi denda dulu</h2>
+          <p className="text-ink">Anda masih punya tagihan denda, jadi belum bisa mengajukan sewa baru.</p>
+          <Button href="/disputes">Lihat Tagihan</Button>
+        </Card>
+      ) : itemsError ? (
         <RentalError
           error={itemsError}
           redirect={loginRedirect}

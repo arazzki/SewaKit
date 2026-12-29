@@ -74,6 +74,8 @@ export interface AdminUser {
   itemsCount: number;
   /** Sebagai pemilik maupun penyewa. */
   ongoingRentals: number;
+  /** Tagihan denda yang belum lunas. */
+  unpaidFines: number;
   /** Null berarti tidak diblokir. */
   blockedAt: string | null;
   blockedReason: string | null;

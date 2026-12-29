@@ -8,6 +8,8 @@ import type { AdminCategory } from "@/lib/admin";
 import CodLocationField from "@/components/rentals/CodLocationField";
 import { toApiError } from "@/lib/api";
 import { COD_LABELS } from "@/lib/cod";
+import { CHEAP_ITEM, depositPercent, maxDeposit } from "@/lib/fines";
+import { formatRupiah } from "@/lib/format";
 import { ITEM_CONDITIONS, MAX_ITEM_PHOTO_BYTES, saveItem, type OwnerItem } from "@/lib/owner";
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -32,7 +34,9 @@ export default function ItemForm({
     name: item?.name ?? "",
     categoryId: item ? String(item.categoryId) : "",
     price: item ? String(item.pricePerDay) : "",
-    deposit: item ? String(item.deposit) : "",
+    // Null selama belum diisi sendiri: barang murah bawaannya tanpa deposit.
+    deposit: item ? String(item.deposit) : null,
+    itemValue: item?.itemValue ? String(item.itemValue) : "",
     units: item ? String(item.unitsAvailable) : "1",
     codLocation: item?.codLocation ?? COD_LABELS[0],
     condition: item?.condition ?? "Baik",
@@ -41,7 +45,11 @@ export default function ItemForm({
   const [photo, setPhoto] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const bind = (key: keyof typeof draft) => ({
+  const itemValue = Number(draft.itemValue);
+  const deposit = draft.deposit ?? (itemValue > 0 && itemValue <= CHEAP_ITEM ? "0" : "");
+  const highestDeposit = maxDeposit(itemValue);
+
+  const bind = (key: Exclude<keyof typeof draft, "deposit">) => ({
     id: `item-${key}`,
     value: draft[key],
     required: true,
@@ -73,7 +81,8 @@ export default function ItemForm({
           name: draft.name,
           description: draft.description,
           price_per_day: Number(draft.price),
-          deposit: Number(draft.deposit),
+          deposit: Number(deposit),
+          item_value: itemValue,
           cod_location: draft.codLocation,
           condition: draft.condition,
           units_available: Number(draft.units),
@@ -135,11 +144,33 @@ export default function ItemForm({
           <input {...bind("price")} type="number" min={1000} max={10_000_000} placeholder="25000" className={`${FIELD} font-mono`} />
         </div>
         <div>
+          <label htmlFor="item-itemValue" className={LABEL}>
+            Perkiraan nilai barang (Rp)
+          </label>
+          <input {...bind("itemValue")} type="number" min={1000} max={100_000_000} placeholder="250000" className={`${FIELD} font-mono`} />
+        </div>
+        <div>
           <label htmlFor="item-deposit" className={LABEL}>
             Deposit (Rp)
           </label>
-          <input {...bind("deposit")} type="number" min={0} max={100_000_000} placeholder="100000" className={`${FIELD} font-mono`} />
+          <input
+            id="item-deposit"
+            type="number"
+            required
+            min={0}
+            max={itemValue > 0 ? highestDeposit : undefined}
+            value={deposit}
+            onChange={(e) => setDraft((prev) => ({ ...prev, deposit: e.target.value }))}
+            aria-describedby="item-deposit-hint"
+            className={`${FIELD} font-mono`}
+          />
         </div>
+        <p id="item-deposit-hint" className="text-xs text-ink-muted md:col-span-3">
+          {itemValue > 0 &&
+            `Deposit maksimal ${formatRupiah(highestDeposit)}, yaitu ${depositPercent(itemValue)}% dari nilai barang. `}
+          Tanpa deposit, denda telat, rusak, atau hilang ditagih ke penyewa setelah sewa selesai,
+          maksimal sebesar nilai barang. Kalau tidak pernah dibayar, kerugiannya Anda tanggung.
+        </p>
         <div>
           <label htmlFor="item-units" className={LABEL}>
             Jumlah unit

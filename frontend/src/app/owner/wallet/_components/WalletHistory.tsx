@@ -21,12 +21,14 @@ interface Entry {
 }
 
 const fromCredit = (credit: WalletCredit): Entry => ({
-  code: `SEWA-${credit.rentalId}`,
+  code: `${credit.type === "FINE" ? "DENDA" : "SEWA"}-${credit.rentalId}`,
   direction: "in",
   description:
-    credit.rentalStatus === "SELESAI"
-      ? `Sewa ${credit.itemName}`
-      : `Kompensasi pembatalan ${credit.itemName}`,
+    credit.type === "FINE"
+      ? `Denda ${credit.itemName}`
+      : credit.rentalStatus === "SELESAI"
+        ? `Sewa ${credit.itemName}`
+        : `Kompensasi pembatalan ${credit.itemName}`,
   detail: null,
   amount: credit.amount,
   status: { label: "Masuk", variant: "available" },

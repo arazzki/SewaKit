@@ -23,7 +23,9 @@ function Decision({ item, onDone }: { item: NoShowCase; onDone: () => void }) {
     {
       party: "RENTER",
       label: `Penyewa (${item.renterName})`,
-      result: `Pemilik dapat ${formatRupiah(item.rentalCost)}, deposit ${formatRupiah(item.depositAmount)} kembali ke penyewa.`,
+      result: `Pemilik dapat ${formatRupiah(item.rentalCost)}${
+        item.depositAmount > 0 ? `, deposit ${formatRupiah(item.depositAmount)} kembali ke penyewa` : ""
+      }.`,
     },
     {
       party: "OWNER",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Star, ArrowUpRight } from "lucide-react";
 import { getCategoryName } from "@/data/dummyItems";
 import type { CatalogListItem } from "@/lib/catalog";
+import { depositNote } from "@/lib/fines";
 import { formatRupiah } from "@/lib/format";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
@@ -79,7 +80,9 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
             {
               label: "Deposit",
               value: (
-                <span className="font-mono">{formatRupiah(item.deposit)}</span>
+                <span className="font-mono">
+                  {item.deposit > 0 ? formatRupiah(item.deposit) : "Tanpa deposit"}
+                </span>
               ),
             },
           ]}
@@ -91,8 +94,8 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
               <span>Sewa / hari</span>
               <InfoHoverCard
                 label={`deposit ${item.name}`}
-                title={`Deposit ${formatRupiah(item.deposit)}`}
-                description="Deposit kembali setelah barang dicek, dikurangi denda kalau ada."
+                title={item.deposit > 0 ? `Deposit ${formatRupiah(item.deposit)}` : "Tanpa deposit"}
+                description={depositNote(item.deposit, item.itemValue)}
                 footer={`COD: ${item.codLocation}`}
                 href="/disputes"
                 hrefLabel="Aturan →"
@@ -101,6 +104,9 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
             <span className="font-mono text-lg font-bold text-ink">
               {formatRupiah(item.pricePerDay)}
             </span>
+            {item.deposit === 0 && (
+              <span className="mt-0.5 block text-xs font-semibold text-forest">Tanpa deposit</span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5">

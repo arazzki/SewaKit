@@ -47,6 +47,8 @@ export interface Rental {
   totalDays: number;
   rentalCost: number;
   depositAmount: number;
+  /** Denda terbesar untuk sewa ini. */
+  fineLimit: number;
   codLocation: string;
   codAt: string;
   /** Usulan titik COD yang belum dijawab. */
@@ -94,6 +96,8 @@ export interface RentableItem {
   name: string;
   pricePerDay: number;
   deposit: number;
+  /** Batas denda. Hanya ada kalau barangnya tanpa deposit. */
+  itemValue: number | null;
   ownerName: string;
   ownerProdi: string | null;
   codLocation: string;
@@ -113,6 +117,8 @@ export interface NewRental {
   cod_time: string;
   cod_location: string;
   purpose_note: string;
+  /** Batas denda yang disetujui penyewa. Hanya untuk barang tanpa deposit. */
+  agreed_fine_limit: number | null;
 }
 
 /** Batas lama sewa. Batas sebenarnya dicek server. */

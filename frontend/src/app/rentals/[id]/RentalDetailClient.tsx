@@ -216,9 +216,11 @@ export default function RentalDetailClient({ id }: { id: string }) {
                 </dd>
               </div>
               <div>
-                <dt className="text-ink-subtle">Deposit</dt>
+                <dt className="text-ink-subtle">{rental.depositAmount > 0 ? "Deposit" : "Tanpa Deposit"}</dt>
                 <dd className="mt-0.5 font-mono font-semibold text-ink">
-                  {formatRupiah(rental.depositAmount)}
+                  {rental.depositAmount > 0
+                    ? formatRupiah(rental.depositAmount)
+                    : `Denda maks ${formatRupiah(rental.fineLimit)}`}
                 </dd>
               </div>
             </dl>

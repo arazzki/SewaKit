@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
@@ -13,8 +13,10 @@ import {
   fetchHandovers,
   type Handover,
 } from "@/lib/deposits";
+import { formatRupiah } from "@/lib/format";
 import { formatDateTime } from "@/lib/rentals";
 import HandoverSummary from "./HandoverSummary";
+import MyFines from "./MyFines";
 
 /** Sama dengan batas di server. */
 const MIN_REASON = 10;
@@ -94,7 +96,9 @@ function nextStep(h: Handover): string | null {
   switch (h.status) {
     case "SIAP_COD":
     case "DISEWA":
-      return "Deposit ditahan sampai barang dikembalikan dan dicek pemilik.";
+      return h.depositAmount > 0
+        ? "Deposit ditahan sampai barang dikembalikan dan dicek pemilik."
+        : "Sewa ini tanpa deposit. Denda baru dihitung setelah barang dicek pemilik.";
     case "MENUNGGU_KONFIRMASI_PENGEMBALIAN":
       return isRenter ? null : "Menunggu penyewa menyetujui hasil pengembalian.";
     case "SENGKETA":
@@ -108,7 +112,7 @@ export default function MyDeposits() {
   const [handovers, setHandovers] = useState<Handover[] | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const reload = () => setReloadKey((key) => key + 1);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
     let isStale = false;
@@ -132,13 +136,13 @@ export default function MyDeposits() {
   if (!handovers) return <RentalLoading />;
   if (handovers.length === 0) {
     return (
-      <RentalEmpty title="Belum ada deposit">
-        Deposit muncul di sini setelah sewa dibayar.
+      <RentalEmpty title="Belum ada deposit atau denda">
+        Deposit dan denda muncul di sini setelah sewa dibayar.
       </RentalEmpty>
     );
   }
 
-  return handovers.map((h) => {
+  const cards = handovers.map((h) => {
     const step = nextStep(h);
     const isRenter = h.myRole === "PENYEWA";
     return (
@@ -155,7 +159,15 @@ export default function MyDeposits() {
         )}
         {step && <p className="text-xs text-ink-muted">{step}</p>}
         {isRenter && h.status === "MENUNGGU_KONFIRMASI_PENGEMBALIAN" && (
-          <ReturnDecision handover={h} onDone={reload} />
+          <>
+            {h.depositAmount === 0 && (h.fineAmount ?? 0) > 0 && (
+              <p className="text-xs font-semibold text-danger">
+                Kalau setuju, denda {formatRupiah(h.fineAmount ?? 0)} ditagihkan ke Anda dan harus dibayar
+                sebelum menyewa lagi.
+              </p>
+            )}
+            <ReturnDecision handover={h} onDone={reload} />
+          </>
         )}
         {isRenter && h.status === "SELESAI" && (h.depositRefund ?? 0) > 0 && (
           <Button href={`/payments?rental=${h.rentalId}`} variant="outline" size="sm">
@@ -165,4 +177,11 @@ export default function MyDeposits() {
       </Card>
     );
   });
+
+  return (
+    <>
+      <MyFines version={reloadKey} onPaid={reload} />
+      {cards}
+    </>
+  );
 }

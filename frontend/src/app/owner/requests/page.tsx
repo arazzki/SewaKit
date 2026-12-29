@@ -162,8 +162,10 @@ export default function OwnerIncomingRequestsPage() {
                           Pendapatan Sewa &amp; Jaminan
                         </span>
                         <strong className="font-mono text-ink">
-                          Sewa {formatRupiah(rental.rentalCost)} + Deposit{" "}
-                          {formatRupiah(rental.depositAmount)}
+                          Sewa {formatRupiah(rental.rentalCost)}
+                          {rental.depositAmount > 0
+                            ? ` + Deposit ${formatRupiah(rental.depositAmount)}`
+                            : `, tanpa deposit (denda maks ${formatRupiah(rental.fineLimit)})`}
                         </strong>
                       </div>
                     </div>

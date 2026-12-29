@@ -156,7 +156,9 @@ export default function ItemManager() {
       header: "Deposit",
       align: "right",
       render: (item) => (
-        <span className="font-mono text-ink-muted">{formatRupiah(item.deposit)}</span>
+        <span className="font-mono text-ink-muted">
+          {item.deposit > 0 ? formatRupiah(item.deposit) : "Tanpa"}
+        </span>
       ),
     },
     {

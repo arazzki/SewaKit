@@ -90,7 +90,7 @@ const PROTOCOL_STEPS: readonly StepItem[] = [
     key: "DISEWA",
     code: "Tahap 2",
     label: "Masa Pemakaian",
-    description: "Deposit disimpan di rekber",
+    description: "Uang disimpan di rekber",
   },
   {
     key: "MENUNGGU_KONFIRMASI_PENGEMBALIAN",
@@ -102,7 +102,7 @@ const PROTOCOL_STEPS: readonly StepItem[] = [
     key: "SELESAI",
     code: "Tahap 4",
     label: "Selesai & Dana Cair",
-    description: "Deposit kembali & sewa cair",
+    description: "Uang dibagi ke kedua pihak",
   },
 ];
 
@@ -459,10 +459,10 @@ export default function HandoverView() {
                     <div className="rounded-xl border border-forest/20 bg-forest-subtle/50 p-3">
                       <span className="flex items-center gap-1.5 font-mono text-xs uppercase text-forest">
                         <ShieldCheck className="size-3" />
-                        Jaminan Escrow Aktif
+                        {selected.depositAmount > 0 ? "Deposit" : "Tanpa Deposit"}
                       </span>
                       <p className="mt-1 font-mono text-sm font-bold text-forest">
-                        {formatRupiah(selected.depositAmount)}
+                        {selected.depositAmount > 0 ? formatRupiah(selected.depositAmount) : "Denda ditagih terpisah"}
                       </p>
                       <p className="font-mono text-xs text-forest/80">
                         {formatDate(selected.startDate)} -{" "}

@@ -10,6 +10,7 @@ import Input from '@/components/ui/input';
 import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
 import { api, ApiError, toApiError } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
+import CampusVerification from '@/components/CampusVerification';
 import UserRating, { type Reputation } from '@/components/UserRating';
 import BankAccountCard from './_components/BankAccountCard';
 
@@ -56,17 +57,23 @@ export default function ProfilePage() {
 
     if (session.role === 'guest') {
       router.push('/login?redirect=/profile');
-      return;
     }
-
-    setUser({
-      name: session.name || '',
-      nim: session.nim || '',
-      email: session.email || '',
-      phone: session.phone || '',
-      prodi: session.prodi || '',
-    });
   }, [session, isHydrating, router]);
+
+  // Form diisi ulang hanya kalau data profilnya berubah, jadi ketikan tidak hilang karena hal lain.
+  const profile = {
+    name: session.name || '',
+    nim: session.nim || '',
+    email: session.email || '',
+    phone: session.phone || '',
+    prodi: session.prodi || '',
+  };
+  const profileKey = JSON.stringify(profile);
+  const [loadedKey, setLoadedKey] = useState('');
+  if (!isHydrating && session.role !== 'guest' && loadedKey !== profileKey) {
+    setLoadedKey(profileKey);
+    setUser(profile);
+  }
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -264,6 +271,8 @@ export default function ProfilePage() {
             </Button>
           </form>
         </Card>
+
+        {session.role === 'mahasiswa' && <CampusVerification />}
 
         {session.role !== 'moderator' && <BankAccountCard />}
 

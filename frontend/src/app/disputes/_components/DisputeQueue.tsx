@@ -15,7 +15,8 @@ function DecisionForm({ handover, onDone }: { handover: Handover; onDone: () => 
   const [fine, setFine] = useState(String(handover.fineAmount ?? 0));
   const [note, setNote] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const refund = handover.depositAmount - Number(fine);
+  const hasDeposit = handover.depositAmount > 0;
+  const isWithinLimit = Number(fine) >= 0 && Number(fine) <= handover.fineLimit;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,22 +35,25 @@ function DecisionForm({ handover, onDone }: { handover: Handover; onDone: () => 
     <form onSubmit={handleSubmit} className="space-y-4 border-t border-surface-muted pt-5 text-xs">
       <div>
         <label htmlFor={`fine-${handover.id}`} className="mb-1.5 block font-semibold text-ink">
-          Denda akhir (Rp), maksimal {formatRupiah(handover.depositAmount)}
+          Denda akhir (Rp), maksimal {formatRupiah(handover.fineLimit)}
         </label>
         <Input
           id={`fine-${handover.id}`}
           type="number"
           required
           min={0}
-          max={handover.depositAmount}
+          max={handover.fineLimit}
           step={1}
           value={fine}
           onChange={(e) => setFine(e.target.value)}
           className="font-mono"
         />
-        {refund >= 0 && (
+        {isWithinLimit && (
           <p className="mt-1.5 text-ink-muted">
-            Deposit kembali ke penyewa: <strong className="text-ink">{formatRupiah(refund)}</strong>
+            {hasDeposit ? "Deposit kembali ke penyewa: " : "Ditagihkan ke penyewa: "}
+            <strong className="text-ink">
+              {formatRupiah(hasDeposit ? Math.max(0, handover.depositAmount - Number(fine)) : Number(fine))}
+            </strong>
           </p>
         )}
       </div>

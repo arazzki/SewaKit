@@ -42,6 +42,7 @@ export type RentalComponent = {
 export type HandoverRental = {
   /** Nomor sewa di database. Tidak ada di data contoh. */
   rentalId?: number;
+  fineBill?: { id: number; amount: number; status: "UNPAID" | "PAID" | "WAIVED" } | null;
   /** Label yang ditampilkan, mis. "REQ-2026-085". */
   id: string;
   /** Id serah terima di backend (GET /api/handovers/{handoverId}); kosong untuk data contoh. */
