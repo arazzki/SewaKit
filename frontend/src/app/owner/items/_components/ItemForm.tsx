@@ -5,6 +5,7 @@ import { Camera, X } from "lucide-react";
 import { toast } from "sonner";
 import Button from "@/components/ui/button";
 import type { AdminCategory } from "@/lib/admin";
+import CodLocationField from "@/components/rentals/CodLocationField";
 import { toApiError } from "@/lib/api";
 import { COD_LABELS } from "@/lib/cod";
 import { ITEM_CONDITIONS, MAX_ITEM_PHOTO_BYTES, saveItem, type OwnerItem } from "@/lib/owner";
@@ -48,9 +49,6 @@ export default function ItemForm({
       e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
     ) => setDraft((prev) => ({ ...prev, [key]: e.target.value })),
   });
-
-  // Titik COD lama yang tidak ada di daftar tetap bisa dipertahankan.
-  const locations = [...new Set([...COD_LABELS, draft.codLocation])];
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -149,14 +147,14 @@ export default function ItemForm({
           <input {...bind("units")} type="number" min={0} max={999} className={`${FIELD} font-mono`} />
         </div>
         <div className="md:col-span-2">
-          <label htmlFor="item-codLocation" className={LABEL}>
-            Titik COD
-          </label>
-          <select {...bind("codLocation")} className={FIELD}>
-            {locations.map((location) => (
-              <option key={location}>{location}</option>
-            ))}
-          </select>
+          <CodLocationField
+            id="item-codLocation"
+            label="Titik COD"
+            value={draft.codLocation}
+            onChange={(codLocation) => setDraft((prev) => ({ ...prev, codLocation }))}
+            suggested={item?.codLocation}
+            labelClassName={LABEL}
+          />
         </div>
         <div>
           <label htmlFor="item-condition" className={LABEL}>

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CodProposalController;
 use App\Http\Controllers\DisputeController;
 use App\Http\Controllers\HandoverController;
 use App\Http\Controllers\NoShowReviewController;
@@ -122,6 +123,10 @@ Route::prefix('rentals')->group(function () {
         Route::get('/{rental}', [RentalController::class, 'show'])->whereNumber('rental');
         Route::post('/{rental}/approve', [RentalController::class, 'approve'])->whereNumber('rental');
         Route::post('/{rental}/reject', [RentalController::class, 'reject'])->whereNumber('rental');
+
+        Route::post('/{rental}/cod-proposal', [CodProposalController::class, 'store'])->whereNumber('rental');
+        Route::post('/{rental}/cod-proposal/accept', [CodProposalController::class, 'accept'])->whereNumber('rental');
+        Route::post('/{rental}/cod-proposal/decline', [CodProposalController::class, 'decline'])->whereNumber('rental');
 
         Route::get('/{rental}/cancellation-preview', [RentalCancellationController::class, 'preview'])->whereNumber('rental');
         Route::post('/{rental}/cancel', [RentalCancellationController::class, 'cancel'])->whereNumber('rental');

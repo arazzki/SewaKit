@@ -39,6 +39,13 @@ class RentalResource extends JsonResource
             'depositAmount' => $this->deposit_amount,
             'codLocation' => $this->cod_location,
             'codAt' => $this->cod_at->toIso8601String(),
+            'codProposal' => $this->cod_proposed_by === null ? null : [
+                'by' => $this->cod_proposed_by,
+                'location' => $this->cod_proposed_location,
+                'codAt' => $this->cod_proposed_at->toIso8601String(),
+                'note' => $this->cod_proposal_note,
+            ],
+            'canChangeCod' => $this->canChangeCod(),
             'purposeNote' => $this->purpose_note,
             'status' => $this->status->value,
             'holdExpiresAt' => $this->hold_expires_at->toIso8601String(),

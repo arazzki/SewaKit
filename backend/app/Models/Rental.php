@@ -25,6 +25,22 @@ class Rental extends Model
 
     public const SYSTEM = 'SYSTEM';
 
+    /** Berlaku untuk titik COD barang, pengajuan, dan usulan. */
+    public const COD_LOCATION_RULES = ['string', 'min:5', 'max:150'];
+
+    public const COD_LOCATION_MESSAGES = [
+        'cod_location.required' => 'Lokasi COD wajib diisi.',
+        'cod_location.min' => 'Lokasi COD minimal 5 karakter.',
+        'cod_location.max' => 'Lokasi COD maksimal 150 karakter.',
+    ];
+
+    public const NO_COD_PROPOSAL = [
+        'cod_proposed_by' => null,
+        'cod_proposed_location' => null,
+        'cod_proposed_at' => null,
+        'cod_proposal_note' => null,
+    ];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -34,6 +50,7 @@ class Rental extends Model
             'start_date' => 'date',
             'end_date' => 'date',
             'cod_at' => 'immutable_datetime',
+            'cod_proposed_at' => 'immutable_datetime',
             'hold_expires_at' => 'immutable_datetime',
             'payment_expires_at' => 'immutable_datetime',
             'paid_at' => 'immutable_datetime',
@@ -63,6 +80,14 @@ class Rental extends Model
     public function partyOf(User $user): string
     {
         return $user->id === $this->renter_id ? self::RENTER : self::OWNER;
+    }
+
+    /** Setelah jam COD atau pengecekan barang, janji dikunci supaya laporan tidak hadir tidak bisa dihindari. */
+    public function canChangeCod(): bool
+    {
+        return $this->status === RentalStatus::SIAP_COD
+            && $this->cod_at > now()
+            && $this->handover?->pickupChecklist === null;
     }
 
     public function isPayable(): bool

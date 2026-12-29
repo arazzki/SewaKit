@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Mail\NotificationMail;
 use App\Models\Notification;
+use App\Models\Rental;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Log;
@@ -74,6 +75,26 @@ class NotificationService
             "Pengajuan sewa {$itemName} ditolak pemilik.".($reason ? " Alasan: {$reason}" : ''), $rentalId);
     }
 
+    public function codProposed(User $user, string $proposerName, Rental $rental): Notification
+    {
+        $note = $rental->cod_proposal_note ? " Pesan: {$rental->cod_proposal_note}" : '';
+
+        return $this->send($user, Notification::TYPE_TRANSAKSI, 'Usulan Titik COD',
+            "{$proposerName} mengusulkan COD {$rental->item_name} di {$rental->cod_proposed_location} pukul ".HandoverService::codTime($rental->cod_proposed_at).". Titik COD lama berlaku sampai Anda setuju.{$note}", $rental->id);
+    }
+
+    public function codProposalAccepted(User $user, string $accepterName, Rental $rental): Notification
+    {
+        return $this->send($user, Notification::TYPE_TRANSAKSI, 'Titik COD Disepakati',
+            "{$accepterName} setuju. COD {$rental->item_name} sekarang di {$rental->cod_location} pukul ".HandoverService::codTime($rental->cod_at).'.', $rental->id);
+    }
+
+    public function codProposalDeclined(User $user, string $declinerName, Rental $rental): Notification
+    {
+        return $this->send($user, Notification::TYPE_TRANSAKSI, 'Usulan Titik COD Ditolak',
+            "{$declinerName} menolak usulan Anda. COD {$rental->item_name} tetap di {$rental->cod_location} pukul ".HandoverService::codTime($rental->cod_at).'.', $rental->id);
+    }
+
     // Fitur 8: pembatalan
 
     public function rentalCancelled(User $user, string $itemName, int $rentalId, ?string $reason = null): Notification
@@ -136,7 +157,7 @@ class NotificationService
     public function returnReminder(User $renter, string $itemName, int $rentalId, CarbonInterface $endDate): Notification
     {
         return $this->send($renter, Notification::TYPE_PENGINGAT, 'Pengingat Jatuh Tempo (H-1)',
-            "Masa sewa {$itemName} berakhir besok, {$this->formatDate($endDate)}. Siapkan pengembalian di titik COD kampus.",
+            "Masa sewa {$itemName} berakhir besok, {$this->formatDate($endDate)}. Siapkan pengembalian di titik COD.",
             $rentalId, dedupeKey: "return-reminder:{$rentalId}:{$endDate->toDateString()}");
     }
 

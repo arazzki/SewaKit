@@ -5,7 +5,7 @@ const STATUS_MAP: Record<
   HandoverStatus,
   { label: string; variant: BadgeVariant }
 > = {
-  SIAP_COD: { label: "Siap COD Kampus", variant: "accent" },
+  SIAP_COD: { label: "Siap COD", variant: "accent" },
   DISEWA: { label: "Masa Sewa Aktif", variant: "dark" },
   MENUNGGU_KONFIRMASI_PENGEMBALIAN: {
     label: "Inspeksi Kembali",

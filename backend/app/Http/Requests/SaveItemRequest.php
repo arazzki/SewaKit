@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Item;
+use App\Models\Rental;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 /** Dipakai saat menambah barang (semua wajib) dan mengubahnya (hanya kolom yang dikirim). */
@@ -20,7 +22,7 @@ class SaveItemRequest extends FormRequest
             'description' => [...$required, 'string', 'max:5000'],
             'price_per_day' => [...$required, 'integer', 'min:1000', 'max:10000000'],
             'deposit' => [...$required, 'integer', 'min:0', 'max:100000000'],
-            'cod_location' => [...$required, 'string', 'max:255'],
+            'cod_location' => [...$required, ...Rental::COD_LOCATION_RULES],
             'condition' => [...$required, 'string', Rule::in(Item::CONDITIONS)],
             'units_available' => ['sometimes', 'required', 'integer', 'min:0', 'max:999'],
             'specs' => ['sometimes', 'array', 'max:20'],
@@ -45,6 +47,7 @@ class SaveItemRequest extends FormRequest
             'deposit.max' => 'Deposit maksimal Rp100.000.000.',
             'units_available.min' => 'Jumlah unit tidak boleh negatif.',
             'units_available.max' => 'Jumlah unit maksimal 999.',
+            ...Arr::except(Rental::COD_LOCATION_MESSAGES, 'cod_location.required'),
             'condition.in' => 'Pilih kondisi barang yang tersedia.',
             'photo.mimes' => 'Foto harus berupa JPG, PNG, atau WebP.',
             'photo.max' => 'Ukuran foto maksimal 2 MB.',

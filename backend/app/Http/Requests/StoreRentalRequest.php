@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Item;
+use App\Models\Rental;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -27,7 +28,7 @@ class StoreRentalRequest extends FormRequest
             'start_date' => ['required', 'date_format:Y-m-d', "after_or_equal:{$today}"],
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'cod_time' => ['required', 'date_format:H:i'],
-            'cod_location' => ['required', 'string', 'max:255'],
+            'cod_location' => ['required', ...Rental::COD_LOCATION_RULES],
             'purpose_note' => ['required', 'string', 'max:1000'],
         ];
     }
@@ -71,7 +72,7 @@ class StoreRentalRequest extends FormRequest
             'end_date.after_or_equal' => 'Tanggal pengembalian harus sama atau setelah tanggal mulai sewa.',
             'cod_time.required' => 'Waktu COD wajib diisi.',
             'cod_time.date_format' => 'Waktu COD harus berformat JJ:MM.',
-            'cod_location.required' => 'Lokasi COD wajib diisi.',
+            ...Rental::COD_LOCATION_MESSAGES,
             'purpose_note.required' => 'Mohon isi catatan keperluan pemakaian alat terlebih dahulu.',
             'purpose_note.max' => 'Catatan keperluan maksimal 1000 karakter.',
         ];
