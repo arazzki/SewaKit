@@ -111,7 +111,7 @@ function HeaderSearchInput({
         type="search"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Cari alat, SKU..."
+        placeholder="Cari alat..."
         aria-label="Cari alat di katalog"
         className="h-11 w-full rounded-full border border-ink/10 bg-white/60 pl-8 pr-7 text-sm text-ink placeholder:text-ink-subtle shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md transition focus:border-ink/40 focus:bg-white/90 focus:outline-none"
       />
