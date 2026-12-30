@@ -95,7 +95,7 @@ export default function RefundQueue() {
       {result.data.map((refund) => (
         <Card key={refund.id} className="space-y-4 p-6">
           <div>
-            <p className="font-mono text-xl font-bold text-ink">{formatRupiah(refund.amount)}</p>
+            <p className="font-mono text-2xl font-bold text-ink">{formatRupiah(refund.amount)}</p>
             <p className="mt-1 text-xs text-ink-muted">
               Pesanan #{refund.rentalId} · {refund.itemName}
             </p>

@@ -90,7 +90,7 @@ export default function HandoverSummary({
               <dt className="text-sm font-bold text-ink">
                 {hasDeposit ? "Deposit kembali ke penyewa" : "Denda ditagihkan ke penyewa"}
               </dt>
-              <dd className={`font-mono text-xl font-bold ${hasDeposit ? "text-forest" : "text-ink"}`}>
+              <dd className={`font-mono text-2xl font-bold ${hasDeposit ? "text-forest" : "text-ink"}`}>
                 {formatRupiah(hasDeposit ? (h.depositRefund ?? 0) : h.fineAmount)}
               </dd>
             </div>

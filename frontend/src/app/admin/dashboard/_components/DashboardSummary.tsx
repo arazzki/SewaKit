@@ -79,16 +79,16 @@ export default function DashboardSummary() {
         {stats.map(({ name, value, note, isWarning, icon: Icon }) => (
           <div
             key={name}
-            className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5"
+            className="@container flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5"
           >
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-semibold text-ink-muted">{name}</span>
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-surface-muted bg-canvas text-ink">
-                <Icon className="size-4" />
+              <span className="text-sm font-semibold text-ink-muted">{name}</span>
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-surface-muted bg-canvas text-ink">
+                <Icon className="size-5.5" />
               </div>
             </div>
-            <p className="font-mono text-2xl font-bold text-ink">{value}</p>
-            <p className={`mt-1 text-xs ${isWarning ? "font-semibold text-danger" : "text-ink-subtle"}`}>
+            <p className="stat-value text-ink">{value}</p>
+            <p className={`mt-1.5 text-sm ${isWarning ? "font-semibold text-danger" : "text-ink-subtle"}`}>
               {note}
             </p>
           </div>
@@ -96,7 +96,7 @@ export default function DashboardSummary() {
       </div>
 
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
-        <h2 className="text-sm font-bold text-ink sm:text-base">Titik COD Teramai</h2>
+        <h2 className="text-base font-bold text-ink sm:text-lg">Titik COD Teramai</h2>
         <p className="mb-4 mt-0.5 text-xs text-ink-subtle">
           Serah terima dalam 30 hari terakhir
         </p>
@@ -111,7 +111,7 @@ export default function DashboardSummary() {
                   key={location}
                   className="flex flex-col justify-between rounded-xl border border-surface-muted bg-surface-subtle p-3.5"
                 >
-                  <div className="flex items-start justify-between gap-2 text-xs">
+                  <div className="flex items-start justify-between gap-2 text-sm">
                     <span className="font-bold text-ink">{location}</span>
                     <span className="font-mono font-bold text-accent-ink">{share}%</span>
                   </div>

@@ -72,7 +72,7 @@ export default function MyFines({ version, onPaid }: { version: number; onPaid: 
             Pesanan #{bill.rentalId} · {bill.itemName} · sejak {formatDateTime(bill.createdAt)}
           </p>
         </div>
-        <span className="font-mono text-xl font-bold text-ink">{formatRupiah(bill.amount)}</span>
+        <span className="font-mono text-2xl font-bold text-ink">{formatRupiah(bill.amount)}</span>
       </div>
       <p className="text-ink">Sebelum lunas, Anda tidak bisa mengajukan sewa baru.</p>
       <Button disabled={payingId !== null} onClick={() => pay(bill)}>

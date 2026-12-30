@@ -225,7 +225,7 @@ function CatalogFilterContent({
                 aria-label="Filter Titik COD"
                 value={codPoint}
                 onChange={(e) => setCodPoint(e.target.value)}
-                className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
                 {[ALL_COD_POINTS, ...codLocations].map((loc) => (
                   <option key={loc} value={loc}>
@@ -243,7 +243,7 @@ function CatalogFilterContent({
                 aria-label="Urutkan Katalog"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortOption)}
-                className="h-10 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
+                className="h-11 w-full rounded-xl border border-ink/12 bg-white/65 pl-9 pr-3 text-xs font-medium text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md focus:border-ink/45 focus:bg-white/90 focus:outline-none"
               >
                 <option value="rekomendasi">Urutan: Rekomendasi</option>
                 <option value="harga-terendah">Tarif: Terendah ke Tinggi</option>
@@ -321,7 +321,7 @@ function CatalogFilterContent({
 
         {/* Bottom Row: Price Ceiling Slider + Ready COD Switch */}
         <div className="mt-4 flex flex-col justify-between gap-4 border-t border-surface-muted pt-3.5 sm:flex-row sm:items-center">
-          <div className="flex flex-1 flex-wrap items-center gap-3 sm:max-w-md">
+          <div className="flex flex-1 flex-wrap items-center gap-3 sm:max-w-xl">
             <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-ink-muted">
               <SlidersHorizontal className="size-3.5 text-accent" />
               Batas Tarif/Hari:

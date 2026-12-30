@@ -244,14 +244,14 @@ export default function ItemManager() {
         {stats.map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="flex items-center justify-between rounded-2xl border border-hairline bg-surface p-5"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface p-5"
           >
             <div>
-              <span className="text-xs font-semibold text-ink-subtle">{label}</span>
-              <p className="mt-1 font-mono text-2xl font-bold text-ink">{value}</p>
+              <span className="text-sm font-semibold text-ink-subtle">{label}</span>
+              <p className="mt-1 font-mono text-4xl font-bold text-ink">{value}</p>
             </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-surface-muted bg-canvas text-ink">
-              <Icon className="size-4.5" />
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-surface-muted bg-canvas text-ink">
+              <Icon className="size-5.5" />
             </div>
           </div>
         ))}
@@ -296,7 +296,7 @@ export default function ItemManager() {
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               aria-label="Filter kategori barang"
-              className="h-10 w-full rounded-xl border border-hairline bg-surface px-3.5 text-xs font-medium text-ink focus:border-ink focus:outline-none md:col-span-4"
+              className="h-11 w-full rounded-xl border border-hairline bg-surface px-3.5 text-xs font-medium text-ink focus:border-ink focus:outline-none md:col-span-4"
             >
               <option value="">Semua kategori</option>
               {categories.map((category) => (

@@ -90,7 +90,7 @@ export default function BankAccountCard() {
                   required
                   value={account.bankName}
                   onChange={(e) => setAccount({ ...account, bankName: e.target.value })}
-                  className="h-10 w-full rounded-xl border border-hairline bg-canvas px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-hairline bg-canvas px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
                 >
                   <option value="" disabled>
                     Pilih bank

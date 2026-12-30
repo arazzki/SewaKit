@@ -56,11 +56,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  xs: "h-7 rounded-lg px-2.5 text-xs gap-1",
-  sm: "h-9 rounded-xl px-3 py-1.5 text-xs gap-1.5",
-  md: "h-10 rounded-xl px-4 py-2 text-xs gap-2",
-  lg: "h-11 rounded-xl px-5 py-2.5 text-sm gap-2",
-  icon: "h-9 w-9 rounded-xl p-0",
+  xs: "h-8 rounded-lg px-3 text-xs gap-1",
+  sm: "h-10 rounded-xl px-3.5 py-1.5 text-xs gap-1.5",
+  md: "h-11 rounded-xl px-4.5 py-2 text-xs gap-2",
+  lg: "h-12 rounded-xl px-5.5 py-2.5 text-sm gap-2",
+  icon: "size-10 rounded-xl p-0",
 };
 
 /** Sama untuk semua varian, supaya tombol nonaktif tetap terbaca dan jelas tidak bisa diklik. */

@@ -83,7 +83,7 @@ export default function FineQueue() {
       {result.data.map((bill) => (
         <Card key={bill.id} className="space-y-4 p-6">
           <div>
-            <p className="font-mono text-xl font-bold text-ink">{formatRupiah(bill.amount)}</p>
+            <p className="font-mono text-2xl font-bold text-ink">{formatRupiah(bill.amount)}</p>
             <p className="mt-1 break-words text-xs text-ink-muted">
               Pesanan #{bill.rentalId} · {bill.itemName} · sejak {formatDateTime(bill.createdAt)}
             </p>

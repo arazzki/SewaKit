@@ -15,7 +15,7 @@ import { ITEM_CONDITIONS, MAX_ITEM_PHOTO_BYTES, saveItem, type OwnerItem } from 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const FIELD =
-  "h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none";
+  "h-11 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none";
 const LABEL = "mb-1.5 block text-xs font-medium text-ink-muted";
 
 export default function ItemForm({

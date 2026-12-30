@@ -151,8 +151,8 @@ export default function OwnerIncomingRequestsPage() {
                   <RentalStatusBadge rental={rental} />
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  <div className="space-y-2 md:col-span-2">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                  <div className="space-y-2 lg:col-span-2">
                     <h2 className="text-base font-bold text-ink">{rental.itemName}</h2>
                     <div className="grid grid-cols-1 gap-3 pt-1 text-xs text-ink-muted sm:grid-cols-2">
                       <div>
@@ -196,7 +196,7 @@ export default function OwnerIncomingRequestsPage() {
                     <CodProposalPanel rental={rental} onChanged={refresh} />
                   </div>
 
-                  <div className="flex flex-col justify-center gap-2.5 border-t border-surface-muted pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                  <div className="flex flex-col justify-center gap-2.5 border-t border-surface-muted pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
                     {rental.status === "MENUNGGU_PERSETUJUAN" ? (
                       <>
                         <Button
