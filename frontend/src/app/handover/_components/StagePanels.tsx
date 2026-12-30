@@ -652,6 +652,12 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
         </Section>
       ) : (
         <div className="space-y-2">
+          {rental.depositAmount === 0 && (rental.fineAmount ?? 0) > 0 && (
+            <p className="text-xs font-semibold text-danger">
+              Kalau setuju, denda {formatRupiah(rental.fineAmount ?? 0)} ditagihkan ke Anda dan harus dibayar
+              sebelum menyewa lagi.
+            </p>
+          )}
           <div className="flex flex-col gap-2.5 sm:flex-row">
             <Button
               variant="forest"
