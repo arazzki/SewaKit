@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/ConfirmDialog";
 import Button from "@/components/ui/button";
 import { useNow } from "@/components/rentals/Countdown";
 import { toApiError } from "@/lib/api";
@@ -45,6 +46,15 @@ export default function NoShowForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting || !photo) return;
+
+    const isConfirmed = await confirmAction({
+      title: "Kirim laporan tidak hadir?",
+      description: `Anda melaporkan ${isRenterAbsent ? `penyewa ${rental.renterName}` : `pemilik ${rental.ownerName}`} tidak datang untuk pesanan #${rental.id}, ${rental.itemName}. Laporan tidak bisa ditarik kembali.`,
+      confirmLabel: "Ya, laporkan",
+      variant: "danger-solid",
+    });
+    if (!isConfirmed) return;
+
     setIsSubmitting(true);
     try {
       const reported = await reportNoShow(rental.id, photo, notes);

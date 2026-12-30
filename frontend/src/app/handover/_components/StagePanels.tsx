@@ -19,6 +19,8 @@ import {
   getLateDays,
   type HandoverRental,
 } from "@/data/dummyHandovers";
+import { confirmAction, type ConfirmOptions } from "@/components/ConfirmDialog";
+import { returnOutcome } from "@/lib/fines";
 import { formatRupiah } from "@/lib/format";
 import { toApiError } from "@/lib/api";
 import { formatDateTime } from "@/lib/rentals";
@@ -125,6 +127,12 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
             components={rental.components}
             filledBy="PENYEWA"
             submitLabel="Simpan & Tampilkan Kode"
+            confirmation={{
+              title: "Simpan kondisi barang?",
+              description:
+                "Catatan dan foto ini jadi bukti kondisi awal barang dan tidak bisa diubah lagi. Kerusakan yang tidak dicatat bisa dianggap terjadi selama Anda sewa.",
+              confirmLabel: "Ya, simpan",
+            }}
             onSubmit={actions.submitPickupChecklist}
           />
         </Section>
@@ -282,13 +290,15 @@ export function PickupPanel({ rental, role, actions }: PanelProps) {
 
 /* ---------- Tahap 2: masa sewa dan pengembalian (status DISEWA) ---------- */
 
-/** Tombol satu langkah yang menampilkan galat di bawahnya. */
+/** Tombol satu langkah yang bertanya dulu, lalu menampilkan galat di bawahnya. */
 function StepButton({
   action,
+  confirmation,
   variant,
   children,
 }: {
   action: () => Promise<void>;
+  confirmation: ConfirmOptions;
   variant: "forest" | "danger";
   children: ReactNode;
 }) {
@@ -296,6 +306,7 @@ function StepButton({
   const [error, setError] = useState("");
 
   async function run() {
+    if (!(await confirmAction(confirmation))) return;
     setBusy(true);
     setError("");
     try {
@@ -347,7 +358,16 @@ function ReturnClaim({ rental, role, actions }: Omit<PanelProps, "today">) {
           )}
         </InfoBox>
         {role === "PEMILIK" && (
-          <StepButton variant="danger" action={actions.denyReturn}>
+          <StepButton
+            variant="danger"
+            action={actions.denyReturn}
+            confirmation={{
+              title: "Barang belum Anda terima?",
+              description: `${rental.renterName} akan dikabari, dan denda telat kembali dihitung. Penyewa bisa meminta Admin memeriksa.`,
+              confirmLabel: "Ya, belum terima",
+              variant: "danger-solid",
+            }}
+          >
             <X className="size-3.5 shrink-0" />
             Barang Belum Saya Terima
           </StepButton>
@@ -368,7 +388,16 @@ function ReturnClaim({ rental, role, actions }: Omit<PanelProps, "today">) {
         Kembalikan unit ke <strong>{rental.ownerName}</strong> di <strong>{rental.codLocation}</strong>,
         lalu catat di sini supaya denda telat berhenti dihitung.
       </InfoBox>
-      <StepButton variant="forest" action={actions.claimReturn}>
+      <StepButton
+        variant="forest"
+        action={actions.claimReturn}
+        confirmation={{
+          title: "Barang sudah dikembalikan?",
+          description: `Catat hanya kalau barang sudah diterima ${rental.ownerName}. Catatan ini tidak bisa Anda batalkan, dan pemilik bisa menyangkalnya.`,
+          confirmLabel: "Ya, sudah",
+          variant: "forest",
+        }}
+      >
         <Check className="size-3.5 shrink-0" />
         Barang Sudah Saya Kembalikan
       </StepButton>
@@ -482,6 +511,12 @@ export function ActiveRentalPanel({
             components={rental.components}
             filledBy="PEMILIK"
             submitLabel="Kirim Hasil ke Penyewa"
+            confirmation={{
+              title: "Kirim hasil pengecekan?",
+              description:
+                "Denda dihitung dari tanggal kembali dan kondisi yang Anda pilih. Hasil ini tidak bisa diubah lagi setelah dikirim.",
+              confirmLabel: "Ya, kirim",
+            }}
             onSubmit={actions.submitReturnChecklist}
           />
         </Section>
@@ -576,6 +611,17 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
     }
   }
 
+  async function confirmResult() {
+    const isConfirmed = await confirmAction({
+      title: "Setujui hasil pengembalian?",
+      description: `${returnOutcome(rental.depositAmount, rental.fineAmount ?? 0)} Setelah ini sewa selesai dan Anda tidak bisa mengajukan keberatan.`,
+      confirmLabel: "Ya, setuju",
+      variant: "forest",
+    });
+    if (!isConfirmed) return;
+    await run(actions.confirmReturn, setActionError);
+  }
+
   function submitObjection() {
     if (reason.trim().length < 10) {
       setReasonError("Jelaskan kronologi keberatan minimal 10 karakter.");
@@ -661,7 +707,7 @@ export function ReturnReviewPanel({ rental, role, actions }: PanelProps) {
           <div className="flex flex-col gap-2.5 sm:flex-row">
             <Button
               variant="forest"
-              onClick={() => void run(actions.confirmReturn, setActionError)}
+              onClick={() => void confirmResult()}
               disabled={busy}
               className="h-auto min-h-11 flex-1 whitespace-normal font-semibold"
             >

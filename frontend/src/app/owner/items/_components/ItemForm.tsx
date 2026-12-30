@@ -21,12 +21,15 @@ const LABEL = "mb-1.5 block text-xs font-medium text-ink-muted";
 export default function ItemForm({
   item,
   categories,
+  onEdited,
   onSaved,
   onCancel,
 }: {
   /** Null saat menambah barang baru. */
   item: OwnerItem | null;
   categories: AdminCategory[];
+  /** Dipanggil setiap isiannya berubah. */
+  onEdited: () => void;
   onSaved: (item: OwnerItem) => void;
   onCancel: () => void;
 }) {
@@ -99,7 +102,11 @@ export default function ItemForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-ink bg-surface p-6 shadow-sm">
+    <form
+      onSubmit={handleSubmit}
+      onChange={onEdited}
+      className="rounded-2xl border border-ink bg-surface p-6 shadow-sm"
+    >
       <div className="mb-5 flex items-center justify-between border-b border-surface-muted pb-3.5">
         <h2 className="text-base font-bold text-ink">{item ? "Ubah Barang" : "Tambah Barang"}</h2>
         <button

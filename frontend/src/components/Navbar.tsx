@@ -27,6 +27,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
+import { useConfirmLogout } from "@/components/useConfirmLogout";
 import Button from "@/components/ui/button";
 import { useRentalSession } from "@/context/RentalSessionContext";
 import { getToken } from "@/lib/api";
@@ -324,8 +325,8 @@ function NavDropdown({
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { session, logout } = useRentalSession();
+  const { session } = useRentalSession();
+  const confirmLogout = useConfirmLogout();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
@@ -456,11 +457,10 @@ export default function Navbar() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    if (!(await confirmLogout())) return;
     closeAllMenus();
     setMobileMenuOpen(false);
-    router.push("/");
   };
 
   const sewakanHref = isStudent

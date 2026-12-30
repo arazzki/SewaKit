@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, MapPin, X, ArrowRight, Package, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import PageHeader from "@/components/PageHeader";
+import { confirmAction } from "@/components/ConfirmDialog";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
@@ -20,6 +21,7 @@ import {
   approveRental,
   formatDateTime,
   rejectRental,
+  type Rental,
   type RentalStatus,
 } from "@/lib/rentals";
 
@@ -63,6 +65,21 @@ export default function OwnerIncomingRequestsPage() {
       // Juga setelah gagal: statusnya mungkin sudah berubah, misalnya dibatalkan penyewa.
       refresh();
     }
+  };
+
+  const handleApprove = async (rental: Rental) => {
+    const isConfirmed = await confirmAction({
+      title: "Setujui pengajuan ini?",
+      description: `${rental.renterName} menyewa ${rental.itemName} selama ${rental.totalDays} hari, ${rental.startDate} s/d ${rental.endDate}. Penyewa langsung bisa membayar.`,
+      confirmLabel: "Ya, setujui",
+      variant: "forest",
+    });
+    if (!isConfirmed) return;
+    await decide(
+      rental.id,
+      () => approveRental(rental.id),
+      "Pengajuan disetujui. Penyewa bisa membayar sekarang.",
+    );
   };
 
   return (
@@ -185,13 +202,7 @@ export default function OwnerIncomingRequestsPage() {
                         <Button
                           variant="forest"
                           disabled={busyId !== null}
-                          onClick={() =>
-                            decide(
-                              rental.id,
-                              () => approveRental(rental.id),
-                              "Pengajuan disetujui. Penyewa bisa membayar sekarang.",
-                            )
-                          }
+                          onClick={() => void handleApprove(rental)}
                           className="w-full font-semibold"
                         >
                           <CheckCircle2 className="size-3.5" />

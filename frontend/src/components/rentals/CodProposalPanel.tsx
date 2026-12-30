@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, X } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction, type ConfirmOptions } from "@/components/ConfirmDialog";
 import Button from "@/components/ui/button";
 import { toApiError } from "@/lib/api";
 import { acceptCod, declineCod, formatDateTime, type Rental } from "@/lib/rentals";
@@ -18,7 +19,10 @@ export default function CodProposalPanel({ rental, onChanged }: { rental: Rental
   const canAnswer = !isMine && (isRequest || rental.canChangeCod);
   const proposerName = proposal.by === "OWNER" ? rental.ownerName : rental.renterName;
 
-  const answer = async (action: typeof acceptCod, message: string) => {
+  const place = `${proposal.location} (${formatDateTime(proposal.codAt)})`;
+
+  const answer = async (confirmation: ConfirmOptions, action: typeof acceptCod, message: string) => {
+    if (!(await confirmAction(confirmation))) return;
     setIsSending(true);
     try {
       await action(rental.id, proposal);
@@ -45,7 +49,7 @@ export default function CodProposalPanel({ rental, onChanged }: { rental: Rental
         <div>
           <dt className="inline text-ink-muted">Usulan: </dt>
           <dd className="inline break-words font-bold">
-            {proposal.location} ({formatDateTime(proposal.codAt)})
+            {place}
           </dd>
         </div>
       </dl>
@@ -62,7 +66,16 @@ export default function CodProposalPanel({ rental, onChanged }: { rental: Rental
               size="sm"
               disabled={isSending}
               onClick={() =>
-                answer(acceptCod, isRequest ? "Titik COD disepakati. Silakan bayar." : "Titik COD sudah diubah.")
+                answer(
+                  {
+                    title: "Setujui titik COD ini?",
+                    description: `COD pindah ke ${place}.${isRequest ? " Pengajuan sewanya langsung disetujui dan bisa dibayar." : ""}`,
+                    confirmLabel: "Ya, setujui",
+                    variant: "forest",
+                  },
+                  acceptCod,
+                  isRequest ? "Titik COD disepakati. Silakan bayar." : "Titik COD sudah diubah.",
+                )
               }
             >
               <CheckCircle2 className="size-3.5" />
@@ -78,7 +91,18 @@ export default function CodProposalPanel({ rental, onChanged }: { rental: Rental
                 variant="danger"
                 size="sm"
                 disabled={isSending}
-                onClick={() => answer(declineCod, "Usulan ditolak. Titik COD tetap.")}
+                onClick={() =>
+                  answer(
+                    {
+                      title: "Tolak usulan ini?",
+                      description: `COD tetap di ${rental.codLocation} (${formatDateTime(rental.codAt)}).`,
+                      confirmLabel: "Ya, tolak",
+                      variant: "danger-solid",
+                    },
+                    declineCod,
+                    "Usulan ditolak. Titik COD tetap.",
+                  )
+                }
               >
                 <X className="size-3.5" />
                 Tolak

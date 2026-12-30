@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Layers, Package, Plus } from "lucide-react";
 import { toast } from "sonner";
 import ItemThumbnail from "@/app/catalog/_components/ItemThumbnail";
+import { confirmAction } from "@/components/ConfirmDialog";
 import { RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
@@ -29,6 +30,7 @@ export default function ItemManager() {
   const [categoryId, setCategoryId] = useState("");
   /** "new" = form tambah barang. */
   const [editing, setEditing] = useState<OwnerItem | "new" | null>(null);
+  const isFormEdited = useRef(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -63,10 +65,35 @@ export default function ItemManager() {
   const replace = (saved: OwnerItem) =>
     setItems((prev) => (prev ?? []).map((item) => (item.id === saved.id ? saved : item)));
 
+  const showForm = (target: OwnerItem | "new" | null) => {
+    isFormEdited.current = false;
+    setEditing(target);
+  };
+
+  /** Tutup atau ganti isi form. Isian yang belum disimpan ditanyakan dulu. */
+  const switchForm = async (target: OwnerItem | null) => {
+    const isSameItem = target !== null && editing !== "new" && editing?.id === target.id;
+    if (
+      !isSameItem &&
+      isFormEdited.current &&
+      !(await confirmAction({
+        title: "Buang isian ini?",
+        description: "Perubahan di form barang belum disimpan dan akan hilang.",
+        confirmLabel: "Ya, buang",
+        cancelLabel: "Lanjut isi",
+        variant: "danger-solid",
+      }))
+    ) {
+      return;
+    }
+    if (!isSameItem) showForm(target);
+    if (target) window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleSaved = (saved: OwnerItem) => {
     if (editing === "new") setItems((prev) => [saved, ...(prev ?? [])]);
     else replace(saved);
-    setEditing(null);
+    showForm(null);
   };
 
   /** Daftar hanya berubah setelah server menerima. */
@@ -93,7 +120,7 @@ export default function ItemManager() {
       setConfirmingId(null);
       await deleteItem(item.id);
       setItems((prev) => (prev ?? []).filter((other) => other.id !== item.id));
-      setEditing((prev) => (prev !== "new" && prev?.id === item.id ? null : prev));
+      if (editing !== "new" && editing?.id === item.id) showForm(null);
     }, "Barang dihapus.");
 
   const keyword = query.trim().toLowerCase();
@@ -199,10 +226,7 @@ export default function ItemManager() {
               size="xs"
               variant="outline"
               disabled={isBusy}
-              onClick={() => {
-                setEditing(item);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onClick={() => void switchForm(item)}
             >
               Ubah
             </Button>
@@ -239,10 +263,13 @@ export default function ItemManager() {
           item={editing === "new" ? null : editing}
           categories={categories}
           onSaved={handleSaved}
-          onCancel={() => setEditing(null)}
+          onEdited={() => {
+            isFormEdited.current = true;
+          }}
+          onCancel={() => void switchForm(null)}
         />
       ) : (
-        <Button onClick={() => setEditing("new")}>
+        <Button onClick={() => showForm("new")}>
           <Plus className="size-4" />
           Tambah Barang
         </Button>

@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import AmbientBackdrop from "@/components/AmbientBackdrop";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { RentalSessionProvider } from "@/context/RentalSessionContext";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Suspense>
           </RentalSessionProvider>
         </div>
+        <ConfirmDialog />
         <Toaster position="top-center" richColors />
       </body>
     </html>

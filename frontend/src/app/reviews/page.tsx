@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'motion/react';
 import { RatingStars } from '@/components/foundations/rating-stars';
 import { RatingBadge } from '@/components/foundations/rating-badge';
+import { confirmAction } from '@/components/ConfirmDialog';
 import PageHeader from '@/components/PageHeader';
 import Button from '@/components/ui/button';
 import Card from '@/components/ui/card';
@@ -150,6 +151,12 @@ function ReviewsContent() {
       toast.error('Pilih rating bintang terlebih dahulu!');
       return;
     }
+    const isConfirmed = await confirmAction({
+      title: `Terbitkan ulasan ${rating} bintang?`,
+      description: 'Ulasan tampil untuk semua orang dan tidak bisa diubah atau dihapus.',
+      confirmLabel: 'Ya, terbitkan',
+    });
+    if (!isConfirmed) return;
 
     const body = new FormData();
     body.set('rental_id', rentalId);
@@ -408,6 +415,12 @@ function ReplyForm({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const isConfirmed = await confirmAction({
+      title: 'Kirim tanggapan?',
+      description: 'Tanggapan hanya bisa dikirim sekali dan tidak bisa diubah.',
+      confirmLabel: 'Ya, kirim',
+    });
+    if (!isConfirmed) return;
     setIsSending(true);
     try {
       const result = await api<{ data: Review }>(`/reviews/${reviewId}/reply`, {

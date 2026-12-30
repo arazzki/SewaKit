@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/ConfirmDialog";
 import Button from "@/components/ui/button";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { toApiError } from "@/lib/api";
@@ -66,7 +67,28 @@ export default function CancelForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    const settlement = current?.settlement;
+    if (isSubmitting || !settlement) return;
+
+    const isConfirmed = await confirmAction({
+      title: `Batalkan pesanan #${rental.id}?`,
+      description: (
+        <>
+          <p className="font-semibold text-ink">{rental.itemName}</p>
+          <p>
+            {rental.paidAt
+              ? `Penyewa menerima ${formatRupiah(settlement.refundAmount)}, pemilik menerima ${formatRupiah(settlement.ownerCompensation)}.`
+              : "Belum dibayar, jadi pembatalan bebas biaya."}{" "}
+            Pesanan yang batal tidak bisa dilanjutkan lagi.
+          </p>
+        </>
+      ),
+      confirmLabel: "Ya, batalkan",
+      cancelLabel: "Kembali",
+      variant: "danger-solid",
+    });
+    if (!isConfirmed) return;
+
     setIsSubmitting(true);
     try {
       const cancelled = await cancelRental(rental.id, reason);

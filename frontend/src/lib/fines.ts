@@ -36,6 +36,17 @@ export function depositNote(deposit: number, itemValue?: number | null): string 
     : "Barang ini disewakan tanpa deposit.";
 }
 
+/** Akibat bagi penyewa kalau menyetujui hasil pengembalian dengan denda ini. */
+export function returnOutcome(deposit: number, fine: number): string {
+  if (deposit > 0) {
+    const refund = `Deposit Anda kembali ${formatRupiah(Math.max(0, deposit - fine))}`;
+    return fine > 0 ? `${refund}, setelah dipotong denda ${formatRupiah(fine)}.` : `${refund}, tanpa denda.`;
+  }
+  return fine > 0
+    ? `Denda ${formatRupiah(fine)} ditagihkan ke Anda dan harus dibayar sebelum menyewa lagi.`
+    : "Tidak ada denda.";
+}
+
 /** Tagihan pengguna ini yang belum lunas. */
 export async function fetchMyFines(): Promise<FineBill[]> {
   return (await api<{ data: FineBill[] }>("/fine-bills")).data;
