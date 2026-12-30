@@ -6,10 +6,10 @@ use App\Models\Handover;
 use App\Models\HandoverChecklist;
 use App\Models\Rental;
 
-/** Aturan denda fitur 10. Totalnya dibatasi sebesar deposit di Handover::fine(). */
+/** Aturan denda fitur 10. Totalnya dibatasi sebesar fine_limit di Handover::fine(). */
 class FinePolicy
 {
-    /** Bagian deposit yang dipotong untuk kondisi terburuk yang baru muncul selama disewa. */
+    /** Bagian batas denda yang dikenakan untuk kondisi terburuk yang baru muncul selama disewa. */
     private const DAMAGE_RATE = ['BAIK' => 0.0, 'RUSAK' => 0.5, 'HILANG' => 1.0];
 
     /** Satu hari harga sewa untuk tiap hari terlambat. */
@@ -31,7 +31,7 @@ class FinePolicy
             }
         }
 
-        return (int) round($handover->deposit_amount * $worst);
+        return (int) round($handover->fine_limit * $worst);
     }
 
     /** @return array<string, string> kondisi per kelengkapan */

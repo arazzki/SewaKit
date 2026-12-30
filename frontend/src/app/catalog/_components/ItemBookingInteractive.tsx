@@ -19,6 +19,7 @@ import {
   type AvailabilityDay,
   type CatalogListItem,
 } from "@/lib/catalog";
+import { depositNote } from "@/lib/fines";
 import { formatRupiah } from "@/lib/format";
 import { MAX_RENTAL_DAYS } from "@/lib/rentals";
 
@@ -321,7 +322,7 @@ export function StickyEscrowCheckoutCard({ item }: { item: CatalogListItem }) {
 
       <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-forest/20 bg-forest-subtle/60 p-3 text-xs leading-relaxed text-forest">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-        <p>Deposit kembali setelah barang dicek, dikurangi denda kalau ada.</p>
+        <p>{depositNote(item.deposit, item.itemValue)}</p>
       </div>
     </div>
   );

@@ -31,6 +31,12 @@ function Photos({ title, checklist }: { title: string; checklist: Handover["pick
   );
 }
 
+const BILL_TEXT = {
+  UNPAID: "Menunggu dibayar penyewa. Setelah lunas, uangnya masuk ke saldo pemilik.",
+  PAID: "Sudah dibayar penyewa dan masuk ke saldo pemilik.",
+  WAIVED: "Dihapus admin.",
+} as const;
+
 /** Rincian deposit, denda, dan bukti kondisi barang untuk satu serah terima. */
 export default function HandoverSummary({
   handover: h,
@@ -41,6 +47,7 @@ export default function HandoverSummary({
 }) {
   // Setelah Admin memutuskan, hitungan sistem tidak berlaku lagi.
   const isDecidedByAdmin = h.resolutionNote !== null;
+  const hasDeposit = h.depositAmount > 0;
 
   return (
     <div className="space-y-5">
@@ -76,18 +83,27 @@ export default function HandoverSummary({
               </>
             )}
             <Row
-              label={isDecidedByAdmin ? "Denda keputusan Admin" : "Total denda (maksimal sebesar deposit)"}
+              label={isDecidedByAdmin ? "Denda keputusan Admin" : `Total denda (maksimal ${formatRupiah(h.fineLimit)})`}
               value={formatRupiah(h.fineAmount)}
             />
             <div className="flex items-baseline justify-between gap-4 border-t border-surface-muted pt-3">
-              <dt className="text-sm font-bold text-ink">Deposit kembali ke penyewa</dt>
-              <dd className="font-mono text-xl font-bold text-forest">
-                {formatRupiah(h.depositRefund ?? 0)}
+              <dt className="text-sm font-bold text-ink">
+                {hasDeposit ? "Deposit kembali ke penyewa" : "Denda ditagihkan ke penyewa"}
+              </dt>
+              <dd className={`font-mono text-xl font-bold ${hasDeposit ? "text-forest" : "text-ink"}`}>
+                {formatRupiah(hasDeposit ? (h.depositRefund ?? 0) : h.fineAmount)}
               </dd>
             </div>
           </>
         )}
       </dl>
+
+      {h.fineBill && (
+        <p className="rounded-xl border border-hairline bg-canvas p-3.5 text-xs text-ink">
+          <strong>Tagihan denda {formatRupiah(h.fineBill.amount)}:</strong> {BILL_TEXT[h.fineBill.status]}
+          {h.fineBill.waiveReason && ` Alasan: ${h.fineBill.waiveReason}`}
+        </p>
+      )}
 
       {h.disputeReason && (
         <p className="rounded-xl border border-danger-border bg-danger-subtle p-3.5 text-xs text-danger">

@@ -24,6 +24,7 @@ class HandoverFactory extends Factory
             'cod_location' => 'Lobi Gedung TULT',
             'cod_time' => '10:00 WIB',
             'deposit_amount' => 50000,
+            'fine_limit' => fn (array $attributes) => $attributes['deposit_amount'],
             'components' => [
                 ['id' => 'board', 'name' => 'Board ESP32'],
                 ['id' => 'kabel', 'name' => 'Kabel USB'],

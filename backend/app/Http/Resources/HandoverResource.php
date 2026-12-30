@@ -40,6 +40,7 @@ class HandoverResource extends JsonResource
             'codLocation' => $this->cod_location,
             'codTime' => $this->cod_time,
             'depositAmount' => $this->deposit_amount,
+            'fineLimit' => $this->fine_limit,
             'handoverCode' => $role === Handover::ROLE_RENTER ? $this->code : null,
             'components' => $this->components,
             'status' => $this->status->value,
@@ -50,7 +51,8 @@ class HandoverResource extends JsonResource
             'lateFine' => $this->late_fine,
             'damageFine' => $this->damage_fine,
             'fineAmount' => $this->fine(),
-            'depositRefund' => $this->fine() === null ? null : $this->deposit_amount - $this->fine(),
+            'depositRefund' => $this->depositRefund(),
+            'fineBill' => $this->fineBill(),
             'disputeReason' => $this->dispute_reason,
             'resolutionNote' => $this->resolution_note,
             'pickedUpAt' => $this->picked_up_at?->toIso8601String(),
@@ -64,6 +66,19 @@ class HandoverResource extends JsonResource
                 : null,
             'completedAt' => $this->completed_at?->toIso8601String(),
             'disputedAt' => $this->disputed_at?->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function fineBill(): ?array
+    {
+        $bill = $this->rental?->fineBill;
+
+        return $bill === null ? null : [
+            'id' => $bill->id,
+            'amount' => $bill->amount,
+            'status' => $bill->status,
+            'waiveReason' => $bill->waive_reason,
         ];
     }
 

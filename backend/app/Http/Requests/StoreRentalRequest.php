@@ -4,7 +4,9 @@ namespace App\Http\Requests;
 
 use App\Models\Item;
 use App\Models\Rental;
+use App\Services\DepositPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -18,6 +20,13 @@ class StoreRentalRequest extends FormRequest
 
     private ?Item $item = null;
 
+    public function authorize(): Response
+    {
+        return $this->user()->isCampusVerified()
+            ? Response::allow()
+            : Response::deny('Verifikasi email kampus dulu sebelum mengajukan sewa.');
+    }
+
     public function rules(): array
     {
         $today = CarbonImmutable::today(self::TIMEZONE)->toDateString();
@@ -30,6 +39,8 @@ class StoreRentalRequest extends FormRequest
             'cod_time' => ['required', 'date_format:H:i'],
             'cod_location' => ['required', ...Rental::COD_LOCATION_RULES],
             'purpose_note' => ['required', 'string', 'max:1000'],
+            // Batas denda yang dibaca dan dicentang penyewa. Hanya perlu untuk sewa tanpa deposit.
+            'agreed_fine_limit' => ['nullable', 'integer'],
         ];
     }
 
@@ -56,6 +67,10 @@ class StoreRentalRequest extends FormRequest
                 $validator->errors()->add('end_date', 'Lama sewa maksimal '.self::MAX_DAYS.' hari.');
             }
 
+            if ($this->item !== null) {
+                $this->checkAgreement($validator, $this->item);
+            }
+
             if ($this->codAt()->isPast()) {
                 $validator->errors()->add('cod_time', 'Waktu COD sudah lewat.');
             }
@@ -76,6 +91,22 @@ class StoreRentalRequest extends FormRequest
             'purpose_note.required' => 'Mohon isi catatan keperluan pemakaian alat terlebih dahulu.',
             'purpose_note.max' => 'Catatan keperluan maksimal 1000 karakter.',
         ];
+    }
+
+    private function checkAgreement(Validator $validator, Item $item): void
+    {
+        $limit = app(DepositPolicy::class)->fineLimit($item->deposit, $item->item_value);
+        if ($item->deposit > 0 || $limit === 0) {
+            return;
+        }
+
+        $agreed = $this->input('agreed_fine_limit');
+        if ($agreed === null) {
+            $validator->errors()->add('agreed_fine_limit', 'Setujui dulu batas dendanya.');
+        } elseif ((int) $agreed !== $limit) {
+            $rupiah = number_format($limit, 0, ',', '.');
+            $validator->errors()->add('agreed_fine_limit', "Batas denda barang ini baru saja berubah menjadi Rp{$rupiah}. Muat ulang halaman, lalu setujui lagi.");
+        }
     }
 
     public function item(): Item

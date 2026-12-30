@@ -168,6 +168,28 @@ class NotificationService
             $rentalId, dedupeKey: "overdue:{$rentalId}:{$endDate->toDateString()}:{$user->id}");
     }
 
+    // Fitur 10: tagihan denda sewa tanpa deposit
+
+    public function fineBilled(Rental $rental, int $amount): Notification
+    {
+        return $this->send($rental->renter, Notification::TYPE_TRANSAKSI, 'Tagihan Denda',
+            "Denda sewa {$rental->item_name} sebesar {$this->formatRupiah($amount)}. Bayar di halaman Deposit & Klaim. Sebelum lunas, Anda tidak bisa mengajukan sewa baru.", $rental->id);
+    }
+
+    public function finePaid(Rental $rental, int $amount): Notification
+    {
+        return $this->send($rental->owner, Notification::TYPE_TRANSAKSI, 'Denda Dibayar',
+            "{$rental->renter->name} sudah membayar denda {$rental->item_name}. {$this->formatRupiah($amount)} masuk ke saldo Anda.", $rental->id);
+    }
+
+    public function fineWaived(Rental $rental, int $amount, string $reason): void
+    {
+        foreach ([$rental->renter, $rental->owner] as $user) {
+            $this->send($user, Notification::TYPE_TRANSAKSI, 'Tagihan Denda Dihapus',
+                "Admin menghapus tagihan denda {$rental->item_name} sebesar {$this->formatRupiah($amount)}. Alasan: {$reason}", $rental->id);
+        }
+    }
+
     // Fitur 1: blokir akun
 
     public function accountBlocked(User $user, string $reason): Notification

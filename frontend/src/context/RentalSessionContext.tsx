@@ -21,6 +21,8 @@ export interface SessionUser {
   prodi?: string;
   email?: string;
   phone?: string;
+  /** Terisi kalau email kampusnya sudah terverifikasi. */
+  campusEmail?: string;
 }
 
 interface BackendUser {
@@ -30,6 +32,7 @@ interface BackendUser {
   prodi?: string | null;
   email: string;
   phone?: string | null;
+  campus_email?: string | null;
   role: "mahasiswa" | "admin";
 }
 
@@ -80,6 +83,7 @@ function mapBackendUser(user: BackendUser): SessionUser {
     prodi: user.prodi ?? undefined,
     email: user.email,
     phone: user.phone ?? undefined,
+    campusEmail: user.campus_email ?? undefined,
   };
 }
 
@@ -112,7 +116,7 @@ export function RentalSessionProvider({
   useEffect(() => {
     const token = getToken();
     if (!token) {
-      setIsHydrating(false);
+      queueMicrotask(() => setIsHydrating(false));
       return;
     }
 

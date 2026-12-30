@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\RentalConflictException;
+use App\Models\FineBill;
 use App\Models\Rental;
 use App\Models\User;
 use App\Models\Wallet;
@@ -28,15 +29,25 @@ class WalletService
      */
     public function credit(Rental $rental): void
     {
-        $amount = (int) $rental->owner_compensation;
+        $this->add($rental, WalletCredit::TYPE_RENT, (int) $rental->owner_compensation);
+    }
+
+    /** Masukkan denda yang sudah dibayar penyewa ke saldo pemilik. Aman dipanggil berulang. */
+    public function creditFine(FineBill $bill): void
+    {
+        $this->add($bill->rental, WalletCredit::TYPE_FINE, $bill->amount);
+    }
+
+    private function add(Rental $rental, string $type, int $amount): void
+    {
         if ($amount === 0) {
             return;
         }
 
-        DB::transaction(function () use ($rental, $amount): void {
+        DB::transaction(function () use ($rental, $type, $amount): void {
             $wallet = $this->walletOf($rental->owner);
             $credit = WalletCredit::createOrFirst(
-                ['rental_id' => $rental->id],
+                ['rental_id' => $rental->id, 'type' => $type],
                 ['wallet_id' => $wallet->id, 'amount' => $amount],
             );
 

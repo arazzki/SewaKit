@@ -1192,6 +1192,13 @@ export default function Navbar() {
                   Refund Gagal
                 </Link>
                 <Link
+                  href="/admin/fines"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-surface/80 px-3 py-2 text-sm font-medium text-ink"
+                >
+                  Tagihan Denda
+                </Link>
+                <Link
                   href="/admin/withdrawals"
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-xl bg-surface/80 px-3 py-2 text-sm font-medium text-ink"

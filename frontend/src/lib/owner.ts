@@ -19,6 +19,7 @@ export interface ItemInput {
   description: string;
   price_per_day: number;
   deposit: number;
+  item_value: number;
   cod_location: string;
   condition: string;
   units_available: number;
@@ -72,6 +73,7 @@ export interface WalletCredit {
   rentalId: number;
   itemName: string;
   rentalStatus: RentalStatus;
+  type: "RENT" | "FINE";
   amount: number;
   createdAt: string;
 }

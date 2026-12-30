@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\RentalStatus;
 use App\Events\RentalStatusChanged;
 use App\Exceptions\RentalConflictException;
+use App\Models\FineBill;
 use App\Models\Item;
 use App\Models\Rental;
 use App\Models\User;
@@ -27,6 +28,7 @@ class RentalBookingService
         private readonly RentalTransition $transition,
         private readonly RentalItemSchedule $schedule,
         private readonly HandoverService $handovers,
+        private readonly DepositPolicy $deposits,
     ) {}
 
     /** Tanggal memakai format Y-m-d. */
@@ -42,6 +44,14 @@ class RentalBookingService
         $totalDays = (int) CarbonImmutable::parse($startDate)->diffInDays(CarbonImmutable::parse($endDate)) + 1;
 
         $create = function () use ($renter, $item, $startDate, $endDate, $totalDays, $codAt, $codLocation, $purposeNote): Rental {
+            // Dikunci supaya pengajuan bersamaan dari akun yang sama dicek satu per satu.
+            User::lockForUpdate()->findOrFail($renter->id);
+            if (FineBill::unpaid()->owedBy($renter->id)->exists()) {
+                throw new RentalConflictException('Lunasi dulu tagihan denda Anda di halaman Deposit & Klaim.');
+            }
+            if ($item->deposit === 0) {
+                $this->ensureBelowFreeLimit($renter);
+            }
             if ($this->schedule->fullPeriods($item, $startDate, $endDate) !== []) {
                 throw new RentalConflictException('Jadwal bentrok. Alat tidak tersedia pada tanggal tersebut.');
             }
@@ -56,6 +66,7 @@ class RentalBookingService
                 'total_days' => $totalDays,
                 'rental_cost' => $totalDays * $item->price_per_day,
                 'deposit_amount' => $item->deposit,
+                'fine_limit' => $this->deposits->fineLimit($item->deposit, $item->item_value),
                 'cod_location' => $codLocation,
                 'cod_at' => $codAt->utc(),
                 'purpose_note' => $purposeNote,
@@ -74,6 +85,14 @@ class RentalBookingService
         }
     }
 
+    private function ensureBelowFreeLimit(User $renter): void
+    {
+        $ongoing = Rental::ongoing()->where('renter_id', $renter->id)->where('deposit_amount', 0)->count();
+        if ($ongoing >= DepositPolicy::MAX_FREE_RENTALS) {
+            throw new RentalConflictException('Anda sudah punya '.DepositPolicy::MAX_FREE_RENTALS.' sewa tanpa deposit yang belum berakhir. Selesaikan salah satunya dulu.');
+        }
+    }
+
     /** @param  (Closure(Rental): array{cod_location: string, cod_at: CarbonImmutable})|null  $newCod  Titik COD yang disepakati, kalau berubah. */
     public function approve(int $rentalId, ?Closure $newCod = null): Rental
     {
@@ -81,6 +100,9 @@ class RentalBookingService
             // Dicek di sini karena scheduler bisa terlambat membatalkan.
             if ($rental->hold_expires_at <= now()) {
                 throw new RentalConflictException('Batas 24 jam untuk menanggapi pengajuan sudah lewat.');
+            }
+            if (FineBill::unpaid()->owedBy($rental->renter_id)->exists()) {
+                throw new RentalConflictException('Penyewa masih punya tagihan denda yang belum lunas.');
             }
             $cod = $newCod === null ? [] : $newCod($rental);
             $codAt = $cod['cod_at'] ?? $rental->cod_at;
@@ -148,6 +170,7 @@ class RentalBookingService
             endDate: $rental->end_date->toImmutable(),
             codLocation: $rental->cod_location,
             depositAmount: $rental->deposit_amount,
+            fineLimit: $rental->fine_limit,
             // Barangnya mungkin sudah dihapus pemilik; riwayat sewa tidak ikut hilang.
             itemId: Item::whereKey($rental->item_id)->value('id'),
             codTime: HandoverService::codTime($rental->cod_at),

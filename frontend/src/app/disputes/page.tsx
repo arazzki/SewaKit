@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import PageHeader from "@/components/PageHeader";
 import { RentalLoading } from "@/components/rentals/RentalNotice";
 import Button from "@/components/ui/button";
@@ -22,7 +23,11 @@ export default function DisputesAndDepositPage() {
         }
       />
       <main className="page-container flex-1 space-y-6 py-8 sm:py-10">
-        {isHydrating ? <RentalLoading /> : isAdmin ? <DisputeQueue /> : <MyDeposits />}
+        {isHydrating ? <RentalLoading /> : isAdmin ? <DisputeQueue /> : (
+          <Suspense fallback={<RentalLoading />}>
+            <MyDeposits />
+          </Suspense>
+        )}
       </main>
     </div>
   );

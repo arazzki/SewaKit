@@ -125,8 +125,20 @@ class HandoverSeeder extends Seeder
         if (! Hash::check(self::DEMO_PASSWORD, $user->password)) {
             $user->update(['password' => self::DEMO_PASSWORD]);
         }
+        self::verifyCampus($user);
 
         return $user;
+    }
+
+    /** Akun contoh langsung bisa menyewa. Alamatnya sengaja dibuat jelas palsu dan tidak pernah dikirimi email. */
+    public static function verifyCampus(User $user): void
+    {
+        if (! $user->isCampusVerified()) {
+            $user->forceFill([
+                'campus_email' => "contoh-akun-{$user->id}@student.telkomuniversity.ac.id",
+                'campus_verified_at' => now(),
+            ])->save();
+        }
     }
 
     /** @param array<string, mixed> $attributes */
@@ -134,6 +146,7 @@ class HandoverSeeder extends Seeder
     {
         return Handover::updateOrCreate(['rental_id' => $rentalId], [
             ...$attributes,
+            'fine_limit' => $attributes['deposit_amount'],
             'owner_id' => $owner->id,
             'renter_id' => $renter->id,
         ]);

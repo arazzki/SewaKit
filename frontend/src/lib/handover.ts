@@ -45,6 +45,7 @@ export type ApiHandover = {
   returnChecklist: ApiChecklist | null;
   returnLateDays: number | null;
   fineAmount: number | null;
+  fineBill: HandoverRental["fineBill"];
   disputeReason: string | null;
   hasActiveReturnClaim: boolean;
   returnClaimedAt: string | null;
@@ -95,6 +96,7 @@ export function toHandoverRental(handover: ApiHandover): HandoverRental {
     returnChecklist: toChecklist(handover.returnChecklist),
     returnLateDays: handover.returnLateDays,
     fineAmount: handover.fineAmount,
+    fineBill: handover.fineBill,
     disputeReason: handover.disputeReason,
     hasActiveReturnClaim: handover.hasActiveReturnClaim,
     returnClaimedAt: handover.returnClaimedAt,

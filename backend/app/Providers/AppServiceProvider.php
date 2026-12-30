@@ -43,15 +43,21 @@ class AppServiceProvider extends ServiceProvider
             ->by($request->ip())
             ->response($this->tooManyAttempts()));
 
+        // Kodenya dikirim ke alamat yang diketik pengguna, jadi tidak boleh dipakai membanjiri orang lain.
+        RateLimiter::for('campus-email', fn (Request $request) => [
+            Limit::perMinute(3)->by("menit:{$request->user()->id}")->response($this->tooManyAttempts()),
+            Limit::perHour(10)->by("jam:{$request->user()->id}")->response($this->tooManyAttempts('satu jam')),
+        ]);
+
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)
             ->by($request->ip())
             ->response($this->tooManyAttempts()));
     }
 
-    private function tooManyAttempts(): Closure
+    private function tooManyAttempts(string $wait = 'satu menit'): Closure
     {
         return fn (Request $request, array $headers) => response()->json(
-            ['message' => 'Terlalu banyak percobaan. Coba lagi dalam satu menit.'],
+            ['message' => "Terlalu banyak percobaan. Coba lagi dalam {$wait}."],
             429,
             $headers,
         );

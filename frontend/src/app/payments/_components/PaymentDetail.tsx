@@ -9,6 +9,7 @@ import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/Re
 import RentalOutcome from "@/components/rentals/RentalOutcome";
 import RentalStatusBadge from "@/components/rentals/RentalStatusBadge";
 import { toApiError, type ApiError } from "@/lib/api";
+import { depositNote } from "@/lib/fines";
 import { formatRupiah } from "@/lib/format";
 import { checkPayment, createInvoice, type Payment } from "@/lib/payments";
 import { fetchRental, formatDateTime, type Rental } from "@/lib/rentals";
@@ -234,7 +235,7 @@ export default function PaymentDetail({ rentalId }: { rentalId: string }) {
         {!rental.cancelledBy && (
           <p className="flex items-start gap-2.5 rounded-xl border border-hairline bg-canvas p-3.5 text-xs leading-relaxed text-ink-muted">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-forest" />
-            <span>Deposit dikembalikan setelah barang kembali, dikurangi denda kalau ada.</span>
+            <span>{depositNote(rental.depositAmount, rental.fineLimit)}</span>
           </p>
         )}
       </Card>

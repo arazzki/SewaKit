@@ -54,6 +54,7 @@ class OwnerSeeder extends Seeder
             'total_days' => 3,
             'rental_cost' => 120_000,
             'deposit_amount' => 200_000,
+            'fine_limit' => 200_000,
             'cod_location' => $projector->cod_location,
             'cod_at' => $today->subDays(5)->setTime(10, 0)->utc(),
             'purpose_note' => 'Presentasi himpunan',

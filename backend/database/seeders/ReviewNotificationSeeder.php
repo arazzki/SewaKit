@@ -82,6 +82,7 @@ class ReviewNotificationSeeder extends Seeder
             'total_days' => 3,
             'rental_cost' => 45_000,
             'deposit_amount' => 50_000,
+            'fine_limit' => 50_000,
             'cod_location' => 'Lobi Gedung TULT (Telkom University Landmark Tower)',
             'cod_at' => $codAt,
             'purpose_note' => 'Data contoh',
@@ -93,6 +94,9 @@ class ReviewNotificationSeeder extends Seeder
 
     private function user(string $name, string $email): User
     {
-        return User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => 'password']);
+        $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => 'password']);
+        HandoverSeeder::verifyCampus($user);
+
+        return $user;
     }
 }

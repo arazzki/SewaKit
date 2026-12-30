@@ -35,13 +35,13 @@ interface Step {
 const RENTER_STEPS: Step[] = [
   {
     title: "Ajukan tanggal sewa",
-    detail: "Pilih alat dan tanggal. Jadwal ditahan sambil menunggu jawaban pemilik.",
+    detail: "Verifikasi email kampus sekali, lalu pilih alat dan tanggal.",
     limit: "Ditahan 24 jam",
     icon: CalendarCheck,
   },
   {
     title: "Bayar sewa dan deposit",
-    detail: "Setelah disetujui, bayar dalam 2 jam. Uang ditahan sampai alat kembali.",
+    detail: "Bayar setelah disetujui. Barang murah biasanya tanpa deposit.",
     limit: "Batas 2 jam",
     icon: CreditCard,
   },
@@ -52,7 +52,7 @@ const RENTER_STEPS: Step[] = [
   },
   {
     title: "Kembalikan alat",
-    detail: "Pemilik mengecek, Anda menyetujui. Deposit kembali dikurangi denda kalau ada.",
+    detail: "Pemilik mengecek, Anda menyetujui. Denda dipotong dari deposit atau ditagih.",
     icon: RotateCcw,
   },
 ];
@@ -60,7 +60,7 @@ const RENTER_STEPS: Step[] = [
 const OWNER_STEPS: Step[] = [
   {
     title: "Pasang barang",
-    detail: "Isi foto, harga, deposit, dan titik COD. Barang langsung tampil di katalog.",
+    detail: "Isi harga, nilai barang, deposit, dan titik COD. Barang langsung tampil.",
     icon: PackagePlus,
   },
   {

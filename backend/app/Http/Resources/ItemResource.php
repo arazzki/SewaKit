@@ -30,6 +30,8 @@ class ItemResource extends JsonResource
             'categoryName' => $this->category?->name,
             'pricePerDay' => $this->price_per_day,
             'deposit' => $this->deposit,
+            // Hanya perlu diketahui penyewa kalau menjadi batas dendanya.
+            'itemValue' => $this->deposit === 0 ? $this->item_value : null,
             'ownerId' => $this->owner_id,
             'ownerRating' => $this->owner?->reputation(),
             'ownerName' => $this->owner?->name,

@@ -56,8 +56,6 @@ class ItemController extends Controller
     // PUT/PATCH /api/owner/items/{item} (via slug)
     public function update(SaveItemRequest $request, Item $item): OwnerItemResource
     {
-        $this->ensureOwner($request, $item);
-
         $oldPhoto = $item->photo_path;
         $item->update($this->attributes($request));
         if ($oldPhoto !== null && $oldPhoto !== $item->photo_path) {

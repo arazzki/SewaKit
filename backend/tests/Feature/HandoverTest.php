@@ -257,7 +257,7 @@ class HandoverTest extends TestCase
     {
         $service = app(HandoverService::class);
         $args = [555, $this->owner, $this->renter, 'Multimeter Digital', CarbonImmutable::parse('2026-12-27'),
-            CarbonImmutable::parse('2026-12-28'), 'Student Center', 75000];
+            CarbonImmutable::parse('2026-12-28'), 'Student Center', 75000, 75000];
 
         $first = $service->open(...$args);
         $second = $service->open(...$args);

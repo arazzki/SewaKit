@@ -19,7 +19,7 @@ function ruleFor(rental: Rental, settlement: Settlement): string {
   if (!rental.paidAt) return "Belum dibayar, jadi pembatalan bebas biaya.";
   if (rental.viewerRole === "OWNER") return "Dibatalkan pemilik: seluruh dana kembali ke penyewa.";
   return settlement.ownerCompensation > 0
-    ? "Kurang dari 12 jam sebelum COD: deposit kembali penuh, 50% biaya sewa untuk pemilik."
+    ? `Kurang dari 12 jam sebelum COD: ${rental.depositAmount > 0 ? "deposit kembali penuh, " : ""}50% biaya sewa untuk pemilik.`
     : "Lebih dari 12 jam sebelum COD: seluruh dana kembali.";
 }
 

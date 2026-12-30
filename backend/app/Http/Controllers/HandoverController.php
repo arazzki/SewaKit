@@ -47,7 +47,7 @@ class HandoverController extends Controller
                 $role === Handover::ROLE_RENTER ? 'renter_id' : 'owner_id',
                 $user->id,
             ))
-            ->with(['owner', 'renter', 'item', 'rental', 'pickupChecklist.photos', 'returnChecklist.photos'])
+            ->with(['owner', 'renter', 'item', 'rental.fineBill', 'pickupChecklist.photos', 'returnChecklist.photos'])
             ->orderByRaw("CASE WHEN status IN ('SELESAI', 'SENGKETA') THEN 1 ELSE 0 END")
             ->orderBy('start_date')
             ->get();
@@ -60,7 +60,7 @@ class HandoverController extends Controller
     {
         $this->ensureParty($request, $handover);
 
-        return new HandoverResource($handover->load(['owner', 'renter', 'item', 'rental', 'pickupChecklist.photos', 'returnChecklist.photos']));
+        return new HandoverResource($handover->load(['owner', 'renter', 'item', 'rental.fineBill', 'pickupChecklist.photos', 'returnChecklist.photos']));
     }
 
     /** POST /api/handovers/{handover}/pickup/checklist (penyewa) */

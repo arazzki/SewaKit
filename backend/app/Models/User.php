@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -33,7 +34,13 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'blocked_at' => 'datetime',
+            'campus_verified_at' => 'datetime',
         ];
+    }
+
+    public function isCampusVerified(): bool
+    {
+        return $this->campus_verified_at !== null;
     }
 
     public function isBlocked(): bool
@@ -73,6 +80,12 @@ class User extends Authenticatable
     public function ongoingRentalsAsRenter(): HasMany
     {
         return $this->hasMany(Rental::class, 'renter_id')->ongoing();
+    }
+
+    /** @return HasManyThrough<FineBill, Rental, $this> */
+    public function unpaidFineBills(): HasManyThrough
+    {
+        return $this->hasManyThrough(FineBill::class, Rental::class, 'renter_id')->unpaid();
     }
 
     /** @return HasMany<Review, $this> */

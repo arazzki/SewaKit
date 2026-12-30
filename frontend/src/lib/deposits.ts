@@ -1,5 +1,6 @@
 import type { HandoverStatus, ItemCondition } from "@/data/dummyHandovers";
 import { api } from "@/lib/api";
+import type { FineBillStatus } from "@/lib/fines";
 
 interface Checklist {
   entries: { componentId: string; condition: ItemCondition; note: string }[];
@@ -20,17 +21,21 @@ export interface Handover {
   startDate: string;
   endDate: string;
   depositAmount: number;
+  /** Denda terbesar untuk sewa ini. */
+  fineLimit: number;
   components: { id: string; name: string }[];
   status: HandoverStatus;
   pickupChecklist: Checklist | null;
   returnChecklist: Checklist | null;
   returnLateDays: number | null;
-  /** Denda hitungan sistem, sebelum dibatasi deposit. Null sebelum barang dikembalikan. */
+  /** Denda hitungan sistem, sebelum dibatasi fineLimit. Null sebelum barang dikembalikan. */
   lateFine: number | null;
   damageFine: number | null;
   /** Denda yang berlaku: hitungan sistem, atau keputusan Admin setelah sengketa. */
   fineAmount: number | null;
   depositRefund: number | null;
+  /** Hanya ada untuk sewa tanpa deposit yang berakhir dengan denda. */
+  fineBill: { id: number; amount: number; status: FineBillStatus; waiveReason: string | null } | null;
   disputeReason: string | null;
   returnClaimedAt: string | null;
   returnClaimDeniedAt: string | null;
