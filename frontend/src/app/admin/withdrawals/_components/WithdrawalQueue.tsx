@@ -123,7 +123,7 @@ export default function WithdrawalQueue() {
         <Card key={w.id} className="space-y-4 p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-mono text-xl font-bold text-ink">{formatRupiah(w.amount)}</p>
+              <p className="font-mono text-2xl font-bold text-ink">{formatRupiah(w.amount)}</p>
               <p className="mt-1 text-xs text-ink-muted">
                 {w.ownerName} · diajukan {formatDateTime(w.createdAt)}
               </p>

@@ -64,7 +64,7 @@ export function HomeSpotlight() {
           <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-3 text-white">
             <div className="min-w-0">
               <span className="text-xs text-white">{item.categoryName}</span>
-              <h2 className="line-clamp-2 text-sm font-bold leading-snug sm:text-base">{item.name}</h2>
+              <h2 className="line-clamp-2 text-base font-bold leading-snug sm:text-lg">{item.name}</h2>
             </div>
             {item.rating !== null && (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/80 bg-white/80 px-2.5 py-0.5 font-mono text-xs font-bold text-ink shadow-xs backdrop-blur-md">
@@ -79,9 +79,9 @@ export function HomeSpotlight() {
       <div className="flex items-center justify-between gap-3 p-4">
         <div>
           <span className="block text-xs text-ink-subtle">Harga sewa / hari</span>
-          <span className="font-mono text-base font-bold text-ink">{formatRupiah(item.pricePerDay)}</span>
+          <span className="font-mono text-xl font-bold text-ink">{formatRupiah(item.pricePerDay)}</span>
         </div>
-        <Button href={`/catalog/${item.id}`} size="sm" className="rounded-full px-4">
+        <Button href={`/catalog/${item.id}`} className="rounded-full px-5">
           <span>Lihat Detail</span>
           <ArrowUpRight className="size-3.5" />
         </Button>
@@ -114,11 +114,11 @@ export function HomeCategories() {
                   <span className="font-mono font-semibold text-ink">{category.itemCount}</span> alat
                 </span>
               </div>
-              <h3 className="text-base font-bold text-ink transition group-hover:text-accent-ink">
+              <h3 className="text-lg font-bold text-ink transition group-hover:text-accent-ink">
                 {category.name}
               </h3>
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-ink/8 pt-3 text-xs font-medium text-ink">
+            <div className="mt-5 flex items-center justify-between border-t border-ink/8 pt-3 text-sm font-medium text-ink">
               <span>Lihat alat</span>
               <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </div>

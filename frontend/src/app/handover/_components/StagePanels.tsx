@@ -550,7 +550,7 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
           Status Ketepatan Waktu
         </p>
         <p
-          className={`mt-1 font-mono text-base font-bold ${
+          className={`mt-1 font-mono text-lg font-bold ${
             lateDays > 0 ? "text-danger" : "text-forest"
           }`}
         >
@@ -562,7 +562,7 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
           Selisih Kondisi Fisik
         </p>
         <p
-          className={`mt-1 font-mono text-base font-bold ${
+          className={`mt-1 font-mono text-lg font-bold ${
             !rental.returnChecklist ? "text-ink" : worsened > 0 ? "text-danger" : "text-forest"
           }`}
         >
@@ -577,7 +577,7 @@ function ReturnSummary({ rental }: { rental: HandoverRental }) {
         <p className="text-xs font-semibold text-ink-subtle">
           {!hasDeposit ? "Denda Ditagihkan ke Penyewa" : fine == null ? "Deposit" : "Deposit Kembali ke Penyewa"}
         </p>
-        <p className="mt-1 font-mono text-base font-bold text-ink">
+        <p className="mt-1 font-mono text-lg font-bold text-ink">
           {formatRupiah(hasDeposit ? Math.max(0, rental.depositAmount - (fine ?? 0)) : (fine ?? 0))}
         </p>
         {hasDeposit && fine != null && fine > 0 && (

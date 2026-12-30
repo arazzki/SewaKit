@@ -88,7 +88,7 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
           ]}
         />
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-surface-muted pt-3.5">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-surface-muted pt-3.5">
           <div>
             <div className="flex items-center gap-1 text-xs text-ink-subtle">
               <span>Sewa / hari</span>
@@ -101,7 +101,7 @@ export default function ItemCard({ item }: { item: CatalogListItem }) {
                 hrefLabel="Aturan →"
               />
             </div>
-            <span className="font-mono text-lg font-bold text-ink">
+            <span className="font-mono text-xl font-bold text-ink">
               {formatRupiah(item.pricePerDay)}
             </span>
             {item.deposit === 0 && (

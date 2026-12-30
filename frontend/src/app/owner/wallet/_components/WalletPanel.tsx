@@ -45,22 +45,22 @@ export default function WalletPanel() {
   return (
     <>
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-ink bg-ink p-5 text-canvas">
+        <div className="@container rounded-2xl border border-ink bg-ink p-5 text-canvas">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-ink-inverse-subtle">Saldo bisa ditarik</span>
-            <Wallet className="size-4" />
+            <span className="text-sm font-semibold text-ink-inverse-subtle">Saldo bisa ditarik</span>
+            <Wallet className="size-5" />
           </div>
-          <p className="mt-3 font-mono text-2xl font-bold sm:text-3xl">
+          <p className="mt-3 stat-value">
             {formatRupiah(summary.balance)}
           </p>
         </div>
         {stats.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="rounded-2xl border border-hairline bg-surface p-5">
+          <div key={label} className="@container rounded-2xl border border-hairline bg-surface p-5">
             <div className="flex items-center justify-between text-ink-subtle">
-              <span className="text-xs font-semibold">{label}</span>
-              <Icon className="size-4" />
+              <span className="text-sm font-semibold">{label}</span>
+              <Icon className="size-5" />
             </div>
-            <p className="mt-3 font-mono text-2xl font-bold text-ink">{formatRupiah(value)}</p>
+            <p className="mt-3 stat-value text-ink">{formatRupiah(value)}</p>
           </div>
         ))}
       </section>

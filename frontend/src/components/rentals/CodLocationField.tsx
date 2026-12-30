@@ -41,7 +41,7 @@ export default function CodLocationField({
           setWantsOther(picked === OTHER);
           onChange(picked === OTHER ? "" : picked);
         }}
-        className="h-10 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
+        className="h-11 w-full rounded-xl border border-hairline bg-surface-subtle px-3.5 text-sm text-ink focus:border-ink focus:bg-surface focus:outline-none"
       >
         {options.map((option) => (
           <option key={option} value={option}>

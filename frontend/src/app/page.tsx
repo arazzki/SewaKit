@@ -24,14 +24,14 @@ export default function HomePage() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="glass-panel-hero flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-7">
               <div className="relative z-10 space-y-5">
-                <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+                <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:leading-[1.12] 2xl:text-[3.5rem]">
                   Sewa alat praktikum &amp; kegiatan kampus,{" "}
                   <span className="underline decoration-accent decoration-2 underline-offset-6">
                     tanpa harus beli baru.
                   </span>
                 </h1>
 
-                <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
+                <p className="max-w-2xl text-base leading-relaxed text-ink-muted xl:text-lg">
                   Pinjam alat dari sesama mahasiswa Tel-U. Uang ditahan sampai alat kembali, ketemuan di kampus.
                 </p>
 
@@ -51,15 +51,15 @@ export default function HomePage() {
                   </Button>
                   <Link
                     href="/owner/items"
-                    className="inline-flex h-11 items-center px-2 text-xs font-semibold text-ink-muted underline underline-offset-4 transition hover:text-ink"
+                    className="inline-flex h-11 items-center px-2 text-xs font-semibold text-ink-muted sm:text-sm underline underline-offset-4 transition hover:text-ink"
                   >
-                    Punya alat nganggur? Sewakan →
+                    Punya alat nganggur? Sewakan&nbsp;→
                   </Link>
                 </div>
               </div>
 
               <div className="relative z-10 mt-8 grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
-                <div className="glass-panel-subtle rounded-2xl p-3.5">
+                <div className="glass-panel-subtle @container rounded-2xl p-4 [--stat-fit:17cqi]">
                   <span className="flex items-center gap-1.5 text-xs text-ink-subtle">
                     <span>Tahan Jadwal</span>
                     <InfoHoverCard
@@ -70,11 +70,11 @@ export default function HomePage() {
                       hrefLabel="Ajukan →"
                     />
                   </span>
-                  <span className="mt-1 block font-mono text-xl font-bold text-ink">
+                  <span className="stat-value mt-1.5 block whitespace-nowrap text-ink">
                     <NumberTicker value={24} /> Jam
                   </span>
                 </div>
-                <div className="glass-panel-subtle rounded-2xl p-3.5">
+                <div className="glass-panel-subtle @container rounded-2xl p-4 [--stat-fit:17cqi]">
                   <span className="flex items-center gap-1.5 text-xs text-ink-subtle">
                     <span>Batas Bayar</span>
                     <InfoHoverCard
@@ -85,15 +85,15 @@ export default function HomePage() {
                       hrefLabel="Detail →"
                     />
                   </span>
-                  <span className="mt-1 block font-mono text-xl font-bold text-accent-ink">
+                  <span className="stat-value mt-1.5 block whitespace-nowrap text-accent-ink">
                     <NumberTicker value={2} delay={0.1} /> Jam
                   </span>
                 </div>
-                <div className="glass-panel-subtle rounded-2xl p-3.5">
+                <div className="glass-panel-subtle @container rounded-2xl p-4 [--stat-fit:17cqi]">
                   <span className="block text-xs text-ink-subtle">
                     Lokasi COD
                   </span>
-                  <span className="mt-1 block font-mono text-xl font-bold text-forest">
+                  <span className="stat-value mt-1.5 block whitespace-nowrap text-forest">
                     <NumberTicker
                       value={COD_POINTS.length}
                       delay={0.15}
@@ -101,11 +101,11 @@ export default function HomePage() {
                     Titik
                   </span>
                 </div>
-                <div className="glass-panel-subtle rounded-2xl p-3.5">
+                <div className="glass-panel-subtle @container rounded-2xl p-4 [--stat-fit:17cqi]">
                   <span className="block text-xs text-ink-subtle">
                     Total Koleksi
                   </span>
-                  <span className="mt-1 block font-mono text-xl font-bold text-ink">
+                  <span className="stat-value mt-1.5 block whitespace-nowrap text-ink">
                     <HomeItemTotal /> Alat
                   </span>
                 </div>
@@ -120,13 +120,13 @@ export default function HomePage() {
                 <div className="mb-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <MapPin className="size-4 text-accent" />
-                    <h3 className="text-xs font-bold text-ink">
+                    <h3 className="text-base font-bold text-ink">
                       Titik Ketemuan COD di Kampus
                     </h3>
                   </div>
                   <Link
                     href="/cara-kerja"
-                    className="shrink-0 text-xs font-semibold text-accent-ink hover:underline"
+                    className="shrink-0 text-sm font-semibold text-accent-ink hover:underline"
                   >
                     Panduan COD →
                   </Link>
@@ -136,9 +136,9 @@ export default function HomePage() {
                   {COD_POINTS.map((point) => (
                     <div
                       key={point.short}
-                      className="glass-panel-subtle rounded-xl px-3.5 py-3"
+                      className="glass-panel-subtle flex items-center rounded-xl px-4 py-4"
                     >
-                      <span className="block truncate text-xs font-semibold text-ink">
+                      <span className="block text-sm font-semibold text-ink">
                         {point.short}
                       </span>
                     </div>
@@ -158,7 +158,7 @@ export default function HomePage() {
             action={
               <Link
                 href="/catalog"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink transition hover:text-accent-ink"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition hover:text-accent-ink"
               >
                 <span>Semua Kategori</span>
                 <ArrowUpRight className="size-4" />

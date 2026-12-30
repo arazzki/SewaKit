@@ -31,8 +31,15 @@ function contrast(a, b) {
 test("skala teks", () => {
   assert.deepEqual(
     ["text-2xs", "text-xs", "text-sm", "text-base", "text-nav"].map(token),
-    ["0.8125rem", "0.9375rem", "1rem", "1.125rem", "1.0625rem"],
+    ["0.875rem", "1rem", "1.0625rem", "1.1875rem", "1.1875rem"],
   );
+});
+
+test("teks di layar lebar tidak lebih kecil dari di HP", () => {
+  const wide = css.match(/@media \(width >= 64rem\) \{\s*:root \{([^}]+)\}/)[1];
+  const sizes = [...wide.matchAll(/--(text-(?:xs|sm|base|lg|xl)): ([\d.]+)rem/g)];
+  assert.equal(sizes.length, 5);
+  for (const [, name, size] of sizes) assert.ok(Number(size) >= parseFloat(token(name)), name);
 });
 
 test("tidak ada teks di bawah 12px", () => {
