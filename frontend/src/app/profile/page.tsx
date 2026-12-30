@@ -11,12 +11,14 @@ import { AlertCircle, CheckCircle2, LogOut } from 'lucide-react';
 import { api, ApiError, toApiError } from '@/lib/api';
 import { useRentalSession } from '@/context/RentalSessionContext';
 import CampusVerification from '@/components/CampusVerification';
+import { useConfirmLogout } from '@/components/useConfirmLogout';
 import UserRating, { type Reputation } from '@/components/UserRating';
 import BankAccountCard from './_components/BankAccountCard';
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { session, isHydrating, updateSession, logout } = useRentalSession();
+  const { session, isHydrating, updateSession } = useRentalSession();
+  const confirmLogout = useConfirmLogout();
 
   const [user, setUser] = useState({
     name: '',
@@ -144,11 +146,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    router.push('/login');
-  };
-
   return (
     <div className="min-h-screen">
       <PageHeader
@@ -212,7 +209,7 @@ export default function ProfilePage() {
           <Button
             type="button"
             variant="outline"
-            onClick={handleLogout}
+            onClick={() => void confirmLogout()}
             className="text-xs"
           >
             <LogOut className="size-3.5" />

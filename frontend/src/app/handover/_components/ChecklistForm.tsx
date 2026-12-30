@@ -10,6 +10,7 @@ import type {
 } from "@/data/dummyHandovers";
 import type { ChecklistSubmission } from "@/lib/handover";
 import { toApiError } from "@/lib/api";
+import { confirmAction, type ConfirmOptions } from "@/components/ConfirmDialog";
 import Button from "@/components/ui/button";
 
 /** Sama dengan batas di backend (HandoverChecklistRequest). */
@@ -28,11 +29,14 @@ export default function ChecklistForm({
   components,
   filledBy,
   submitLabel,
+  confirmation,
   onSubmit,
 }: {
   components: RentalComponent[];
   filledBy: ChecklistRecord["filledBy"];
   submitLabel: string;
+  /** Ditanyakan setelah isiannya lengkap. */
+  confirmation: ConfirmOptions;
   /** Boleh async; pesan error yang dilempar akan ditampilkan di form. */
   onSubmit: (submission: ChecklistSubmission) => void | Promise<void>;
 }) {
@@ -122,6 +126,8 @@ export default function ChecklistForm({
       setError("Unggah minimal 1 foto dokumentasi kondisi fisik barang.");
       return;
     }
+
+    if (!(await confirmAction(confirmation))) return;
 
     setSubmitting(true);
     try {

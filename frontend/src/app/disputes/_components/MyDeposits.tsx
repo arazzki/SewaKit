@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/ConfirmDialog";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -13,6 +14,7 @@ import {
   fetchHandovers,
   type Handover,
 } from "@/lib/deposits";
+import { returnOutcome } from "@/lib/fines";
 import { formatRupiah } from "@/lib/format";
 import { formatDateTime } from "@/lib/rentals";
 import HandoverSummary from "./HandoverSummary";
@@ -39,13 +41,24 @@ function ReturnDecision({ handover, onDone }: { handover: Handover; onDone: () =
     onDone();
   };
 
+  const handleConfirm = async () => {
+    const isConfirmed = await confirmAction({
+      title: "Setujui hasil pengembalian?",
+      description: `${returnOutcome(handover.depositAmount, handover.fineAmount ?? 0)} Setelah ini sewa selesai dan Anda tidak bisa mengajukan keberatan.`,
+      confirmLabel: "Ya, setuju",
+      variant: "forest",
+    });
+    if (!isConfirmed) return;
+    await send(confirmReturn(handover.id), "Pengembalian disetujui. Sewa selesai.");
+  };
+
   if (!isDisputing) {
     return (
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <Button
           variant="forest"
           disabled={isSending}
-          onClick={() => send(confirmReturn(handover.id), "Pengembalian disetujui. Sewa selesai.")}
+          onClick={() => void handleConfirm()}
         >
           <Check className="size-3.5" />
           {isSending ? "Memproses..." : "Setuju & Selesaikan"}

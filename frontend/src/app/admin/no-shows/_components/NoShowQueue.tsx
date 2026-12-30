@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import PrivatePhoto from "@/app/disputes/_components/PrivatePhoto";
+import { confirmAction } from "@/components/ConfirmDialog";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
@@ -36,10 +37,17 @@ function Decision({ item, onDone }: { item: NoShowCase; onDone: () => void }) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!absent) return;
+    const choice = choices.find(({ party }) => party === absent);
+    if (!choice) return;
+    const isConfirmed = await confirmAction({
+      title: `${choice.label} tidak hadir?`,
+      description: `Pesanan #${item.id}, ${item.itemName}. ${choice.result} Uangnya langsung dibagi dan keputusan ini tidak bisa diubah lagi.`,
+      confirmLabel: "Ya, putuskan",
+    });
+    if (!isConfirmed) return;
     setIsSending(true);
     try {
-      await resolveNoShow(item.id, absent, note);
+      await resolveNoShow(item.id, choice.party, note);
       toast.success("Laporan diputuskan. Kedua pihak sudah dikabari.");
     } catch (error) {
       toast.error(toApiError(error).message);

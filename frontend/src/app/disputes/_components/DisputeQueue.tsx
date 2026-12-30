@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { confirmAction } from "@/components/ConfirmDialog";
 import { RentalEmpty, RentalError, RentalLoading } from "@/components/rentals/RentalNotice";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -18,8 +19,18 @@ function DecisionForm({ handover, onDone }: { handover: Handover; onDone: () => 
   const hasDeposit = handover.depositAmount > 0;
   const isWithinLimit = Number(fine) >= 0 && Number(fine) <= handover.fineLimit;
 
+  const renterResult = hasDeposit
+    ? `Deposit kembali ke penyewa: ${formatRupiah(Math.max(0, handover.depositAmount - Number(fine)))}`
+    : `Ditagihkan ke penyewa: ${formatRupiah(Number(fine))}`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const isConfirmed = await confirmAction({
+      title: `Tetapkan denda ${formatRupiah(Number(fine))}?`,
+      description: `${handover.itemName}. ${renterResult}. Keputusan ini tidak bisa diubah lagi.`,
+      confirmLabel: "Ya, putuskan",
+    });
+    if (!isConfirmed) return;
     setIsSending(true);
     try {
       await resolveDispute(handover.id, Number(fine), note);
@@ -50,10 +61,7 @@ function DecisionForm({ handover, onDone }: { handover: Handover; onDone: () => 
         />
         {isWithinLimit && (
           <p className="mt-1.5 text-ink-muted">
-            {hasDeposit ? "Deposit kembali ke penyewa: " : "Ditagihkan ke penyewa: "}
-            <strong className="text-ink">
-              {formatRupiah(hasDeposit ? Math.max(0, handover.depositAmount - Number(fine)) : Number(fine))}
-            </strong>
+            <strong className="text-ink">{renterResult}</strong>
           </p>
         )}
       </div>
